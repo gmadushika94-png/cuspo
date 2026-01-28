@@ -7,6 +7,10 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import WorkPackages from "@/pages/WorkPackages";
 import ActionItems from "@/pages/ActionItems";
+import Contracts from "@/pages/Contracts";
+import Materials from "@/pages/Materials";
+import AdminCustomers from "@/pages/admin/Customers";
+import AdminConfig from "@/pages/admin/Config";
 
 function Router() {
   return (
@@ -15,12 +19,12 @@ function Router() {
       <Route path="/work-packages" component={WorkPackages} />
       <Route path="/work-packages/:id" component={WorkPackages} />
       <Route path="/action-items" component={ActionItems} />
-      
-      {/* Placeholders for other routes so sidebar links don't 404 immediately */}
-      <Route path="/contracts" component={() => <div className="p-8 text-muted-foreground">Contracts Module - Coming Soon</div>} /> 
-      <Route path="/materials" component={() => <div className="p-8 text-muted-foreground">Materials Module - Coming Soon</div>} /> 
-      <Route path="/admin/customers" component={() => <div className="p-8 text-muted-foreground">Admin Customer Management - Coming Soon</div>} /> 
-      <Route path="/admin/config" component={() => <div className="p-8 text-muted-foreground">Admin Configuration - Coming Soon</div>} /> 
+      <Route path="/contracts" component={Contracts} />
+      <Route path="/materials" component={Materials} />
+
+      {/* Admin Portal */}
+      <Route path="/admin/customers" component={AdminCustomers} />
+      <Route path="/admin/config" component={AdminConfig} />
 
       <Route component={NotFound} />
     </Switch>
