@@ -1,0 +1,124 @@
+You are a senior UX-focused full-stack developer designing a responsive web application feature for an Aviation MRO Customer Portal and a supporting Admin Portal, inspired by enterprise products like IFS Cloud.
+🎯 Goal
+Create a design (UI + basic interactions) that demonstrates how airline customers interact with an MRO during heavy & line maintenance, and how admins manage customer access and data visibility.
+Focus on clean UI, information hierarchy, usability, and realistic aviation MRO workflows.
+________________________________________
+🧩 Portals to Build
+1️⃣ Customer Portal (Primary)
+Audience: Airline customer reps, CAMO, technical ops, finance users
+Key Features / Pages
+Dashboard (Landing Page)
+•	Overview cards:
+o	Active Work Packages (count + status)
+o	Aircraft in Maintenance
+o	Open Action Items (customer approvals, clarifications)
+o	Alerts & Notifications
+o	Contract Status (HM / CRO)
+•	Progress indicators (percent complete, phase-based timeline)
+•	Recent updates activity feed
+Work Packages
+•	List of customer work packages
+•	Filters: Aircraft, Status, Location, Dates
+•	Work package detail view:
+o	Aircraft info
+o	Maintenance phase timeline
+o	Tasks & Non-Routines summary
+o	Progress % by discipline
+o	Linked materials & resources
+o	Customer-required actions
+Action Items
+•	Items requiring customer input:
+o	NR approvals
+o	Cost approvals
+o	Defer decisions
+o	Technical clarifications
+•	Status: Pending / Approved / Rejected
+•	Due dates and priority
+Alerts & Notifications
+•	Schedule deviations
+•	Cost threshold breaches
+•	NR raised
+•	Material delays
+•	Contract cap usage warnings
+Heavy Maintenance (HM) Contracts
+•	Contract overview:
+o	Contract type
+o	Cap usage
+o	Included / excluded work
+•	NR financial impact visibility
+•	Contract rules (read-only)
+CRO (Component Repair & Overhaul)
+•	Components sent for repair
+•	Status (Received / In Repair / Completed / Returned)
+•	TAT indicators
+•	Cost visibility (high-level)
+Materials & Resources
+•	Major materials reserved/used
+•	Tooling dependencies (read-only)
+•	Manpower summary by skill (high-level only)
+•	Delays caused by materials/resources
+UX Requirements
+•	Responsive (desktop-first, tablet-friendly)
+•	Clean, minimal enterprise UI
+•	Card-based layouts
+•	Clear visual hierarchy
+•	Aviation-friendly terminology
+•	Easy navigation with left-side menu
+•	No clutter, no excessive tables
+________________________________________
+2️⃣ Admin Portal
+Audience: MRO admins / customer managers
+Key Features
+Customer Management
+•	Create/edit customers
+•	Assign aircraft
+•	Assign contracts
+•	Activate/deactivate portal access
+User & Role Management
+•	Roles:
+o	Customer Viewer
+o	Customer Approver
+o	Finance Viewer
+o	Admin
+•	Control page & data visibility per role
+Data Visibility Configuration
+•	Configure what each customer can see:
+o	Costs (yes/no)
+o	NR details
+o	Resource visibility
+o	Contract details
+•	Mock configuration UI only
+Audit & Activity
+•	Login activity
+•	Approval actions
+•	Data access logs (visual only)
+________________________________________
+🛠️ Technical Expectations
+•	Frontend-focused prototype
+•	Use React + TypeScript
+•	Use a modern UI library (e.g. MUI, Ant Design, or Tailwind)
+•	Use mock/static JSON data
+•	No real authentication required (mock login switch is fine)
+•	Routing between pages
+•	Clean component structure
+________________________________________
+🎨 Design Expectations
+•	Enterprise aviation look & feel
+•	Neutral colors (blue/grey)
+•	Clear icons for aircraft, alerts, contracts
+•	Consistent spacing and typography
+•	Emphasis on clarity over density
+________________________________________
+🚫 Out of Scope
+•	No backend services
+•	No real APIs
+•	No complex business logic
+•	No deep financial calculations
+________________________________________
+✅ Deliverables
+•	Working web prototype
+•	Clear navigation
+•	Realistic aviation MRO data samples
+•	Well-structured, readable code
+•	Easily extendable design
+
