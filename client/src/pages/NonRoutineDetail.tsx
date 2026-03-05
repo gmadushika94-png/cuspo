@@ -3,16 +3,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MOCK_DATA } from "@/lib/mockData";
-import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
+import { useState } from "react";
 
 export default function NonRoutineDetail() {
   const [match, params] = useRoute("/non-routines/:id");
   const id = match ? params.id : null;
   const { toast } = useToast();
 
-  const nr = MOCK_DATA.nonRoutines.find(n => n.id === id);
+  const originalNr = MOCK_DATA.nonRoutines.find(n => n.id === id);
+  const [nr, setNr] = useState(originalNr);
   
   if (!nr) {
     return (
@@ -24,17 +26,40 @@ export default function NonRoutineDetail() {
 
   const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === nr.workPackageId);
 
+  // Find the contract rule applied
+  let appliedRule = null;
+  for (const contract of MOCK_DATA.contracts) {
+    for (const line of contract.contractLines) {
+      const rule = line.rules.find(r => r.id === nr.contractRuleId);
+      if (rule) {
+        appliedRule = { lineName: line.name, ...rule };
+        break;
+      }
+    }
+    if (appliedRule) break;
+  }
+
   const handleApprove = () => {
+    setNr({...nr, approvalStatus: 'Approved'});
     toast({ title: "NR Approved", description: `${nr.id} has been approved.`, variant: "default" });
   };
 
   const handleReject = () => {
+    setNr({...nr, approvalStatus: 'Rejected'});
     toast({ title: "NR Rejected", description: `${nr.id} has been rejected.`, variant: "destructive" });
   };
 
-  const getStatusBadge = (status: string) => {
-    if (status === 'Pending Approval') return <Badge variant="outline" className="text-base py-1 px-4 bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-4 h-4 mr-2"/> Pending</Badge>;
+  const getApprovalBadge = (status: string) => {
+    if (status === 'Pending') return <Badge variant="outline" className="text-base py-1 px-4 bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-4 h-4 mr-2"/> Pending Approval</Badge>;
     if (status === 'Approved') return <Badge variant="outline" className="text-base py-1 px-4 bg-success/10 text-success border-success/30"><CheckCircle2 className="w-4 h-4 mr-2"/> Approved</Badge>;
+    if (status === 'Rejected') return <Badge variant="outline" className="text-base py-1 px-4 bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-4 h-4 mr-2"/> Rejected</Badge>;
+    return <Badge variant="secondary" className="text-base py-1 px-4">{status}</Badge>;
+  };
+  
+  const getExecutionBadge = (status: string) => {
+    if (status === 'Open') return <Badge variant="outline" className="text-base py-1 px-4 text-muted-foreground border-border">Execution: Open</Badge>;
+    if (status === 'In Work') return <Badge variant="outline" className="text-base py-1 px-4 bg-primary/10 text-primary border-primary/30">Execution: In Work</Badge>;
+    if (status === 'Closed') return <Badge variant="secondary" className="text-base py-1 px-4 opacity-70">Execution: Closed</Badge>;
     return <Badge variant="secondary" className="text-base py-1 px-4">{status}</Badge>;
   };
 
@@ -51,13 +76,14 @@ export default function NonRoutineDetail() {
           <div>
             <h1 className="text-2xl font-heading font-bold text-foreground mb-2">{nr.description}</h1>
             <div className="flex items-center gap-3 text-muted-foreground">
-              <span className="font-mono text-sm bg-muted px-2 py-1 rounded">Ref: {nr.taskRef}</span>
+              <span className="font-mono text-sm bg-muted px-2 py-1 rounded">WP: {nr.workPackageId}</span>
               <span className="text-sm">Raised: {nr.raisedDate}</span>
-              <span className="text-sm">• {wp?.aircraft.type} ({wp?.aircraft.registration})</span>
+              <span className="text-sm">• AC: {nr.aircraftId}</span>
             </div>
           </div>
-          <div>
-            {getStatusBadge(nr.status)}
+          <div className="flex flex-col items-end gap-2">
+            {getApprovalBadge(nr.approvalStatus)}
+            {getExecutionBadge(nr.executionStatus)}
           </div>
         </div>
 
@@ -65,21 +91,25 @@ export default function NonRoutineDetail() {
           <Card className="card-technical">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center gap-2">
-                <Target className="w-5 h-5 text-primary" /> NR Details
+                <Search className="w-5 h-5 text-primary" /> Discovery Information
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
                <div>
-                 <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Related Task / Work Package</p>
-                 <p className="font-medium">{nr.taskRef} — <Link href={`/work-packages/${nr.workPackageId}`} className="text-primary hover:underline">{nr.workPackageId}</Link></p>
+                 <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Found During</p>
+                 <p className="font-medium bg-muted/20 p-2 rounded border border-border/50">{nr.foundDuring}</p>
                </div>
+               
+               {nr.relatedTask && (
+                 <div>
+                   <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Related Task</p>
+                   <p className="font-mono">{nr.relatedTask}</p>
+                 </div>
+               )}
+               
                <div>
                  <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Detailed Description</p>
-                 <p className="text-sm leading-relaxed">{nr.description}. This finding was recorded during the routine inspection phase. It requires out-of-scope materials and specialized labor not covered in the base standard package.</p>
-               </div>
-               <div>
-                 <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Contract Line Applied</p>
-                 <Badge variant="secondary" className="font-mono">{nr.contractLineId}</Badge>
+                 <p className="text-sm leading-relaxed">{nr.description}. Required out-of-scope rectification based on inspection findings.</p>
                </div>
             </CardContent>
           </Card>
@@ -87,7 +117,7 @@ export default function NonRoutineDetail() {
           <Card className="card-technical">
              <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center gap-2">
-                <Activity className="w-5 h-5 text-warning" /> Impact Analysis
+                <Activity className="w-5 h-5 text-warning" /> Commercial & Schedule Impact
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -101,34 +131,52 @@ export default function NonRoutineDetail() {
                  </div>
                </div>
 
-               <div>
-                 <div className="flex justify-between items-end mb-2">
-                   <p className="text-sm font-medium">Cap Consumption Impact</p>
-                   <span className="font-mono font-bold">{nr.capImpact}%</span>
+               {appliedRule && (
+                 <div className="p-4 border border-border rounded-md bg-background">
+                   <p className="text-sm font-medium mb-3">Contract Cap Application</p>
+                   <div className="space-y-2 text-sm text-muted-foreground">
+                     <div className="flex justify-between"><span>Line:</span> <span className="text-foreground">{appliedRule.lineName}</span></div>
+                     <div className="flex justify-between"><span>Rule:</span> <span className="text-foreground">{appliedRule.name}</span></div>
+                     <div className="flex justify-between"><span>Grouping:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
+                     
+                     <div className="mt-3 pt-3 border-t border-border">
+                       <div className="flex justify-between font-medium">
+                         <span className="text-foreground">Est. Labor Impact:</span> 
+                         <span className="text-primary">{nr.estimatedLaborImpact} hours</span>
+                       </div>
+                       <p className="text-xs mt-1">This will consume from the {appliedRule.groupingLevel.toLowerCase()} cap.</p>
+                     </div>
+                   </div>
                  </div>
-                 <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden">
-                   <div className={`h-full ${nr.capImpact > 20 ? 'bg-destructive' : 'bg-primary'}`} style={{width: `${nr.capImpact}%`}}></div>
-                 </div>
-                 <p className="text-xs text-muted-foreground mt-2">This NR will consume {nr.capImpact}% of the remaining {nr.contractLineId} cap.</p>
-               </div>
+               )}
 
                <div className="pt-4 border-t border-border">
                  <p className="text-sm font-medium flex items-center gap-2 mb-1">
                    <Calendar className="w-4 h-4 text-muted-foreground" /> Estimated Schedule Impact
                  </p>
-                 <p className="text-sm text-muted-foreground">Requires +1 day on Repair Phase. No impact on final redelivery if approved within 24h.</p>
+                 {nr.scheduleImpactDays > 0 ? (
+                   <>
+                     <p className="text-sm text-destructive font-medium">+{nr.scheduleImpactDays} Day(s)</p>
+                     <p className="text-sm text-muted-foreground mt-1">
+                       New Estimated Work Package End Date: <span className="font-mono font-medium text-foreground">12 Nov 2024</span> 
+                       {/* Hardcoded mock date for demonstration of the concept */}
+                     </p>
+                   </>
+                 ) : (
+                   <p className="text-sm text-success font-medium">No impact to current Work Package end date.</p>
+                 )}
                </div>
             </CardContent>
           </Card>
         </div>
 
-        {nr.status === 'Pending Approval' && (
+        {nr.approvalStatus === 'Pending' && (
           <div className="flex justify-end gap-4 pt-4 border-t border-border/50">
             <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={handleReject}>
-              <XCircle className="w-5 h-5 mr-2" /> Reject Non-Routine
+              <XCircle className="w-5 h-5 mr-2" /> Reject
             </Button>
             <Button size="lg" className="bg-success hover:bg-success/90 text-white" onClick={handleApprove}>
-              <CheckCircle2 className="w-5 h-5 mr-2" /> Approve Non-Routine
+              <CheckCircle2 className="w-5 h-5 mr-2" /> Approve
             </Button>
           </div>
         )}

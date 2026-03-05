@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { MOCK_DATA } from "@/lib/mockData";
-import { ShieldCheck, FileText } from "lucide-react";
+import { ShieldCheck, FileText, Layers } from "lucide-react";
 
 export default function Contracts() {
   const contract = MOCK_DATA.contracts[0];
@@ -25,72 +25,74 @@ export default function Contracts() {
                 {contract.id}
               </Badge>
             </div>
-            <h2 className="text-2xl font-heading font-semibold tracking-tight">{contract.customer} — Active Agreements</h2>
-            <p className="text-sm text-muted-foreground">Contract lines and real-time cap usage monitoring.</p>
+            <h2 className="text-2xl font-heading font-semibold tracking-tight">{contract.name}</h2>
+            <p className="text-sm text-muted-foreground">Contract hierarchy: Contract → Lines → Rules</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6">
-          {contract.contractLines.map(line => {
-             const resPct = Math.round((line.resourceCap.used / line.resourceCap.total) * 100);
-             const matPct = Math.round((line.materialCap.used / line.materialCap.total) * 100);
-             
-             return (
-               <Card key={line.id} className="card-technical overflow-hidden border-l-4 border-l-primary/50">
-                 <CardHeader className="bg-muted/10 pb-4 border-b border-border/50">
-                   <div className="flex justify-between items-center">
-                     <div>
-                       <CardTitle className="text-lg flex items-center gap-2">
-                         {line.name}
-                         <Badge variant="secondary" className="font-normal text-xs ml-2">
-                           Grouping: {line.grouping}
-                         </Badge>
-                       </CardTitle>
-                       <CardDescription className="font-mono mt-1 text-xs">{line.id}</CardDescription>
-                     </div>
-                     <ShieldCheck className="h-6 w-6 text-muted-foreground opacity-50" />
+          {contract.contractLines.map(line => (
+             <Card key={line.id} className="card-technical overflow-hidden border-l-4 border-l-primary/50">
+               <CardHeader className="bg-muted/10 pb-4 border-b border-border/50">
+                 <div className="flex justify-between items-center">
+                   <div>
+                     <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Contract Line</div>
+                     <CardTitle className="text-lg flex items-center gap-2">
+                       {line.name}
+                     </CardTitle>
+                     <CardDescription className="font-mono mt-1 text-xs">{line.id}</CardDescription>
                    </div>
-                 </CardHeader>
-                 <CardContent className="p-6">
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                   <ShieldCheck className="h-6 w-6 text-muted-foreground opacity-50" />
+                 </div>
+               </CardHeader>
+               <CardContent className="p-0">
+                 {/* Contract Rules */}
+                 <div className="divide-y divide-border/50">
+                   {line.rules.map(rule => {
+                     const pct = Math.round((rule.consumed / rule.total) * 100);
+                     const isPrice = rule.capType === 'Free Price Cap';
+                     const prefix = isPrice ? '$' : '';
                      
-                     {/* Resource Cap */}
-                     <div>
-                       <div className="flex justify-between items-end mb-2">
-                         <div>
-                           <p className="text-sm font-medium text-foreground">Free Quantity Cap</p>
-                           <p className="text-xs text-muted-foreground">Per {line.grouping.toLowerCase()}</p>
-                         </div>
-                         <div className="text-right">
-                           <span className="text-lg font-heading font-bold">{line.resourceCap.used.toLocaleString()}</span>
-                           <span className="text-sm text-muted-foreground"> / {line.resourceCap.total.toLocaleString()} {line.resourceCap.unit}</span>
+                     return (
+                       <div key={rule.id} className="p-6 hover:bg-muted/5 transition-colors">
+                         <div className="flex flex-col md:flex-row justify-between gap-6">
+                           <div className="flex-1">
+                             <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mb-1">Contract Rule</div>
+                             <h4 className="font-medium text-base mb-2">{rule.name} <span className="font-mono text-xs text-muted-foreground ml-2 opacity-70">{rule.id}</span></h4>
+                             
+                             <div className="flex gap-4 mt-3">
+                               <Badge variant="outline" className="bg-background">{rule.capType}</Badge>
+                               <Badge variant="outline" className="bg-background text-muted-foreground flex items-center gap-1">
+                                 <Layers className="w-3 h-3" /> Grouping: {rule.groupingLevel}
+                               </Badge>
+                             </div>
+                           </div>
+
+                           <div className="flex-1 md:max-w-md w-full">
+                             <div className="flex justify-between items-end mb-2">
+                               <div>
+                                 <p className="text-xs text-muted-foreground">Consumed Value</p>
+                                 <p className="font-mono text-lg font-bold">{prefix}{rule.consumed.toLocaleString()}</p>
+                               </div>
+                               <div className="text-right">
+                                 <p className="text-xs text-muted-foreground">Total Cap</p>
+                                 <span className="text-sm text-muted-foreground font-mono"> {prefix}{rule.total.toLocaleString()} {!isPrice && rule.unit}</span>
+                               </div>
+                             </div>
+                             <Progress value={pct} className="h-2.5 bg-muted" indicatorClassName={getCapColor(pct)} />
+                             <div className="flex justify-between mt-1.5">
+                               <p className="text-xs font-mono text-muted-foreground">{pct}% utilized</p>
+                               <p className="text-xs font-mono text-muted-foreground">Remaining: {prefix}{(rule.total - rule.consumed).toLocaleString()}</p>
+                             </div>
+                           </div>
                          </div>
                        </div>
-                       <Progress value={resPct} className="h-2.5 bg-muted" indicatorClassName={getCapColor(resPct)} />
-                       <p className="text-xs text-right mt-1.5 font-mono text-muted-foreground">{resPct}% utilized</p>
-                     </div>
-
-                     {/* Material Cap */}
-                     <div>
-                       <div className="flex justify-between items-end mb-2">
-                         <div>
-                           <p className="text-sm font-medium text-foreground">Free Price Cap</p>
-                           <p className="text-xs text-muted-foreground">Per {line.grouping.toLowerCase()}</p>
-                         </div>
-                         <div className="text-right">
-                           <span className="text-lg font-heading font-bold">¥{line.materialCap.used.toLocaleString()}</span>
-                           <span className="text-sm text-muted-foreground"> / ¥{line.materialCap.total.toLocaleString()}</span>
-                         </div>
-                       </div>
-                       <Progress value={matPct} className="h-2.5 bg-muted" indicatorClassName={getCapColor(matPct)} />
-                       <p className="text-xs text-right mt-1.5 font-mono text-muted-foreground">{matPct}% utilized</p>
-                     </div>
-
-                   </div>
-                 </CardContent>
-               </Card>
-             );
-          })}
+                     )
+                   })}
+                 </div>
+               </CardContent>
+             </Card>
+          ))}
         </div>
 
       </div>

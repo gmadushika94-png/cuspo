@@ -6,36 +6,45 @@ import { MOCK_DATA } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
+import { useState } from "react";
 
 export default function NonRoutines() {
   const { toast } = useToast();
-  const nrs = MOCK_DATA.nonRoutines;
+  // Use state to allow immediate UI updates for approvals
+  const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
 
   const handleApprove = (id: string) => {
+    setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));
     toast({ title: "NR Approved", description: `${id} has been approved.`, variant: "default" });
   };
 
   const handleReject = (id: string) => {
+    setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Rejected' } : nr));
     toast({ title: "NR Rejected", description: `${id} has been rejected.`, variant: "destructive" });
   };
 
-  const getStatusBadge = (status: string) => {
-    if (status === 'Pending Approval') return <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-3 h-3 mr-1"/> Pending</Badge>;
+  const getApprovalBadge = (status: string) => {
+    if (status === 'Pending') return <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-3 h-3 mr-1"/> Pending</Badge>;
     if (status === 'Approved') return <Badge variant="outline" className="bg-success/10 text-success border-success/30"><CheckCircle2 className="w-3 h-3 mr-1"/> Approved</Badge>;
+    if (status === 'Rejected') return <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-3 h-3 mr-1"/> Rejected</Badge>;
+    return <Badge variant="secondary">{status}</Badge>;
+  };
+  
+  const getExecutionBadge = (status: string) => {
+    if (status === 'Open') return <Badge variant="outline" className="text-muted-foreground border-border">Open</Badge>;
+    if (status === 'In Work') return <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">In Work</Badge>;
+    if (status === 'Closed') return <Badge variant="secondary" className="opacity-70">Closed</Badge>;
     return <Badge variant="secondary">{status}</Badge>;
   };
 
   return (
-    <AppShell title="Non-Routine Approval Center">
+    <AppShell title="Non-Routines">
       <div className="space-y-6">
         
         <div className="flex justify-between items-end">
           <div>
-            <p className="text-muted-foreground text-sm">Review, approve, and manage out-of-scope findings and their cap impact.</p>
+            <p className="text-muted-foreground text-sm">Review findings, estimated costs, and approve work.</p>
           </div>
-          <Button variant="default" className="bg-primary text-white">
-            <CheckSquare className="w-4 h-4 mr-2" /> Bulk Approve Selected
-          </Button>
         </div>
 
         <Card className="card-technical">
@@ -43,54 +52,42 @@ export default function NonRoutines() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                 <tr>
-                  <th className="px-4 py-3 font-medium w-8"><input type="checkbox" className="rounded border-input" /></th>
-                  <th className="px-4 py-3 font-medium">NR ID / Task Ref</th>
+                  <th className="px-4 py-3 font-medium">NR ID</th>
+                  <th className="px-4 py-3 font-medium">Work Package</th>
+                  <th className="px-4 py-3 font-medium">Related Task</th>
                   <th className="px-4 py-3 font-medium">Description</th>
-                  <th className="px-4 py-3 font-medium">Contract Line</th>
                   <th className="px-4 py-3 font-medium">Est. Cost</th>
-                  <th className="px-4 py-3 font-medium">Cap Impact</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Approval</th>
+                  <th className="px-4 py-3 font-medium">Execution</th>
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {nrs.map(nr => (
                   <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                    <td className="px-4 py-4"><input type="checkbox" className="rounded border-input" /></td>
-                    <td className="px-4 py-4">
-                      <div className="font-mono font-bold text-primary">{nr.id}</div>
-                      <div className="text-xs text-muted-foreground">{nr.taskRef}</div>
-                    </td>
+                    <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
+                    <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
+                    <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.relatedTask || '-'}</td>
                     <td className="px-4 py-4 max-w-xs font-medium">{nr.description}</td>
-                    <td className="px-4 py-4 text-muted-foreground"><Badge variant="secondary" className="font-mono text-[10px]">{nr.contractLineId}</Badge></td>
                     <td className="px-4 py-4 font-mono font-medium">${nr.estimatedCost.toLocaleString()}</td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono">{nr.capImpact}%</span>
-                        <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div className={`h-full ${nr.capImpact > 20 ? 'bg-destructive' : 'bg-primary'}`} style={{width: `${nr.capImpact}%`}}></div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-4">{getStatusBadge(nr.status)}</td>
+                    <td className="px-4 py-4">{getApprovalBadge(nr.approvalStatus)}</td>
+                    <td className="px-4 py-4">{getExecutionBadge(nr.executionStatus)}</td>
                     <td className="px-4 py-4 text-right">
-                      {nr.status === 'Pending Approval' ? (
-                        <div className="flex justify-end gap-2">
-                          <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => handleReject(nr.id)}>
-                            <XCircle className="w-4 h-4" />
-                          </Button>
-                          <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => handleApprove(nr.id)}>
-                            <CheckCircle2 className="w-4 h-4" />
-                          </Button>
-                          <Link href={`/non-routines/${nr.id}`}>
-                            <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
-                          </Link>
-                        </div>
-                      ) : (
+                      <div className="flex justify-end items-center gap-2">
+                        {nr.approvalStatus === 'Pending' && (
+                          <>
+                            <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => handleReject(nr.id)}>
+                              <XCircle className="w-4 h-4" />
+                            </Button>
+                            <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => handleApprove(nr.id)}>
+                              <CheckCircle2 className="w-4 h-4" />
+                            </Button>
+                          </>
+                        )}
                         <Link href={`/non-routines/${nr.id}`}>
-                          <Button size="sm" variant="ghost" className="h-8">View</Button>
+                          <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
                         </Link>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 ))}

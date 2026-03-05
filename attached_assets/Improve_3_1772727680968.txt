@@ -1,0 +1,314 @@
+You are improving an existing Aviation Airframe MRO Customer Portal prototype.
+
+The portal is intended for airline customers to monitor heavy maintenance work performed by an MRO.
+
+Update the prototype according to the review feedback below to ensure the design reflects realistic aviation maintenance workflows and IFS-style data structures.
+
+Use mock data only.
+
+Focus on clarity, accuracy of concepts, and good UX.
+
+Do NOT introduce unrealistic calculations or concepts that cannot be supported by actual system data.
+
+Global Data Model Corrections
+
+Contracts must follow this hierarchy:
+
+Contract
+→ Contract Lines
+	→ Contract Rules
+
+Caps are defined only at the Contract Rule level.
+
+Contract rules may contain:
+
+Free Quantity Cap (resource usage such as labor or tools)
+
+Free Price Cap (material costs)
+
+Contract rules also define Grouping Level.
+
+Grouping levels determine how caps are consumed:
+
+Example:
+
+Contract Line A
+Contract Rule 1
+Free Quantity Cap: 100
+Grouping Level: Work Package
+
+If this contract line is applied to 3 tasks within the same work package, the cap 100 is shared collectively across those tasks.
+
+Another contract rule example:
+
+Contract Line B
+Contract Rule 2
+Free Quantity Cap: 50
+Grouping Level: Task
+
+If this contract line is applied to multiple tasks, each task receives its own cap of 50.
+
+Update the UI so cap monitoring reflects contract rule level caps and grouping level behavior.
+
+Dashboard Improvements
+
+Remove the following indicators because they cannot be measured accurately:
+
+NR Volume Risk
+
+Cap Usage Risk
+
+Overall Schedule Status
+
+Replace them with measurable indicators such as:
+
+Work Packages in Maintenance
+
+Work Packages Delayed
+
+Open Non-Routines
+
+Pending Approvals
+
+Aircraft in Maintenance Section
+
+Improve the aircraft identification format.
+
+Replace aircraft labels such as:
+
+JA789 Boeing 787-9
+
+With a structured identifier format such as:
+
+737-NG-JAL-1850
+787-9-JAL-0231
+A350-JAL-1045
+
+Remove Current Phase.
+
+IFS does not use maintenance phases.
+
+Instead display Work Package Status.
+
+Valid statuses:
+
+Committed
+In Work
+Completed
+Closed
+
+Display:
+
+Aircraft ID
+Work Package ID
+Location
+Status
+Start Date
+Planned End Date
+
+Approvals Requiring Action
+
+Remove the Bulk Approve button.
+
+When a user clicks Approve or Reject, the Approval Status must update immediately in the UI.
+
+Approval statuses must be:
+
+Pending
+Approved
+Rejected
+
+Contract Cap Monitoring Section
+
+Redesign this section to reflect the actual contract structure.
+
+Display:
+
+Contract
+Contract Line
+Contract Rule
+
+Under each rule show:
+
+Cap Type
+Grouping Level
+Cap Value
+Consumed Value
+
+Example display:
+
+Contract: JAL Heavy Maintenance Contract
+
+Contract Line: Airframe Structural Work
+
+Contract Rule: Labor Coverage
+
+Free Quantity Cap: 100 hours
+Grouping Level: Work Package
+Consumed: 68 hours
+
+Contract Rule: Material Coverage
+
+Free Price Cap: $50,000
+Grouping Level: Work Package
+Consumed: $22,500
+
+Use progress bars where appropriate.
+
+Work Packages Page
+
+Update the Location field format.
+
+Locations represent hangars within airports.
+
+Example format:
+
+YOW/HNG-01-YOW/YOW-01-ACK-8D
+NRT/HNG-02-NRT/NRT-03-BAY-4
+
+Work Package Detail Page
+
+Remove the maintenance timeline.
+
+Instead display realistic operational sections:
+
+Workscope (task list)
+Materials
+Part Installations
+Part Removals
+Faults
+Labor Summary
+Tools
+
+These sections should be shown as tabs or expandable panels.
+
+Non-Routines Page
+
+Update the table to include the Work Package reference.
+
+Columns should include:
+
+NR ID
+Work Package
+Related Task (if applicable)
+Description
+Estimated Cost
+Approval Status
+Execution Status
+
+Use realistic cost values (moderate amounts).
+
+Example range:
+
+$1,200
+$3,400
+$7,800
+
+Avoid extremely large or unrealistic costs.
+
+Cap Impact Display
+
+Cap impact must follow contract rule grouping logic.
+
+Example display:
+
+Contract Line: Airframe Structural Work
+Contract Rule: Labor Coverage
+Grouping Level: Work Package
+
+Estimated Labor Impact: 6 hours
+
+This will consume from the shared work package cap.
+
+If grouping level is Task, indicate that the cap applies per task.
+
+Non-Routine Detail Page
+
+Add Found During information.
+
+This should indicate where the NR was discovered.
+
+Possible values:
+
+Found During Task: TASK-4521 Wing Inspection
+
+or
+
+Found During Work Package Walkaround Inspection
+
+Estimated Schedule Impact
+
+Since there are no maintenance phases, schedule impact should relate to the work package end date.
+
+Example:
+
+Estimated Impact: +1 Day
+New Estimated Work Package End Date: 12 Oct 2026
+
+NR Status Fields
+
+Execution Status:
+
+Open
+In Work
+Closed
+
+Approval Status:
+
+Pending
+Approved
+Rejected
+
+Both statuses should be visible.
+
+Action Center
+
+Remove Clarification Requests.
+
+The Action Center should only display items requiring customer action, such as:
+
+NR Approvals
+
+Columns:
+
+Action Type
+NR ID
+Work Package
+Due Date
+Status
+
+Contracts Page
+
+Use a realistic contract name.
+
+Example:
+
+JAL Heavy Maintenance Contract 2026–2028
+
+Do NOT use words like:
+
+Framework
+Agreement
+
+Use Contract terminology consistently.
+
+Contract Detail Page
+
+Display hierarchy clearly:
+
+Contract
+→ Contract Lines
+→ Contract Rules
+
+For each Contract Rule, show:
+
+Cap Type
+Free Quantity Cap or Free Price Cap
+Grouping Level
+Consumed Value
+Remaining Value
+
+If useful, visually indicate grouping level (Task or Work Package).
+
+UX - don't change it's good.
+

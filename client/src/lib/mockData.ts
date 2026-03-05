@@ -1,74 +1,76 @@
 import { LucideIcon, Plane, Wrench, AlertTriangle, CheckCircle2, Clock, FileText, Users, Settings, Package, BarChart3, LayoutDashboard, ClipboardList } from "lucide-react";
 
-export type Status = 'On Track' | 'At Risk' | 'Delayed' | 'Completed' | 'In Progress';
+export type WPStatus = 'Committed' | 'In Work' | 'Completed' | 'Closed';
 
 export interface Aircraft {
-  id: string;
+  id: string; // E.g., 787-9-JAL-0231
   registration: string;
   type: string;
   operator: string;
-  msn: string;
-}
-
-export interface Phase {
-  name: string;
-  status: 'Completed' | 'In Progress' | 'Pending';
-  health: 'Green' | 'Yellow' | 'Red';
-  plannedDates: string;
-  actualProgress: number;
 }
 
 export interface WorkPackage {
   id: string;
   title: string;
   aircraft: Aircraft;
-  status: Status;
+  status: WPStatus;
   progress: number;
   startDate: string;
-  plannedRedelivery: string;
+  plannedEndDate: string;
   location: string;
   type: string; 
-  currentPhase: string;
-  redeliveryReadiness: number;
   tasks: {
     total: number;
     completed: number;
     open: number;
     nr: number; 
   };
-  phases: Phase[];
+}
+
+export interface ContractRule {
+  id: string;
+  name: string;
+  type: 'Resource' | 'Material';
+  capType: 'Free Quantity Cap' | 'Free Price Cap';
+  groupingLevel: 'Work Package' | 'Task' | 'Non-Routine';
+  unit: string;
+  total: number;
+  consumed: number;
 }
 
 export interface ContractLine {
   id: string;
   name: string;
-  grouping: 'Work Package' | 'Task' | 'Non-Routine';
-  resourceCap: { used: number; total: number; unit: string };
-  materialCap: { used: number; total: number };
+  rules: ContractRule[];
 }
 
 export interface Contract {
   id: string;
+  name: string;
   customer: string;
   contractLines: ContractLine[];
 }
 
 export interface NonRoutine {
   id: string;
-  taskRef: string;
+  workPackageId: string;
+  relatedTask?: string;
+  foundDuring: string;
   description: string;
   contractLineId: string;
+  contractRuleId: string;
   estimatedCost: number;
-  capImpact: number; // Percentage
-  status: 'Pending Approval' | 'Approved' | 'Rejected' | 'Open' | 'Closed';
+  estimatedLaborImpact: number;
+  scheduleImpactDays: number;
+  executionStatus: 'Open' | 'In Work' | 'Closed';
+  approvalStatus: 'Pending' | 'Approved' | 'Rejected';
   raisedDate: string;
   aircraftId: string;
-  workPackageId: string;
 }
 
 export interface ActionItem {
   id: string;
-  type: 'NR Approval' | 'Clarification Request' | 'Cost Approval';
+  type: 'NR Approval';
   aircraftId: string;
   workPackageId: string;
   dueDate: string;
@@ -79,7 +81,7 @@ export interface ActionItem {
 
 export interface Alert {
   id: string;
-  type: 'New NR' | 'Schedule Delay' | 'Cap Limit' | 'Approval Overdue';
+  type: 'New NR' | 'Schedule Delay' | 'Cap Limit';
   aircraftId: string;
   workPackageId: string;
   message: string;
@@ -90,131 +92,118 @@ export interface Alert {
 export interface ActivityEvent {
   id: string;
   message: string;
-  type: 'NR Raised' | 'NR Approved' | 'Phase Completed' | 'Cap Updated';
+  type: 'NR Raised' | 'NR Approved' | 'Cap Updated';
   timestamp: string;
 }
 
-// Mock Data Store - JAL Specific
+// Mock Data Store - JAL Specific (IFS Style)
 export const MOCK_DATA = {
   healthSnapshot: {
-    scheduleStatus: 'On Track',
-    nrVolume: 'Medium',
-    capUsageRisk: 'Low'
+    wpsInMaintenance: 3,
+    wpsDelayed: 1,
+    openNRs: 45,
+    pendingApprovals: 2
   },
   activeWorkPackages: [
     {
       id: "JAL-WP-045",
       title: "Heavy Maintenance Visit",
       aircraft: {
-        id: "AC-001",
-        registration: "JA789",
+        id: "787-9-JAL-0231",
+        registration: "JA831J",
         type: "Boeing 787-9",
-        operator: "Japan Airlines",
-        msn: "34521"
+        operator: "Japan Airlines"
       },
-      status: "On Track" as Status,
+      status: "In Work" as WPStatus,
       progress: 78,
       startDate: "2024-10-15",
-      plannedRedelivery: "2024-11-20",
-      location: "C-Check SGN",
+      plannedEndDate: "2024-11-20",
+      location: "NRT/HNG-02-NRT/NRT-03-BAY-4",
       type: "C-Check",
-      currentPhase: "Repair",
-      redeliveryReadiness: 82,
-      tasks: { total: 1240, completed: 967, open: 273, nr: 45 },
-      phases: [
-        { name: 'Aircraft Induction', status: 'Completed', health: 'Green', plannedDates: 'Oct 15 - Oct 16', actualProgress: 100 },
-        { name: 'Disassembly', status: 'Completed', health: 'Green', plannedDates: 'Oct 17 - Oct 19', actualProgress: 100 },
-        { name: 'Inspection', status: 'Completed', health: 'Green', plannedDates: 'Oct 20 - Oct 28', actualProgress: 100 },
-        { name: 'Repair', status: 'In Progress', health: 'Green', plannedDates: 'Oct 29 - Nov 10', actualProgress: 75 },
-        { name: 'Reassembly', status: 'Pending', health: 'Green', plannedDates: 'Nov 11 - Nov 15', actualProgress: 0 },
-        { name: 'Testing', status: 'Pending', health: 'Green', plannedDates: 'Nov 16 - Nov 18', actualProgress: 0 },
-        { name: 'Redelivery', status: 'Pending', health: 'Green', plannedDates: 'Nov 19 - Nov 20', actualProgress: 0 },
-      ]
+      tasks: { total: 1240, completed: 967, open: 273, nr: 45 }
     },
     {
       id: "JAL-WP-046",
       title: "Landing Gear Replacement",
       aircraft: {
-        id: "AC-002",
-        registration: "JA890",
+        id: "777-300ER-JAL-0045",
+        registration: "JA745J",
         type: "Boeing 777",
-        operator: "Japan Airlines",
-        msn: "04421"
+        operator: "Japan Airlines"
       },
-      status: "On Track" as Status,
+      status: "In Work" as WPStatus,
       progress: 45,
       startDate: "2024-10-25",
-      plannedRedelivery: "2024-11-05",
-      location: "NRT Base",
+      plannedEndDate: "2024-11-05",
+      location: "HND/HNG-01-HND/HND-01-BAY-2",
       type: "Gear Change",
-      currentPhase: "Disassembly",
-      redeliveryReadiness: 90,
-      tasks: { total: 180, completed: 81, open: 99, nr: 2 },
-      phases: [
-        { name: 'Aircraft Induction', status: 'Completed', health: 'Green', plannedDates: 'Oct 25', actualProgress: 100 },
-        { name: 'Disassembly', status: 'In Progress', health: 'Green', plannedDates: 'Oct 26 - Oct 28', actualProgress: 40 },
-        { name: 'Inspection', status: 'Pending', health: 'Green', plannedDates: 'Oct 29 - Oct 30', actualProgress: 0 },
-        { name: 'Repair', status: 'Pending', health: 'Green', plannedDates: 'Oct 31 - Nov 02', actualProgress: 0 },
-        { name: 'Reassembly', status: 'Pending', health: 'Green', plannedDates: 'Nov 03 - Nov 04', actualProgress: 0 },
-        { name: 'Testing', status: 'Pending', health: 'Green', plannedDates: 'Nov 04', actualProgress: 0 },
-        { name: 'Redelivery', status: 'Pending', health: 'Green', plannedDates: 'Nov 05', actualProgress: 0 },
-      ]
+      tasks: { total: 180, completed: 81, open: 99, nr: 2 }
     },
     {
       id: "JAL-WP-047",
       title: "Satcom Installation Mod",
       aircraft: {
-        id: "AC-003",
-        registration: "JA741",
+        id: "A350-JAL-1045",
+        registration: "JA04XJ",
         type: "Airbus A350",
-        operator: "Japan Airlines",
-        msn: "66002"
+        operator: "Japan Airlines"
       },
-      status: "Delayed" as Status,
+      status: "Committed" as WPStatus,
       progress: 15,
       startDate: "2024-09-01",
-      plannedRedelivery: "2024-10-30",
-      location: "HND Base",
+      plannedEndDate: "2024-10-30",
+      location: "NRT/HNG-01-NRT/NRT-02-BAY-1",
       type: "Modifications",
-      currentPhase: "Testing",
-      redeliveryReadiness: 65,
-      tasks: { total: 320, completed: 48, open: 272, nr: 12 },
-      phases: [
-        { name: 'Aircraft Induction', status: 'Completed', health: 'Green', plannedDates: 'Sep 01', actualProgress: 100 },
-        { name: 'Disassembly', status: 'Completed', health: 'Green', plannedDates: 'Sep 02 - Sep 05', actualProgress: 100 },
-        { name: 'Inspection', status: 'Completed', health: 'Green', plannedDates: 'Sep 06 - Sep 10', actualProgress: 100 },
-        { name: 'Repair', status: 'Completed', health: 'Green', plannedDates: 'Sep 11 - Oct 15', actualProgress: 100 },
-        { name: 'Reassembly', status: 'Completed', health: 'Green', plannedDates: 'Oct 16 - Oct 25', actualProgress: 100 },
-        { name: 'Testing', status: 'In Progress', health: 'Red', plannedDates: 'Oct 26 - Oct 28', actualProgress: 50 },
-        { name: 'Redelivery', status: 'Pending', health: 'Yellow', plannedDates: 'Oct 29 - Oct 30', actualProgress: 0 },
-      ]
+      tasks: { total: 320, completed: 48, open: 272, nr: 12 }
     }
   ] as WorkPackage[],
   contracts: [
     {
-      id: "JAL-Framework-2026",
+      id: "JAL-HMC-2026",
+      name: "JAL Heavy Maintenance Contract 2026-2028",
       customer: "Japan Airlines",
       contractLines: [
         {
           id: "CL-AIRFRAME",
-          name: "Airframe Base Maintenance",
-          grouping: "Work Package",
-          resourceCap: { used: 3060000, total: 4500000, unit: "hrs" }, 
-          materialCap: { used: 25000000, total: 50000000 } 
+          name: "Airframe Structural Work",
+          rules: [
+            {
+              id: "CR-001",
+              name: "Labor Coverage",
+              type: "Resource",
+              capType: "Free Quantity Cap",
+              groupingLevel: "Work Package",
+              unit: "hours",
+              total: 200,
+              consumed: 154
+            },
+            {
+              id: "CR-002",
+              name: "Material Coverage",
+              type: "Material",
+              capType: "Free Price Cap",
+              groupingLevel: "Work Package",
+              unit: "USD",
+              total: 50000,
+              consumed: 22500
+            }
+          ]
         },
         {
           id: "CL-CABIN",
           name: "Cabin Modifications",
-          grouping: "Task",
-          resourceCap: { used: 85, total: 100, unit: "hrs" }, 
-          materialCap: { used: 12000000, total: 15000000 } 
-        },
-        {
-          id: "CL-LANDINGGEAR",
-          name: "Landing Gear Services",
-          grouping: "Non-Routine",
-          resourceCap: { used: 48, total: 50, unit: "hrs" }, 
-          materialCap: { used: 4500000, total: 5000000 } 
+          rules: [
+            {
+              id: "CR-003",
+              name: "Seat Repair Labor",
+              type: "Resource",
+              capType: "Free Quantity Cap",
+              groupingLevel: "Task",
+              unit: "hours",
+              total: 10,
+              consumed: 4.5
+            }
+          ]
         }
       ]
     }
@@ -222,46 +211,57 @@ export const MOCK_DATA = {
   nonRoutines: [
     {
       id: "NR-7721",
-      taskRef: "TSK-442-01",
+      workPackageId: "JAL-WP-045",
+      relatedTask: "TSK-442-01",
+      foundDuring: "Task: TSK-442-01 Wing Inspection",
       description: "Skin Corrosion Findings on L/H wing root.",
       contractLineId: "CL-AIRFRAME",
-      estimatedCost: 1850000,
-      capImpact: 25,
-      status: "Pending Approval",
+      contractRuleId: "CR-001",
+      estimatedCost: 3400,
+      estimatedLaborImpact: 6, // hours
+      scheduleImpactDays: 1,
+      executionStatus: "Open",
+      approvalStatus: "Pending",
       raisedDate: "2024-10-27",
-      aircraftId: "AC-001",
-      workPackageId: "JAL-WP-045"
+      aircraftId: "787-9-JAL-0231"
     },
     {
       id: "NR-7722",
-      taskRef: "TSK-881-04",
+      workPackageId: "JAL-WP-046",
+      relatedTask: "TSK-881-04",
+      foundDuring: "Task: TSK-881-04 Engine Mount Removal",
       description: "Engine Mount Bolt Replacement",
       contractLineId: "CL-AIRFRAME",
-      estimatedCost: 125000,
-      capImpact: 2,
-      status: "Approved",
+      contractRuleId: "CR-002",
+      estimatedCost: 1200,
+      estimatedLaborImpact: 2,
+      scheduleImpactDays: 0,
+      executionStatus: "In Work",
+      approvalStatus: "Approved",
       raisedDate: "2024-10-26",
-      aircraftId: "AC-002",
-      workPackageId: "JAL-WP-046"
+      aircraftId: "777-300ER-JAL-0045"
     },
     {
       id: "NR-7725",
-      taskRef: "TSK-112-99",
+      workPackageId: "JAL-WP-047",
+      foundDuring: "Work Package Walkaround Inspection",
       description: "Overhead bin latch mechanism broken",
       contractLineId: "CL-CABIN",
-      estimatedCost: 450000,
-      capImpact: 21,
-      status: "Pending Approval",
+      contractRuleId: "CR-003",
+      estimatedCost: 450,
+      estimatedLaborImpact: 1.5,
+      scheduleImpactDays: 0,
+      executionStatus: "Open",
+      approvalStatus: "Pending",
       raisedDate: "2024-10-28",
-      aircraftId: "AC-003",
-      workPackageId: "JAL-WP-047"
+      aircraftId: "A350-JAL-1045"
     }
   ] as NonRoutine[],
   actionItems: [
     {
       id: "ACT-001",
       type: "NR Approval",
-      aircraftId: "AC-001",
+      aircraftId: "787-9-JAL-0231",
       workPackageId: "JAL-WP-045",
       dueDate: "2024-10-29",
       priority: "High",
@@ -269,18 +269,9 @@ export const MOCK_DATA = {
       relatedItemId: "NR-7721"
     },
     {
-      id: "ACT-002",
-      type: "Clarification Request",
-      aircraftId: "AC-003",
-      workPackageId: "JAL-WP-047",
-      dueDate: "2024-10-30",
-      priority: "Medium",
-      status: "Pending"
-    },
-    {
       id: "ACT-004",
       type: "NR Approval",
-      aircraftId: "AC-003",
+      aircraftId: "A350-JAL-1045",
       workPackageId: "JAL-WP-047",
       dueDate: "2024-10-31",
       priority: "Medium",
@@ -292,35 +283,34 @@ export const MOCK_DATA = {
     {
       id: "AL-01",
       type: "New NR",
-      aircraftId: "AC-002",
+      aircraftId: "777-300ER-JAL-0045",
       workPackageId: "JAL-WP-046",
-      message: "JA890 NR approved",
+      message: "NR-7722 Approved by customer",
       severity: "Info",
       timestamp: "1h ago"
     },
     {
       id: "AL-02",
       type: "Schedule Delay",
-      aircraftId: "AC-003",
+      aircraftId: "A350-JAL-1045",
       workPackageId: "JAL-WP-047",
-      message: "JA741 Parts delay 12h",
+      message: "Satcom parts delayed, impacting planned end date",
       severity: "Warning",
       timestamp: "3h ago"
     },
     {
       id: "AL-03",
       type: "Cap Limit",
-      aircraftId: "AC-002",
-      workPackageId: "JAL-WP-046",
-      message: "CL-LANDINGGEAR labor cap nearing limit (96%)",
+      aircraftId: "787-9-JAL-0231",
+      workPackageId: "JAL-WP-045",
+      message: "CL-AIRFRAME Labor cap nearing limit (77%)",
       severity: "Warning",
       timestamp: "5h ago"
     }
   ] as Alert[],
   activityFeed: [
-    { id: "ACTF-1", type: "NR Raised", message: "NR-7725 raised for JA741 Overhead bin", timestamp: "1h ago" },
-    { id: "ACTF-2", type: "NR Approved", message: "JA890 Engine Mount Bolt Replacement approved", timestamp: "3h ago" },
-    { id: "ACTF-3", type: "Phase Completed", message: "JA789 completed Inspection phase", timestamp: "Yesterday" },
-    { id: "ACTF-4", type: "Cap Updated", message: "Labor cap usage for CL-AIRFRAME updated (+¥1M)", timestamp: "Yesterday" }
+    { id: "ACTF-1", type: "NR Raised", message: "NR-7725 raised for Overhead bin", timestamp: "1h ago" },
+    { id: "ACTF-2", type: "NR Approved", message: "Engine Mount Bolt Replacement approved", timestamp: "3h ago" },
+    { id: "ACTF-4", type: "Cap Updated", message: "Labor cap consumed for CL-AIRFRAME (+6 hrs)", timestamp: "Yesterday" }
   ] as ActivityEvent[]
 };
