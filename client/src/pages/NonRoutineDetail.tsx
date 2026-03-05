@@ -154,9 +154,8 @@ export default function NonRoutineDetail() {
                  <p className="text-sm font-medium flex items-center gap-2 mb-1">
                    <Calendar className="w-4 h-4 text-muted-foreground" /> Schedule Constraint
                  </p>
-                 <p className="text-sm font-medium text-foreground">Remaining Time to Work Package Completion: 4 Days</p>
                  <p className="text-sm text-muted-foreground mt-1">
-                   Approval required before completion to avoid delays.
+                   NR must be approved and executed before the scheduled end date: <span className="font-mono font-medium text-foreground">{nr.scheduledEndDate}</span> in order to complete the work package on time.
                  </p>
                </div>
             </CardContent>

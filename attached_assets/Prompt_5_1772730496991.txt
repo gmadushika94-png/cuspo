@@ -1,0 +1,279 @@
+Enhance the prototype by populating the Work Package Details page and Non-Routine Details page with realistic demo data so the UI looks like a real heavy maintenance MRO system.
+
+General Requirements
+
+Generate realistic aviation maintenance data.
+
+Use consistent task IDs and barcodes across tabs when applicable.
+
+Create 8-10 records per tab.
+
+Use aircraft heavy maintenance context (C-check / heavy maintenance visit).
+
+Use realistic scheduled dates within a 2–3 week maintenance window.
+
+Ensure statuses look operationally realistic (e.g., ACTIVE, IN WORK, COMPLETE).
+
+Work Package Details Page – Populate Tabs
+1. Workscope Tab
+
+Fields:
+
+Barcode
+
+Name
+
+Task Status
+
+Task Priority
+
+Scheduled Start
+
+Scheduled End
+
+Guidelines:
+
+Barcode format: T40S001ED05
+
+Task names should look like aircraft maintenance tasks (inspection, lubrication, replacement etc.)
+
+Status examples: ACTIVE, IN WORK, COMPLETE
+
+Priority examples: LOW, MEDIUM, HIGH
+
+Example names:
+
+Engine Oil Filter Inspection
+
+Landing Gear Functional Check
+
+Hydraulic Pump Replacement
+
+Cabin Oxygen System Inspection
+
+2. Faults Tab
+
+Fields:
+
+Barcode
+
+Name
+
+Failed System (ATA format like 05, 07-00)
+
+Found During
+
+Found On (date)
+
+Status
+
+Guidelines:
+
+Barcode format: T40S001ED1G
+
+Failed system should follow ATA codes
+
+Found During should reference a Task ID or Work Package ID
+
+Found On should be a realistic date within the maintenance window
+
+Status examples: OPEN, IN WORK, CLOSED
+
+Example faults:
+
+Hydraulic Pressure Fluctuation
+
+Fuel Pump Intermittent Failure
+
+Cabin Light Circuit Fault
+
+3. Materials Tab
+
+Fields:
+
+Barcode
+
+Task Name
+
+Quantity
+
+Part
+
+Serial Number
+
+Batch Number
+
+Required Date
+
+Rules:
+
+Barcode format: T40S001ED1G
+
+Fill either Serial Number OR Batch Number, not both
+
+Required date should be before or during task execution
+
+Example parts:
+
+Hydraulic Filter
+
+Engine Oil Filter
+
+Oxygen Cylinder Valve
+
+Brake Wear Indicator
+
+4. Part Removals
+
+Fields:
+
+Barcode
+
+Task Name
+
+Status
+
+Part Group Code
+
+Part Name
+
+Part Number
+
+Serial Number
+
+Batch Number
+
+Rules:
+
+Fill either Serial Number OR Batch Number
+
+Status examples: PENDING
+
+Example part group codes:
+
+ENG
+
+HYD
+
+ELEC
+
+LG
+
+5. Part Installations
+
+Fields:
+
+Barcode
+
+Task Name
+
+Status
+
+Scheduling Action (REQ or NOREQ)
+
+Part Group Code
+
+Part Name
+
+Part Number
+
+Serial Number
+
+Batch Number
+
+Rules:
+
+Fill either Serial Number OR Batch Number
+
+Status examples: PENDING
+
+6. Labor Summary
+
+Fields:
+
+Skill
+
+Scheduled Hours
+
+Actual Hours
+
+Example skills:
+
+MECH
+
+Avionics
+
+NDT
+
+Requirements:
+
+Show 5 skills
+
+At the bottom show totals:
+
+Σ Scheduled Hours
+
+Σ Actual Hours
+
+7. Tools
+
+Fields:
+
+Task ID
+
+Task Name
+
+Tool/Equipment Group
+
+Tool/Equipment Group Description
+
+Tool Equipment
+
+Part No
+
+Allocated Hours
+
+Actual Hours
+
+Checkout Status
+
+Checked Out To
+
+Example groups:
+
+GSE
+
+Torque Tools
+
+NDT Equipment
+
+Avionics Test Equipment
+
+Checkout status examples:
+
+Checked in
+
+CHECKED OUT
+
+
+Checked out to examples:
+
+Technician names.
+
+Non-Routine Details Page
+
+For Schedule Constraint, automatically use the Scheduled End Date of the Non-Routine.
+
+Display the constraint as:
+
+"NR must be approved and executed before the scheduled end date: [NR Scheduled End Date] in order to complete the work package on time."
+
+Final Requirement
+
+Ensure all generated data:
+
+Looks realistic for an airline heavy maintenance visit
+
+Uses consistent task references across tabs
+
+Makes the prototype feel like a real MRO system demo
