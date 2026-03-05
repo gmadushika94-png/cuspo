@@ -1,0 +1,343 @@
+You are improving an existing Aviation Airframe MRO Customer Portal prototype used by airline customers to monitor heavy maintenance checks performed by an MRO.
+
+The goal is to design a modern, airline-grade portal that provides operational awareness, faster decision-making, and contract transparency.
+
+The portal should be clean, responsive, and easy to understand, designed for airline technical teams monitoring aircraft during heavy maintenance.
+
+Use mock data only.
+
+Do NOT add CRO (Component Repair & Overhaul) features.
+
+Core User Questions the Portal Must Answer
+
+Design the portal so airline users can instantly answer these questions:
+
+Is the aircraft on schedule?
+
+Are there new non-routines (NRs)?
+
+Do I need to approve anything?
+
+Will this impact cost or contract caps?
+
+These answers must be visible immediately on the dashboard.
+
+Core Portal Pages
+
+Navigation menu:
+
+Dashboard
+Work Packages
+Non-Routines
+Action Center
+Contracts
+
+Use a left-side navigation layout with card-based UI.
+
+Dashboard Improvements
+
+Redesign the dashboard to include these sections.
+
+Aircraft in Maintenance
+
+Cards showing:
+
+Aircraft
+Check Type
+Location
+Current Phase
+Progress %
+Estimated Redelivery Date
+
+Example aircraft:
+
+A350
+B787
+A320
+
+Approvals Requiring Action
+
+Display NRs requiring customer approval.
+
+Columns:
+
+NR ID
+Aircraft
+Description
+Contract Line
+Estimated Cost
+Cap Impact
+
+Allow quick navigation to approve or reject.
+
+Contract Cap Monitoring
+
+Contracts contain contract lines, and caps are defined at the contract line level.
+
+Two cap types exist:
+
+Resource Caps
+Free Quantity Cap (labor hours, tool usage)
+
+Material Caps
+Free Price Cap (material cost)
+
+Caps apply only to tasks or non-routines assigned to that contract line.
+
+Example:
+
+Contract Line: CL-AIRFRAME
+
+Labor Cap
+150 hrs used / 200 hrs total
+
+Material Cap
+$38,000 used / $50,000 total
+
+Display caps using progress bars.
+
+Add warning indicators:
+
+70% → yellow
+90% → red
+
+Alerts Panel
+
+Display alerts such as:
+
+New NR raised
+Schedule delay detected
+Contract cap nearing limit
+Customer approval overdue
+
+Each alert should show:
+
+Aircraft
+Work Package
+Severity level
+
+Activity Feed
+
+Recent events:
+
+NR raised
+NR approved
+Phase completed
+Contract cap updated
+
+Work Package Detail Page
+
+Include the following sections.
+
+Aircraft Information
+Maintenance Location
+Start Date
+Planned Redelivery
+
+Aircraft Maintenance Timeline
+
+Create a visual maintenance timeline showing phases.
+
+Aircraft Induction
+Disassembly
+Inspection
+Repair
+Reassembly
+Testing
+Redelivery
+
+Each phase shows:
+
+Planned dates
+Actual progress
+Status indicator
+
+Color coding:
+
+Green → On schedule
+Yellow → At risk
+Red → Delayed
+
+Non-Routine Summary
+
+Display summary statistics:
+
+Total NRs
+Pending Approval
+Approved
+Rejected
+
+Allow quick navigation to NR list.
+
+Non-Routine Approval Center
+
+Create a dedicated NR management page.
+
+Columns:
+
+NR ID
+Task Reference
+Description
+Contract Line
+Estimated Cost
+Cap Impact
+Status
+Raised Date
+
+Allow:
+
+Approve
+Reject
+
+Add bulk approval option.
+
+NR Detail Page
+
+Include:
+
+NR Description
+Related Task
+Estimated Cost
+Contract Line Applied
+
+Impact Analysis:
+
+Cap consumption
+Estimated schedule impact
+
+Action Center
+
+Create a single page showing all actions required from the airline.
+
+Examples:
+
+NR approvals
+Clarification requests
+Cost approvals
+
+Columns:
+
+Action Type
+Aircraft
+Work Package
+Due Date
+Priority
+Status
+
+Allow quick navigation to the related item.
+
+Contracts Page
+
+Display contract information relevant to the aircraft maintenance work.
+
+Show:
+
+Contract ID
+Customer
+Contract Lines
+
+Each contract line should display:
+
+Contract Line Name
+Free Quantity Cap (resources)
+Free Price Cap (materials)
+
+Show cap usage progress bars.
+
+Remember:
+
+Caps are consumed only by tasks or non-routines assigned to that contract line.
+
+ADVANCED FEATURES (Airline-Grade Portal Capabilities)
+
+Add the following advanced capabilities to make the portal more realistic and valuable.
+
+1. Aircraft Health Snapshot
+
+Add a top summary section on the dashboard showing aircraft health.
+
+Display:
+
+Schedule Status
+NR Volume
+Contract Cap Status
+
+Example:
+
+Schedule Status: On Track
+NR Volume: Medium
+Cap Usage Risk: Low
+
+Use visual indicators.
+
+This helps airline users quickly understand overall maintenance health.
+
+2. Redelivery Readiness Indicator
+
+Add a Redelivery Readiness Score on the Work Package page.
+
+Example:
+
+Redelivery Readiness: 82%
+
+This score can be calculated using mock logic based on:
+
+Phase completion
+NR backlog
+Approval delays
+Schedule variance
+
+Display as a circular progress indicator.
+
+3. What Changed Today
+
+Add a "What Changed Today" panel on the dashboard.
+
+This shows important updates in the last 24 hours.
+
+Examples:
+
+3 new NRs raised
+1 NR approved
+Inspection phase completed
+Labor cap usage increased by 12 hours
+
+This helps airline users quickly see updates without searching through the system.
+
+UI and Design Guidelines
+
+Use a modern enterprise aviation operations dashboard style.
+
+Design principles:
+
+Clean layout
+High readability
+Minimal clutter
+Card-based components
+Clear icons
+
+Responsive design:
+
+Desktop-first
+Tablet-friendly
+
+Recommended technology stack:
+
+React
+TypeScript
+Tailwind or Material UI
+
+Use mock JSON data.
+
+No backend required.
+
+Expected Outcome
+
+The prototype should feel like a real airline-facing MRO portal that enables:
+
+Operational visibility
+Faster approvals
+Contract transparency
+Early risk awareness
+
+Airline users should understand the status of their aircraft maintenance within seconds.

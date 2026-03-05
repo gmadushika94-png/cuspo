@@ -1,18 +1,13 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, ClipboardCheck, Bell, FileText, Settings, Users, PenTool, Plane } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Settings, Users, Plane } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Work Packages', href: '/work-packages', icon: Plane },
-  { name: 'Action Items', href: '/action-items', icon: ClipboardCheck },
-  { name: 'HM Contracts', href: '/contracts', icon: FileText },
-  { name: 'Materials & Resources', href: '/materials', icon: PenTool },
-];
-
-const adminNavigation = [
-  { name: 'Customer Mgmt', href: '/admin/customers', icon: Users },
-  { name: 'Configuration', href: '/admin/config', icon: Settings },
+  { name: 'Non-Routines', href: '/non-routines', icon: ClipboardList },
+  { name: 'Action Center', href: '/action-items', icon: ClipboardCheck },
+  { name: 'Contracts', href: '/contracts', icon: FileText },
 ];
 
 export function Sidebar() {
@@ -31,7 +26,7 @@ export function Sidebar() {
 
       <div className="flex-1 py-6 flex flex-col gap-6 overflow-y-auto">
         <div className="px-4">
-          <div className="text-xs-technical mb-2 px-2 text-sidebar-foreground/60">Operational</div>
+          <div className="text-xs-technical mb-2 px-2 text-sidebar-foreground/60">Operational Portal</div>
           <nav className="space-y-1">
             {navigation.map((item) => {
               const isActive = location === item.href || (item.href !== '/' && location.startsWith(item.href));
@@ -42,30 +37,6 @@ export function Sidebar() {
                       "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 group cursor-pointer",
                       isActive
                         ? "bg-primary text-white shadow-lg shadow-primary/20"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white"
-                    )}
-                  >
-                    <item.icon className={cn("mr-3 h-5 w-5", isActive ? "text-white" : "text-sidebar-foreground/50 group-hover:text-white")} />
-                    {item.name}
-                  </div>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="px-4">
-          <div className="text-xs-technical mb-2 px-2 text-sidebar-foreground/60">Administration</div>
-          <nav className="space-y-1">
-            {adminNavigation.map((item) => {
-               const isActive = location === item.href;
-               return (
-                <Link key={item.name} href={item.href}>
-                  <div
-                    className={cn(
-                      "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 group cursor-pointer",
-                      isActive
-                        ? "bg-sidebar-accent text-white"
                         : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white"
                     )}
                   >

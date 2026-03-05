@@ -7,10 +7,9 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import WorkPackages from "@/pages/WorkPackages";
 import ActionItems from "@/pages/ActionItems";
+import NonRoutines from "@/pages/NonRoutines";
+import NonRoutineDetail from "@/pages/NonRoutineDetail";
 import Contracts from "@/pages/Contracts";
-import Materials from "@/pages/Materials";
-import AdminCustomers from "@/pages/admin/Customers";
-import AdminConfig from "@/pages/admin/Config";
 
 function Router() {
   return (
@@ -18,13 +17,10 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/work-packages" component={WorkPackages} />
       <Route path="/work-packages/:id" component={WorkPackages} />
+      <Route path="/non-routines" component={NonRoutines} />
+      <Route path="/non-routines/:id" component={NonRoutineDetail} />
       <Route path="/action-items" component={ActionItems} />
       <Route path="/contracts" component={Contracts} />
-      <Route path="/materials" component={Materials} />
-
-      {/* Admin Portal */}
-      <Route path="/admin/customers" component={AdminCustomers} />
-      <Route path="/admin/config" component={AdminConfig} />
 
       <Route component={NotFound} />
     </Switch>
