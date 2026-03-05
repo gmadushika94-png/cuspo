@@ -57,9 +57,9 @@ export default function NonRoutineDetail() {
   };
   
   const getExecutionBadge = (status: string) => {
-    if (status === 'Open') return <Badge variant="outline" className="text-base py-1 px-4 text-muted-foreground border-border">Execution: Open</Badge>;
-    if (status === 'In Work') return <Badge variant="outline" className="text-base py-1 px-4 bg-primary/10 text-primary border-primary/30">Execution: In Work</Badge>;
-    if (status === 'Closed') return <Badge variant="secondary" className="text-base py-1 px-4 opacity-70">Execution: Closed</Badge>;
+    if (status === 'Open') return <Badge variant="outline" className="text-base py-1 px-4 text-muted-foreground border-border">Status: Open</Badge>;
+    if (status === 'In Work') return <Badge variant="outline" className="text-base py-1 px-4 bg-primary/10 text-primary border-primary/30">Status: In Work</Badge>;
+    if (status === 'Closed') return <Badge variant="secondary" className="text-base py-1 px-4 opacity-70">Status: Closed</Badge>;
     return <Badge variant="secondary" className="text-base py-1 px-4">{status}</Badge>;
   };
 
@@ -97,15 +97,8 @@ export default function NonRoutineDetail() {
             <CardContent className="space-y-4">
                <div>
                  <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Found During</p>
-                 <p className="font-medium bg-muted/20 p-2 rounded border border-border/50">{nr.foundDuring}</p>
+                 <p className="font-mono bg-muted/20 p-2 rounded border border-border/50">{nr.foundDuring}</p>
                </div>
-               
-               {nr.relatedTask && (
-                 <div>
-                   <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Related Task</p>
-                   <p className="font-mono">{nr.relatedTask}</p>
-                 </div>
-               )}
                
                <div>
                  <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Detailed Description</p>
@@ -135,16 +128,23 @@ export default function NonRoutineDetail() {
                  <div className="p-4 border border-border rounded-md bg-background">
                    <p className="text-sm font-medium mb-3">Contract Cap Application</p>
                    <div className="space-y-2 text-sm text-muted-foreground">
-                     <div className="flex justify-between"><span>Line:</span> <span className="text-foreground">{appliedRule.lineName}</span></div>
-                     <div className="flex justify-between"><span>Rule:</span> <span className="text-foreground">{appliedRule.name}</span></div>
-                     <div className="flex justify-between"><span>Grouping:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
+                     <div className="flex justify-between"><span>Contract Line:</span> <span className="text-foreground">{appliedRule.lineName}</span></div>
+                     <div className="flex justify-between"><span>Contract Rule:</span> <span className="text-foreground">{appliedRule.name}</span></div>
+                     <div className="flex justify-between">
+                       <span>Cap Type:</span> 
+                       <span className="text-foreground text-right">{appliedRule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</span>
+                     </div>
+                     <div className="flex justify-between">
+                       <span>Cap Value:</span> 
+                       <span className="text-foreground font-mono">{appliedRule.capType === 'Free Price Cap' ? `$${appliedRule.total.toLocaleString()}` : `${appliedRule.total.toLocaleString()} ${appliedRule.unit}`}</span>
+                     </div>
+                     <div className="flex justify-between"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
                      
                      <div className="mt-3 pt-3 border-t border-border">
                        <div className="flex justify-between font-medium">
-                         <span className="text-foreground">Est. Labor Impact:</span> 
-                         <span className="text-primary">{nr.estimatedLaborImpact} hours</span>
+                         <span className="text-foreground">Estimated Labor:</span> 
+                         <span className="text-primary">{nr.estimatedLaborImpact} Hours</span>
                        </div>
-                       <p className="text-xs mt-1">This will consume from the {appliedRule.groupingLevel.toLowerCase()} cap.</p>
                      </div>
                    </div>
                  </div>
@@ -152,19 +152,12 @@ export default function NonRoutineDetail() {
 
                <div className="pt-4 border-t border-border">
                  <p className="text-sm font-medium flex items-center gap-2 mb-1">
-                   <Calendar className="w-4 h-4 text-muted-foreground" /> Estimated Schedule Impact
+                   <Calendar className="w-4 h-4 text-muted-foreground" /> Schedule Constraint
                  </p>
-                 {nr.scheduleImpactDays > 0 ? (
-                   <>
-                     <p className="text-sm text-destructive font-medium">+{nr.scheduleImpactDays} Day(s)</p>
-                     <p className="text-sm text-muted-foreground mt-1">
-                       New Estimated Work Package End Date: <span className="font-mono font-medium text-foreground">12 Nov 2024</span> 
-                       {/* Hardcoded mock date for demonstration of the concept */}
-                     </p>
-                   </>
-                 ) : (
-                   <p className="text-sm text-success font-medium">No impact to current Work Package end date.</p>
-                 )}
+                 <p className="text-sm font-medium text-foreground">Remaining Time to Work Package Completion: 4 Days</p>
+                 <p className="text-sm text-muted-foreground mt-1">
+                   Approval required before completion to avoid delays.
+                 </p>
                </div>
             </CardContent>
           </Card>

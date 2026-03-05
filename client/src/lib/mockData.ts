@@ -54,7 +54,6 @@ export interface Contract {
 export interface NonRoutine {
   id: string;
   workPackageId: string;
-  relatedTask?: string;
   foundDuring: string;
   description: string;
   contractLineId: string;
@@ -212,8 +211,7 @@ export const MOCK_DATA = {
     {
       id: "NR-7721",
       workPackageId: "JAL-WP-045",
-      relatedTask: "TSK-442-01",
-      foundDuring: "Task: TSK-442-01 Wing Inspection",
+      foundDuring: "TSK-442-01",
       description: "Skin Corrosion Findings on L/H wing root.",
       contractLineId: "CL-AIRFRAME",
       contractRuleId: "CR-001",
@@ -228,8 +226,7 @@ export const MOCK_DATA = {
     {
       id: "NR-7722",
       workPackageId: "JAL-WP-046",
-      relatedTask: "TSK-881-04",
-      foundDuring: "Task: TSK-881-04 Engine Mount Removal",
+      foundDuring: "TSK-881-04",
       description: "Engine Mount Bolt Replacement",
       contractLineId: "CL-AIRFRAME",
       contractRuleId: "CR-002",
@@ -244,7 +241,7 @@ export const MOCK_DATA = {
     {
       id: "NR-7725",
       workPackageId: "JAL-WP-047",
-      foundDuring: "Work Package Walkaround Inspection",
+      foundDuring: "JAL-WP-047",
       description: "Overhead bin latch mechanism broken",
       contractLineId: "CL-CABIN",
       contractRuleId: "CR-003",

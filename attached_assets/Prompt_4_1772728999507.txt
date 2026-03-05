@@ -1,0 +1,128 @@
+Update the existing Aviation MRO Customer Portal prototype with the following UI and terminology corrections.
+
+Do not redesign other areas. Only apply the changes listed below and keep all other behavior and layout unchanged.
+
+Use the same mock data structure currently used in the prototype.
+
+1. Non-Routines Table Updates
+
+Update the Non-Routines list page as follows.
+
+Rename Columns
+
+Change the following column names:
+
+Rename "Related Task" → "Found During"
+
+Rename "Approval" → "Approval Status"
+
+Rename "Execution" → "Status"
+
+Apply the "Status" label consistently anywhere the execution status appears.
+
+Found During Field Behavior
+
+The Found During field should represent where the NR was discovered.
+
+The value can be:
+
+A Task ID
+
+A Work Package ID
+
+Examples:
+
+Found During: TASK-4521
+Found During: WP-2026-001
+
+Remove the Related Task field completely from the UI and data model.
+
+2. Non-Routine Detail Page Updates
+
+Update the NR detail page as follows.
+
+Estimated Labor Label
+
+Rename:
+
+Est. Labor Impact → Estimated Labor
+
+Example display:
+
+Estimated Labor: 6 Hours
+
+Remove the word "Impact" completely.
+
+Remove Cap Consumption Description
+
+Remove the following text wherever it appears:
+
+"This will consume from the work package cap."
+
+The UI should not display explanatory consumption text.
+
+Schedule Constraint Message
+
+Currently the UI displays:
+
+New Estimated Work Package End Date
+
+This should be removed because the work package end date does not change.
+
+Instead display a message such as:
+
+"Approval required before work package completion."
+
+You may also calculate and show:
+
+Remaining Days to Work Package Completion
+
+Example:
+
+Remaining Time to Work Package Completion: 4 Days
+
+Approval required before completion to avoid delays.
+
+3. Contract Cap Application Section
+
+Improve the Contract Cap Application section.
+
+Ensure the UI clearly displays the cap value defined in the Contract Rule.
+
+The section should show:
+
+Contract Line
+Contract Rule
+Cap Type
+Cap Value
+Grouping Level
+
+Cap types should appear as:
+
+Free Quantity Cap (Resources – Person / Tools)
+
+or
+
+Free Price Cap (Materials)
+
+Example:
+
+Contract Line: Airframe Structural Work
+Contract Rule: Labor Coverage
+Cap Type: Free Quantity Cap (Resources – Person / Tools)
+Cap Value: 100 Hours
+Grouping Level: Work Package
+
+Example:
+
+Contract Line: Cabin Materials
+Contract Rule: Material Coverage
+Cap Type: Free Price Cap (Materials)
+Cap Value: $50,000
+Grouping Level: Task
+
+4. Keep All Other Functionality Unchanged
+
+Only apply the corrections listed above.
+
+Ensure the updated fields are consistent across tables, detail pages, and data structures.

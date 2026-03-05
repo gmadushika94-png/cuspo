@@ -203,7 +203,7 @@ export default function Dashboard() {
                             <div className="flex justify-between items-end mb-2">
                               <div>
                                 <div className="flex items-center gap-2 mb-1">
-                                  <Badge variant="outline" className="text-[10px] uppercase">{rule.capType}</Badge>
+                                  <Badge variant="outline" className="text-[10px] uppercase">{rule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</Badge>
                                   <span className="text-xs text-muted-foreground">Grouped by: {rule.groupingLevel}</span>
                                 </div>
                                 <p className="text-sm font-medium">{rule.name}</p>

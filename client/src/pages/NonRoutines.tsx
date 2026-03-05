@@ -54,11 +54,11 @@ export default function NonRoutines() {
                 <tr>
                   <th className="px-4 py-3 font-medium">NR ID</th>
                   <th className="px-4 py-3 font-medium">Work Package</th>
-                  <th className="px-4 py-3 font-medium">Related Task</th>
+                  <th className="px-4 py-3 font-medium">Found During</th>
                   <th className="px-4 py-3 font-medium">Description</th>
                   <th className="px-4 py-3 font-medium">Est. Cost</th>
-                  <th className="px-4 py-3 font-medium">Approval</th>
-                  <th className="px-4 py-3 font-medium">Execution</th>
+                  <th className="px-4 py-3 font-medium">Approval Status</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
@@ -67,7 +67,7 @@ export default function NonRoutines() {
                   <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
                     <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
                     <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
-                    <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.relatedTask || '-'}</td>
+                    <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.foundDuring || '-'}</td>
                     <td className="px-4 py-4 max-w-xs font-medium">{nr.description}</td>
                     <td className="px-4 py-4 font-mono font-medium">${nr.estimatedCost.toLocaleString()}</td>
                     <td className="px-4 py-4">{getApprovalBadge(nr.approvalStatus)}</td>

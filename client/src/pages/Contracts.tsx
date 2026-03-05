@@ -61,7 +61,7 @@ export default function Contracts() {
                              <h4 className="font-medium text-base mb-2">{rule.name} <span className="font-mono text-xs text-muted-foreground ml-2 opacity-70">{rule.id}</span></h4>
                              
                              <div className="flex gap-4 mt-3">
-                               <Badge variant="outline" className="bg-background">{rule.capType}</Badge>
+                               <Badge variant="outline" className="bg-background">{rule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</Badge>
                                <Badge variant="outline" className="bg-background text-muted-foreground flex items-center gap-1">
                                  <Layers className="w-3 h-3" /> Grouping: {rule.groupingLevel}
                                </Badge>
