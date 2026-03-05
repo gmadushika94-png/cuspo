@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Settings, Users, Plane } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
@@ -14,19 +14,21 @@ export function Sidebar() {
   const [location] = useLocation();
 
   return (
-    <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground w-64 border-r border-sidebar-border shadow-2xl z-20">
-      <div className="h-16 flex items-center px-6 border-b border-sidebar-border bg-sidebar-accent/10">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
-            <Plane className="w-5 h-5 text-white transform -rotate-45" />
+    <div className="flex flex-col h-full bg-[#0a1526] text-white w-64 border-r border-[#1e3459] shadow-2xl z-20">
+      <div className="h-16 flex items-center px-6 border-b border-[#1e3459] bg-white/5">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(200,16,46,0.6)]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-white">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" />
+            </svg>
           </div>
-          <span className="font-heading font-bold text-xl tracking-tight">AeroMRO</span>
+          <span className="font-heading font-bold text-xl tracking-tight text-white">JAL MRO</span>
         </div>
       </div>
 
       <div className="flex-1 py-6 flex flex-col gap-6 overflow-y-auto">
         <div className="px-4">
-          <div className="text-xs-technical mb-2 px-2 text-sidebar-foreground/60">Operational Portal</div>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-white/50 mb-2 px-2">Operational Portal</div>
           <nav className="space-y-1">
             {navigation.map((item) => {
               const isActive = location === item.href || (item.href !== '/' && location.startsWith(item.href));
@@ -36,11 +38,11 @@ export function Sidebar() {
                     className={cn(
                       "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 group cursor-pointer",
                       isActive
-                        ? "bg-primary text-white shadow-lg shadow-primary/20"
-                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white"
+                        ? "bg-primary text-white shadow-[0_0_15px_rgba(200,16,46,0.3)]"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
                     )}
                   >
-                    <item.icon className={cn("mr-3 h-5 w-5", isActive ? "text-white" : "text-sidebar-foreground/50 group-hover:text-white")} />
+                    <item.icon className={cn("mr-3 h-5 w-5 transition-colors", isActive ? "text-white" : "text-white/50 group-hover:text-white group-hover:drop-shadow-[0_0_8px_rgba(200,16,46,0.8)]")} />
                     {item.name}
                   </div>
                 </Link>
@@ -50,14 +52,14 @@ export function Sidebar() {
         </div>
       </div>
 
-      <div className="p-4 border-t border-sidebar-border bg-sidebar-accent/5">
+      <div className="p-4 border-t border-[#1e3459] bg-white/5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-sidebar-accent flex items-center justify-center border border-sidebar-border">
-            <span className="font-medium text-sm">JD</span>
+          <div className="w-9 h-9 rounded-full bg-[#1e3459] flex items-center justify-center border border-white/10">
+            <span className="font-medium text-sm text-white">J1</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-white">John Doe</span>
-            <span className="text-xs text-sidebar-foreground/50">SkyLine Airways</span>
+            <span className="text-sm font-medium text-white">JAL-001 Guest</span>
+            <span className="text-xs text-white/50">Japan Airlines - NRT</span>
           </div>
         </div>
       </div>

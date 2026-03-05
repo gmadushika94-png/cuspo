@@ -1,0 +1,16 @@
+UPDATE my existing Replit prototype for Japan Airlines (JAL) third-party MRO customer portal. Keep current dashboard structurewidgets but apply these precise customizations
+1. Branding Overlay (5-min changes)
+textReplace generic logo → Japan Airlines crane logo (#c8102e red)Theme: Navy blue (#1a2a44) bg, white text, JAL red accentsHeader: 'JAL Fleet Coordinator Portal | Narita Base'Favicon: JAL crane
+2. Login Screen Update
+textAdd dropdown: Customer: JAL-001 (Narita) | JAL-002 (Haneda)Banner: 'Welcome to [Your MRO Company] JAL Portal'Demo login: guest@jal.mro / demo123
+3. Customer Context (Add 3 widgets)
+textTop banner: 'JAL Fleet: B787×28, 777×13, A350×12 | 5 aircraft in MRO'Your aircraft cards → Prefix 'JA789' | 'JA890' | Boeing 787-9 | C-CheckContract widget: 'JAL-Framework-2026 | ¥450M Cap | 68% Used'
+4. UX Polish (Quick CSS)
+textDark theme toggle ON (current light → dark navy)Button hover: JAL red glow (#c8102e)Progress bars: JAL red fillMobile responsive: Test iPad portraitAdd language toggle: EN/JP (use Google Translate API if needed)
+5. JAL-Specific Data (Replace demo data)
+textWP# → JAL-WP-045 | JA789 | C-Check SGN | 78%Alerts: 'JA890 NR approved' | 'JA741 Parts delay 12h'Fleet: JA789 (B787) | JA890 (777) | JA741 (A350)
+
+Also, including the customer login screen in the protoype where the customer can add username, password and log in to the portal.
+I don't think we can monitor the cap in the way in existing portal. the cap is for a grouping depending on the contract rule. if one contract rule says free quantity cap is 100 hrs and the grouping is workscope level, it's for all the tasks which have this contract line connected in the whole work package. but if the rule says quantity cap is 10 hrs and the grouping is task level, it's for each task.grouping levels are work package, task, non routine.
+ 
+ 

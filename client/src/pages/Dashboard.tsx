@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/layout/AppShell";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -30,12 +30,28 @@ export default function Dashboard() {
   const getCapColor = (pct: number) => {
     if (pct >= 90) return 'bg-destructive';
     if (pct >= 70) return 'bg-warning';
-    return 'bg-success';
+    return 'bg-primary';
   };
 
   return (
     <AppShell title="Fleet Maintenance Dashboard">
       
+      {/* Customer Context Banner */}
+      <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
+        <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
+        <div className="z-10">
+          <h3 className="font-heading font-bold text-lg text-white">JAL Fleet: B787×28, 777×13, A350×12</h3>
+          <p className="text-sm text-white/70">5 aircraft currently in MRO</p>
+        </div>
+        <div className="z-10 flex items-center gap-4 bg-black/40 border border-white/10 p-3 rounded-md">
+          <FileText className="h-5 w-5 text-white/50" />
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50 mb-0.5">Contract Cap Status</p>
+            <p className="text-sm font-mono font-bold text-white">JAL-Framework-2026 | ¥450M Cap | 68% Used</p>
+          </div>
+        </div>
+      </div>
+
       {/* Aircraft Health Snapshot */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <Card className="card-technical border-l-4 border-l-success">
@@ -96,11 +112,11 @@ export default function Dashboard() {
                        
                        <div className="space-y-1.5">
                          <div className="flex items-center gap-2">
-                           <span className="font-heading font-bold text-xl">{wp.aircraft.type}</span>
-                           <span className="text-muted-foreground font-mono">{wp.aircraft.registration}</span>
+                           <span className="font-heading font-bold text-xl">{wp.aircraft.registration}</span>
+                           <span className="text-muted-foreground font-mono">{wp.aircraft.type}</span>
                            <Badge className={`ml-2 shadow-none font-medium ${getStatusColor(wp.status)}`}>{wp.status}</Badge>
                          </div>
-                         <div className="text-sm font-medium">{wp.type} <span className="text-muted-foreground mx-1">•</span> {wp.location}</div>
+                         <div className="text-sm font-medium">{wp.id} <span className="text-muted-foreground mx-1">•</span> {wp.title}</div>
                          <div className="text-sm text-muted-foreground">
                            <span className="font-semibold text-foreground">Current Phase:</span> {wp.currentPhase}
                          </div>
@@ -113,7 +129,7 @@ export default function Dashboard() {
                          <div className="font-mono font-medium text-base">{wp.plannedRedelivery}</div>
                        </div>
                        <Link href={`/work-packages/${wp.id}`}>
-                         <Button variant="outline" size="sm" className="mt-3 group-hover:bg-primary group-hover:text-white transition-colors">
+                         <Button variant="outline" size="sm" className="mt-3 group-hover:bg-primary group-hover:text-white transition-colors hover:shadow-[0_0_15px_rgba(200,16,46,0.3)]">
                            View Work Package <ArrowRight className="ml-2 w-4 h-4" />
                          </Button>
                        </Link>
@@ -147,13 +163,13 @@ export default function Dashboard() {
                      {pendingNRs.map(nr => (
                        <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10">
                          <td className="px-4 py-3 font-mono font-medium text-primary">{nr.id}</td>
-                         <td className="px-4 py-3">{MOCK_DATA.activeWorkPackages.find(w=>w.id===nr.workPackageId)?.aircraft.type}</td>
+                         <td className="px-4 py-3">{MOCK_DATA.activeWorkPackages.find(w=>w.id===nr.workPackageId)?.aircraft.registration}</td>
                          <td className="px-4 py-3 max-w-[200px] truncate" title={nr.description}>{nr.description}</td>
                          <td className="px-4 py-3 text-muted-foreground">{nr.contractLineId}</td>
-                         <td className="px-4 py-3 font-mono">${nr.estimatedCost.toLocaleString()}</td>
+                         <td className="px-4 py-3 font-mono">¥{nr.estimatedCost.toLocaleString()}</td>
                          <td className="px-4 py-3">
                            <Link href="/non-routines">
-                             <Button size="sm" variant="ghost" className="h-8">Review</Button>
+                             <Button size="sm" variant="ghost" className="h-8 hover:text-primary transition-colors">Review</Button>
                            </Link>
                          </td>
                        </tr>
@@ -181,15 +197,15 @@ export default function Dashboard() {
                       <div className="space-y-4">
                         <div>
                           <div className="flex justify-between text-xs mb-1">
-                            <span className="text-muted-foreground">Labor Cap</span>
-                            <span className="font-mono">{line.resourceCap.used} / {line.resourceCap.total} {line.resourceCap.unit}</span>
+                            <span className="text-muted-foreground">Labor Cap <span className="opacity-70">({line.grouping})</span></span>
+                            <span className="font-mono">{line.resourceCap.used.toLocaleString()} / {line.resourceCap.total.toLocaleString()} {line.resourceCap.unit}</span>
                           </div>
                           <Progress value={resPct} className="h-2 bg-muted" indicatorClassName={getCapColor(resPct)} />
                         </div>
                         <div>
                           <div className="flex justify-between text-xs mb-1">
-                            <span className="text-muted-foreground">Material Cap</span>
-                            <span className="font-mono">${line.materialCap.used.toLocaleString()} / ${line.materialCap.total.toLocaleString()}</span>
+                            <span className="text-muted-foreground">Material Cap <span className="opacity-70">({line.grouping})</span></span>
+                            <span className="font-mono">¥{line.materialCap.used.toLocaleString()} / ¥{line.materialCap.total.toLocaleString()}</span>
                           </div>
                           <Progress value={matPct} className="h-2 bg-muted" indicatorClassName={getCapColor(matPct)} />
                         </div>
@@ -242,7 +258,7 @@ export default function Dashboard() {
                        alert.severity === 'Critical' ? 'border-destructive/30 text-destructive' : 
                        alert.severity === 'Warning' ? 'border-warning/30 text-warning-foreground' : ''
                      }`}>{alert.type}</Badge>
-                     <span className="text-xs font-mono opacity-70">{MOCK_DATA.activeWorkPackages.find(w=>w.id===alert.workPackageId)?.aircraft.type}</span>
+                     <span className="text-xs font-mono opacity-70">{MOCK_DATA.activeWorkPackages.find(w=>w.id===alert.workPackageId)?.aircraft.registration}</span>
                    </div>
                    <p className="text-sm leading-snug font-medium">{alert.message}</p>
                  </div>

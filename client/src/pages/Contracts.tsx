@@ -40,7 +40,12 @@ export default function Contracts() {
                  <CardHeader className="bg-muted/10 pb-4 border-b border-border/50">
                    <div className="flex justify-between items-center">
                      <div>
-                       <CardTitle className="text-lg">{line.name}</CardTitle>
+                       <CardTitle className="text-lg flex items-center gap-2">
+                         {line.name}
+                         <Badge variant="secondary" className="font-normal text-xs ml-2">
+                           Grouping: {line.grouping}
+                         </Badge>
+                       </CardTitle>
                        <CardDescription className="font-mono mt-1 text-xs">{line.id}</CardDescription>
                      </div>
                      <ShieldCheck className="h-6 w-6 text-muted-foreground opacity-50" />
@@ -53,12 +58,12 @@ export default function Contracts() {
                      <div>
                        <div className="flex justify-between items-end mb-2">
                          <div>
-                           <p className="text-sm font-medium text-foreground">Free Quantity Cap (Resources)</p>
-                           <p className="text-xs text-muted-foreground">Labor hours & tool usage</p>
+                           <p className="text-sm font-medium text-foreground">Free Quantity Cap</p>
+                           <p className="text-xs text-muted-foreground">Per {line.grouping.toLowerCase()}</p>
                          </div>
                          <div className="text-right">
-                           <span className="text-lg font-heading font-bold">{line.resourceCap.used}</span>
-                           <span className="text-sm text-muted-foreground"> / {line.resourceCap.total} {line.resourceCap.unit}</span>
+                           <span className="text-lg font-heading font-bold">{line.resourceCap.used.toLocaleString()}</span>
+                           <span className="text-sm text-muted-foreground"> / {line.resourceCap.total.toLocaleString()} {line.resourceCap.unit}</span>
                          </div>
                        </div>
                        <Progress value={resPct} className="h-2.5 bg-muted" indicatorClassName={getCapColor(resPct)} />
@@ -69,12 +74,12 @@ export default function Contracts() {
                      <div>
                        <div className="flex justify-between items-end mb-2">
                          <div>
-                           <p className="text-sm font-medium text-foreground">Free Price Cap (Materials)</p>
-                           <p className="text-xs text-muted-foreground">Material cost</p>
+                           <p className="text-sm font-medium text-foreground">Free Price Cap</p>
+                           <p className="text-xs text-muted-foreground">Per {line.grouping.toLowerCase()}</p>
                          </div>
                          <div className="text-right">
-                           <span className="text-lg font-heading font-bold">${line.materialCap.used.toLocaleString()}</span>
-                           <span className="text-sm text-muted-foreground"> / ${line.materialCap.total.toLocaleString()}</span>
+                           <span className="text-lg font-heading font-bold">¥{line.materialCap.used.toLocaleString()}</span>
+                           <span className="text-sm text-muted-foreground"> / ¥{line.materialCap.total.toLocaleString()}</span>
                          </div>
                        </div>
                        <Progress value={matPct} className="h-2.5 bg-muted" indicatorClassName={getCapColor(matPct)} />
