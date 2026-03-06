@@ -6,19 +6,12 @@ import { MOCK_DATA } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import { useState, useEffect } from "react";
-import { useCustomer } from "@/contexts/CustomerContext";
+import { useState } from "react";
 
 export default function NonRoutines() {
   const { toast } = useToast();
-  const { activeCustomer } = useCustomer();
   // Use state to allow immediate UI updates for approvals
-  const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines.filter(nr => nr.customer === activeCustomer));
-
-  // Update NRs when customer changes
-  useEffect(() => {
-    setNrs(MOCK_DATA.nonRoutines.filter(nr => nr.customer === activeCustomer));
-  }, [activeCustomer]);
+  const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
 
   const handleApprove = (id: string) => {
     setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));

@@ -1,15 +1,10 @@
-import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown } from "lucide-react";
+import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { useCustomer } from "@/contexts/CustomerContext";
 
-const CUSTOMERS = ["ANA", "JAL Cargo", "ZIPAIR", "Skymark", "Air Do", "Peach", "STARLUX", "HK Express"];
-
-export function Header({ title = "MRO Japan" }: { title?: string }) {
-  const { activeCustomer, setActiveCustomer } = useCustomer();
+export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
@@ -72,32 +67,6 @@ export function Header({ title = "MRO Japan" }: { title?: string }) {
             aria-label="Search"
           />
         </div>
-
-        {/* Customer Selector */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="hidden md:flex gap-2 bg-background border-border/50 hover:border-primary/50 transition-all shadow-sm">
-              <div className="flex flex-col items-start text-left">
-                <span className="text-[10px] text-muted-foreground uppercase leading-none mb-0.5 font-bold tracking-wider">Active Customer</span>
-                <span className="text-sm font-semibold leading-none">{activeCustomer}</span>
-              </div>
-              <ChevronDown className="h-4 w-4 ml-2 text-muted-foreground" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>Select Customer</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {CUSTOMERS.map(c => (
-              <DropdownMenuItem 
-                key={c} 
-                onClick={() => setActiveCustomer(c)}
-                className={`cursor-pointer ${activeCustomer === c ? 'bg-primary/10 text-primary font-medium' : ''}`}
-              >
-                {c}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
         
         <Button 
           variant="outline" 

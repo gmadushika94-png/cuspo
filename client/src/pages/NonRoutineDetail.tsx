@@ -7,31 +7,19 @@ import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, 
 import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
 import { useState } from "react";
-import { useCustomer } from "@/contexts/CustomerContext";
 
 export default function NonRoutineDetail() {
   const [match, params] = useRoute("/non-routines/:id");
   const id = match ? params.id : null;
   const { toast } = useToast();
-  const { activeCustomer } = useCustomer();
 
   const originalNr = MOCK_DATA.nonRoutines.find(n => n.id === id);
-  // Ensure the NR belongs to the active customer
-  const [nr, setNr] = useState(originalNr?.customer === activeCustomer ? originalNr : null);
+  const [nr, setNr] = useState(originalNr);
   
   if (!nr) {
     return (
       <AppShell title="Non-Routine Details">
-        <div className="p-8 text-muted-foreground text-center bg-muted/10 rounded-lg border border-border border-dashed">
-          Non-Routine not found or you don't have access to it.
-          <div className="mt-4">
-            <Link href="/non-routines">
-              <Button variant="outline">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Non-Routines
-              </Button>
-            </Link>
-          </div>
-        </div>
+        <div className="p-8 text-muted-foreground">Non-Routine not found</div>
       </AppShell>
     );
   }
@@ -40,7 +28,7 @@ export default function NonRoutineDetail() {
 
   // Find the contract rule applied
   let appliedRule = null;
-  for (const contract of MOCK_DATA.contracts.filter(c => c.customer === activeCustomer)) {
+  for (const contract of MOCK_DATA.contracts) {
     for (const line of contract.contractLines) {
       const rule = line.rules.find(r => r.id === nr.contractRuleId);
       if (rule) {

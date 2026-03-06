@@ -112,23 +112,22 @@ export const MOCK_DATA = {
     pendingApprovals: 2
   },
   activeWorkPackages: [
-    // ANA Work Packages
     {
-      id: "ANA-WP-045",
+      id: "JAL-WP-045",
       title: "Heavy Maintenance Visit",
       aircraft: {
-        id: "JA804A",
-        registration: "JA804A",
+        id: "787-9-JAL-0231",
+        registration: "JA831J",
         type: "Boeing 787-9",
-        operator: "ANA"
+        operator: "Japan Airlines"
       },
       status: "In Work" as WPStatus,
-      progress: 82,
+      progress: 78,
       startDate: "2024-10-15",
       plannedEndDate: "2024-11-20",
-      location: "Naha Base",
+      location: "NRT/HNG-02-NRT/NRT-03-BAY-4",
       type: "C-Check",
-      tasks: { total: 1240, completed: 1016, open: 224, nr: 45 },
+      tasks: { total: 1240, completed: 967, open: 273, nr: 45 },
       workscope: [
         { barcode: "T40S001ED05", name: "Engine Oil Filter Inspection", status: "COMPLETE", priority: "MEDIUM", start: "2024-10-16", end: "2024-10-16" },
         { barcode: "T40S001ED1A", name: "Landing Gear Functional Check", status: "IN WORK", priority: "HIGH", start: "2024-10-18", end: "2024-10-20" },
@@ -197,66 +196,46 @@ export const MOCK_DATA = {
         { taskId: "T40S001ED1C", taskName: "Cabin Oxygen System Inspection", group: "Specialized Tools", desc: "O2 Service", tool: "Oxygen Servicing Cart", partNo: "O2-CART-1", alloc: 3, act: 3, checkout: "Checked in", user: "T. Takahashi" }
       ]
     },
-    // Peach Aviation Work Packages
     {
-      id: "PEACH-WP-046",
-      title: "Heavy Maintenance Visit",
+      id: "JAL-WP-046",
+      title: "Landing Gear Replacement",
       aircraft: {
-        id: "JA804P",
-        registration: "JA804P",
-        type: "Airbus A320neo",
-        operator: "Peach"
+        id: "777-300ER-JAL-0045",
+        registration: "JA745J",
+        type: "Boeing 777",
+        operator: "Japan Airlines"
       },
       status: "In Work" as WPStatus,
       progress: 45,
       startDate: "2024-10-25",
       plannedEndDate: "2024-11-05",
-      location: "Osaka Base",
-      type: "D-Check",
+      location: "HND/HNG-01-HND/HND-01-BAY-2",
+      type: "Gear Change",
       tasks: { total: 180, completed: 81, open: 99, nr: 2 }
     },
-    // Skymark Airlines Work Packages
     {
-      id: "SKY-WP-047",
-      title: "Routine Maintenance",
+      id: "JAL-WP-047",
+      title: "Satcom Installation Mod",
       aircraft: {
-        id: "JA01S",
-        registration: "JA01S",
-        type: "Boeing 737-800",
-        operator: "Skymark"
+        id: "A350-JAL-1045",
+        registration: "JA04XJ",
+        type: "Airbus A350",
+        operator: "Japan Airlines"
       },
-      status: "In Work" as WPStatus,
-      progress: 95,
+      status: "Committed" as WPStatus,
+      progress: 15,
       startDate: "2024-09-01",
       plannedEndDate: "2024-10-30",
-      location: "Haneda",
-      type: "A-Check",
-      tasks: { total: 320, completed: 304, open: 16, nr: 12 }
-    },
-    // JAL Cargo Work Packages
-    {
-      id: "JALC-WP-048",
-      title: "Cargo Maintenance",
-      aircraft: {
-        id: "JA861J",
-        registration: "JA861J",
-        type: "Boeing 767-300F",
-        operator: "JAL Cargo"
-      },
-      status: "In Work" as WPStatus,
-      progress: 67,
-      startDate: "2024-10-01",
-      plannedEndDate: "2024-11-15",
-      location: "Naha Base",
-      type: "Cargo C-Check",
-      tasks: { total: 500, completed: 335, open: 165, nr: 8 }
+      location: "NRT/HNG-01-NRT/NRT-02-BAY-1",
+      type: "Modifications",
+      tasks: { total: 320, completed: 48, open: 272, nr: 12 }
     }
   ] as WorkPackage[],
   contracts: [
     {
-      id: "ANA-HMC-2026",
-      name: "ANA Heavy Maintenance Contract 2026-2028",
-      customer: "ANA",
+      id: "JAL-HMC-2026",
+      name: "JAL Heavy Maintenance Contract 2026-2028",
+      customer: "Japan Airlines",
       contractLines: [
         {
           id: "CL-AIRFRAME",
@@ -296,76 +275,7 @@ export const MOCK_DATA = {
               groupingLevel: "Task",
               unit: "hours",
               total: 10,
-              consumed: 8
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "PEACH-HMC-2026",
-      name: "Peach Maintenance Contract 2026",
-      customer: "Peach",
-      contractLines: [
-        {
-          id: "CL-ROUTINE",
-          name: "Routine Maintenance",
-          rules: [
-            {
-              id: "CR-101",
-              name: "Labor Coverage",
-              type: "Resource",
-              capType: "Free Quantity Cap",
-              groupingLevel: "Work Package",
-              unit: "hours",
-              total: 100,
-              consumed: 20
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "SKY-HMC-2026",
-      name: "Skymark Maintenance Contract",
-      customer: "Skymark",
-      contractLines: [
-        {
-          id: "CL-BASE",
-          name: "Base Maintenance",
-          rules: [
-            {
-              id: "CR-201",
-              name: "Material Coverage",
-              type: "Material",
-              capType: "Free Price Cap",
-              groupingLevel: "Work Package",
-              unit: "USD",
-              total: 25000,
-              consumed: 20000
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "JALC-HMC-2026",
-      name: "JAL Cargo Maintenance Contract",
-      customer: "JAL Cargo",
-      contractLines: [
-        {
-          id: "CL-CARGO",
-          name: "Cargo Maintenance",
-          rules: [
-            {
-              id: "CR-301",
-              name: "Labor Coverage",
-              type: "Resource",
-              capType: "Free Quantity Cap",
-              groupingLevel: "Work Package",
-              unit: "hours",
-              total: 150,
-              consumed: 120
+              consumed: 4.5
             }
           ]
         }
@@ -375,7 +285,7 @@ export const MOCK_DATA = {
   nonRoutines: [
     {
       id: "NR-7721",
-      workPackageId: "ANA-WP-045",
+      workPackageId: "JAL-WP-045",
       foundDuring: "TSK-442-01",
       description: "Skin Corrosion Findings on L/H wing root.",
       contractLineId: "CL-AIRFRAME",
@@ -387,16 +297,15 @@ export const MOCK_DATA = {
       executionStatus: "Open",
       approvalStatus: "Pending",
       raisedDate: "2024-10-27",
-      aircraftId: "JA804A",
-      customer: "ANA"
+      aircraftId: "787-9-JAL-0231"
     },
     {
       id: "NR-7722",
-      workPackageId: "PEACH-WP-046",
+      workPackageId: "JAL-WP-046",
       foundDuring: "TSK-881-04",
       description: "Engine Mount Bolt Replacement",
-      contractLineId: "CL-ROUTINE",
-      contractRuleId: "CR-101",
+      contractLineId: "CL-AIRFRAME",
+      contractRuleId: "CR-002",
       estimatedCost: 1200,
       estimatedLaborImpact: 2,
       scheduleImpactDays: 0,
@@ -404,16 +313,15 @@ export const MOCK_DATA = {
       executionStatus: "In Work",
       approvalStatus: "Approved",
       raisedDate: "2024-10-26",
-      aircraftId: "JA804P",
-      customer: "Peach"
+      aircraftId: "777-300ER-JAL-0045"
     },
     {
       id: "NR-7725",
-      workPackageId: "SKY-WP-047",
-      foundDuring: "SKY-WP-047",
+      workPackageId: "JAL-WP-047",
+      foundDuring: "JAL-WP-047",
       description: "Overhead bin latch mechanism broken",
-      contractLineId: "CL-BASE",
-      contractRuleId: "CR-201",
+      contractLineId: "CL-CABIN",
+      contractRuleId: "CR-003",
       estimatedCost: 450,
       estimatedLaborImpact: 1.5,
       scheduleImpactDays: 0,
@@ -421,76 +329,63 @@ export const MOCK_DATA = {
       executionStatus: "Open",
       approvalStatus: "Pending",
       raisedDate: "2024-10-28",
-      aircraftId: "JA01S",
-      customer: "Skymark"
+      aircraftId: "A350-JAL-1045"
     }
-  ] as (NonRoutine & {customer?: string})[],
+  ] as NonRoutine[],
   actionItems: [
     {
       id: "ACT-001",
       type: "NR Approval",
-      aircraftId: "JA804A",
-      workPackageId: "ANA-WP-045",
+      aircraftId: "787-9-JAL-0231",
+      workPackageId: "JAL-WP-045",
       dueDate: "2024-10-29",
       priority: "High",
       status: "Pending",
-      relatedItemId: "NR-7721",
-      customer: "ANA"
+      relatedItemId: "NR-7721"
     },
     {
       id: "ACT-004",
       type: "NR Approval",
-      aircraftId: "JA01S",
-      workPackageId: "SKY-WP-047",
+      aircraftId: "A350-JAL-1045",
+      workPackageId: "JAL-WP-047",
       dueDate: "2024-10-31",
       priority: "Medium",
       status: "Pending",
-      relatedItemId: "NR-7725",
-      customer: "Skymark"
+      relatedItemId: "NR-7725"
     }
-  ] as (ActionItem & {customer?: string})[],
+  ] as ActionItem[],
   alerts: [
     {
       id: "AL-01",
       type: "New NR",
-      aircraftId: "JA804A",
-      workPackageId: "ANA-WP-045",
-      message: "ANA JA804A NR Approved",
+      aircraftId: "777-300ER-JAL-0045",
+      workPackageId: "JAL-WP-046",
+      message: "NR-7722 Approved by customer",
       severity: "Info",
-      timestamp: "1h ago",
-      customer: "ANA"
+      timestamp: "1h ago"
     },
     {
       id: "AL-02",
       type: "Schedule Delay",
-      aircraftId: "JA804P",
-      workPackageId: "PEACH-WP-046",
-      message: "Peach Parts Delay – 24h",
+      aircraftId: "A350-JAL-1045",
+      workPackageId: "JAL-WP-047",
+      message: "Satcom parts delayed, impacting planned end date",
       severity: "Warning",
-      timestamp: "3h ago",
-      customer: "Peach"
+      timestamp: "3h ago"
     },
     {
       id: "AL-03",
       type: "Cap Limit",
-      aircraftId: "JA01S",
-      workPackageId: "SKY-WP-047",
-      message: "Skymark Tool Availability Issue",
-      severity: "Critical",
-      timestamp: "5h ago",
-      customer: "Skymark"
+      aircraftId: "787-9-JAL-0231",
+      workPackageId: "JAL-WP-045",
+      message: "CL-AIRFRAME Labor cap nearing limit (77%)",
+      severity: "Warning",
+      timestamp: "5h ago"
     }
-  ] as (Alert & {customer?: string})[],
+  ] as Alert[],
   activityFeed: [
-    { id: "ACTF-1", type: "NR Raised", message: "NR-7725 raised for Overhead bin", timestamp: "1h ago", customer: "Skymark" },
-    { id: "ACTF-2", type: "NR Approved", message: "Engine Mount Bolt Replacement approved", timestamp: "3h ago", customer: "Peach" },
-    { id: "ACTF-4", type: "Cap Updated", message: "Labor cap consumed for CL-AIRFRAME (+6 hrs)", timestamp: "Yesterday", customer: "ANA" }
-  ] as (ActivityEvent & {customer?: string})[],
-  invoices: [
-    { id: "INV-2024-0801", customer: "ANA", date: "2024-10-15", dueDate: "2024-11-14", currency: "USD", grossAmount: 125000.00, netAmount: 110000.00, taxAmount: 15000.00, status: "Paid" },
-    { id: "INV-2024-0905", customer: "ANA", date: "2024-11-01", dueDate: "2024-12-01", currency: "USD", grossAmount: 45000.00, netAmount: 40000.00, taxAmount: 5000.00, status: "Pending" },
-    { id: "INV-2024-0802", customer: "Peach", date: "2024-10-16", dueDate: "2024-11-15", currency: "JPY", grossAmount: 16500000.00, netAmount: 15000000.00, taxAmount: 1500000.00, status: "Paid" },
-    { id: "INV-2024-0803", customer: "Skymark", date: "2024-10-17", dueDate: "2024-11-16", currency: "JPY", grossAmount: 8800000.00, netAmount: 8000000.00, taxAmount: 800000.00, status: "Pending" },
-    { id: "INV-2024-0804", customer: "JAL Cargo", date: "2024-10-18", dueDate: "2024-11-17", currency: "USD", grossAmount: 85000.00, netAmount: 75000.00, taxAmount: 10000.00, status: "Paid" }
-  ]
+    { id: "ACTF-1", type: "NR Raised", message: "NR-7725 raised for Overhead bin", timestamp: "1h ago" },
+    { id: "ACTF-2", type: "NR Approved", message: "Engine Mount Bolt Replacement approved", timestamp: "3h ago" },
+    { id: "ACTF-4", type: "Cap Updated", message: "Labor cap consumed for CL-AIRFRAME (+6 hrs)", timestamp: "Yesterday" }
+  ] as ActivityEvent[]
 };

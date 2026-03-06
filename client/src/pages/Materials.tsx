@@ -9,7 +9,6 @@ import { MOCK_DATA } from "@/lib/mockData";
 import { useMemo, useState } from "react";
 import { AlertTriangle, Boxes, Wrench, Users, Timer, Truck, Hammer, PackageCheck, PackageX, ArrowUpRight, Plane } from "lucide-react";
 import { Link } from "wouter";
-import { useCustomer } from "@/contexts/CustomerContext";
 
 type MaterialStatus = "Reserved" | "Issued" | "Backorder" | "Installed";
 
@@ -22,7 +21,6 @@ type MaterialItem = {
   eta?: string;
   workPackageId: string;
   criticality: "Critical" | "Normal";
-  customer?: string;
 };
 
 type ToolingDependency = {
@@ -30,7 +28,6 @@ type ToolingDependency = {
   tool: string;
   dependency: "Available" | "Scheduled" | "Blocked";
   note?: string;
-  customer?: string;
 };
 
 type SkillManpower = {
@@ -38,7 +35,6 @@ type SkillManpower = {
   skill: string;
   planned: number;
   assigned: number;
-  customer?: string;
 };
 
 const MATERIALS: MaterialItem[] = [
@@ -49,9 +45,8 @@ const MATERIALS: MaterialItem[] = [
     qty: 1,
     status: "Backorder",
     eta: "2024-10-31",
-    workPackageId: "ANA-WP-045",
+    workPackageId: "WP-2024-005",
     criticality: "Critical",
-    customer: "ANA"
   },
   {
     id: "MAT-002",
@@ -59,9 +54,8 @@ const MATERIALS: MaterialItem[] = [
     description: "Nose Gear Steering Actuator",
     qty: 1,
     status: "Reserved",
-    workPackageId: "ANA-WP-045",
+    workPackageId: "WP-2024-005",
     criticality: "Normal",
-    customer: "ANA"
   },
   {
     id: "MAT-003",
@@ -69,9 +63,8 @@ const MATERIALS: MaterialItem[] = [
     description: "Wing root doubler (repair kit)",
     qty: 2,
     status: "Issued",
-    workPackageId: "PEACH-WP-046",
+    workPackageId: "WP-2024-001",
     criticality: "Normal",
-    customer: "Peach"
   },
   {
     id: "MAT-004",
@@ -79,9 +72,8 @@ const MATERIALS: MaterialItem[] = [
     description: "Satcom antenna harness",
     qty: 1,
     status: "Installed",
-    workPackageId: "SKY-WP-047",
+    workPackageId: "WP-2024-012",
     criticality: "Normal",
-    customer: "Skymark"
   },
 ];
 
@@ -91,28 +83,25 @@ const TOOLING: ToolingDependency[] = [
     tool: "Borescope kit (CFM56)",
     dependency: "Scheduled",
     note: "Scheduled for Oct 29 (AM shift)",
-    customer: "ANA"
   },
   {
     id: "TL-02",
     tool: "NLG steering rig",
     dependency: "Available",
-    customer: "Peach"
   },
   {
     id: "TL-03",
     tool: "Wing access dock set", 
     dependency: "Blocked",
     note: "Dock set committed to Hangar 1 until Oct 30",
-    customer: "Skymark"
   },
 ];
 
 const MANPOWER: SkillManpower[] = [
-  { id: "SK-01", skill: "Structures", planned: 18, assigned: 14, customer: "ANA" },
-  { id: "SK-02", skill: "Avionics", planned: 12, assigned: 11, customer: "ANA" },
-  { id: "SK-03", skill: "Powerplant", planned: 10, assigned: 9, customer: "Peach" },
-  { id: "SK-04", skill: "Cabin", planned: 8, assigned: 7, customer: "Skymark" },
+  { id: "SK-01", skill: "Structures", planned: 18, assigned: 14 },
+  { id: "SK-02", skill: "Avionics", planned: 12, assigned: 11 },
+  { id: "SK-03", skill: "Powerplant", planned: 10, assigned: 9 },
+  { id: "SK-04", skill: "Cabin", planned: 8, assigned: 7 },
 ];
 
 function statusChip(s: MaterialStatus) {
@@ -140,21 +129,15 @@ function toolingChip(s: ToolingDependency["dependency"]) {
 }
 
 export default function Materials() {
-  const { activeCustomer } = useCustomer();
   const [wpFilter, setWpFilter] = useState<string>("all");
-  
-  const wps = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === activeCustomer);
-
-  const customerMaterials = MATERIALS.filter(m => m.customer === activeCustomer);
-  const customerTooling = TOOLING.filter(t => t.customer === activeCustomer);
-  const customerManpower = MANPOWER.filter(s => s.customer === activeCustomer);
+  const wps = MOCK_DATA.activeWorkPackages;
 
   const filtered = useMemo(() => {
-    if (wpFilter === "all") return customerMaterials;
-    return customerMaterials.filter((m) => m.workPackageId === wpFilter);
-  }, [wpFilter, customerMaterials]);
+    if (wpFilter === "all") return MATERIALS;
+    return MATERIALS.filter((m) => m.workPackageId === wpFilter);
+  }, [wpFilter]);
 
-  const delayedByMaterials = customerMaterials.filter((m) => m.status === "Backorder");
+  const delayedByMaterials = MATERIALS.filter((m) => m.status === "Backorder");
 
   return (
     <AppShell title="Materials & Resources">
@@ -204,19 +187,19 @@ export default function Materials() {
               <div className="flex items-center justify-between">
                 <div className="text-sm text-muted-foreground">Reserved</div>
                 <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                  {customerMaterials.filter((m) => m.status === "Reserved").length}
+                  {MATERIALS.filter((m) => m.status === "Reserved").length}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
                 <div className="text-sm text-muted-foreground">Issued</div>
                 <Badge variant="outline" className="bg-muted text-muted-foreground">
-                  {customerMaterials.filter((m) => m.status === "Issued").length}
+                  {MATERIALS.filter((m) => m.status === "Issued").length}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
                 <div className="text-sm text-muted-foreground">Installed</div>
                 <Badge variant="outline" className="bg-success/10 text-success border-success/20">
-                  {customerMaterials.filter((m) => m.status === "Installed").length}
+                  {MATERIALS.filter((m) => m.status === "Installed").length}
                 </Badge>
               </div>
             </CardContent>
@@ -230,38 +213,34 @@ export default function Materials() {
               <CardDescription>Key parts impacting critical path work. Costs hidden unless authorized.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {filtered.length === 0 ? (
-                <p className="text-muted-foreground text-sm p-4 text-center border border-dashed rounded-lg">No materials found for this selection.</p>
-              ) : (
-                filtered.map((m) => (
-                  <div key={m.id} className="rounded-md border border-border/60 bg-background p-4">
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="outline" className={`border ${statusChip(m.status)}`}>
-                            {m.status}
+              {filtered.map((m) => (
+                <div key={m.id} className="rounded-md border border-border/60 bg-background p-4">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className={`border ${statusChip(m.status)}`}>
+                          {m.status}
+                        </Badge>
+                        {m.criticality === "Critical" && (
+                          <Badge className="bg-destructive/10 text-destructive border-destructive/20" variant="outline">
+                            Critical
                           </Badge>
-                          {m.criticality === "Critical" && (
-                            <Badge className="bg-destructive/10 text-destructive border-destructive/20" variant="outline">
-                              Critical
-                            </Badge>
-                          )}
-                          <span className="font-heading font-semibold">{m.description}</span>
-                        </div>
-                        <div className="text-sm text-muted-foreground font-mono">PN {m.partNumber} • Qty {m.qty} • {m.workPackageId}</div>
-                        {m.status === "Backorder" && m.eta && (
-                          <div className="text-sm text-warning-foreground flex items-center gap-2">
-                            <AlertTriangle className="h-4 w-4" /> ETA {m.eta}
-                          </div>
                         )}
+                        <span className="font-heading font-semibold">{m.description}</span>
                       </div>
-                      <Button variant="outline" className="md:self-center" data-testid={`button-material-details-${m.id}`}>
-                        Details <ArrowUpRight className="ml-2 h-4 w-4" />
-                      </Button>
+                      <div className="text-sm text-muted-foreground font-mono">PN {m.partNumber} • Qty {m.qty} • {m.workPackageId}</div>
+                      {m.status === "Backorder" && m.eta && (
+                        <div className="text-sm text-warning-foreground flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4" /> ETA {m.eta}
+                        </div>
+                      )}
                     </div>
+                    <Button variant="outline" className="md:self-center" data-testid={`button-material-details-${m.id}`}>
+                      Details <ArrowUpRight className="ml-2 h-4 w-4" />
+                    </Button>
                   </div>
-                ))
-              )}
+                </div>
+              ))}
             </CardContent>
           </Card>
         </div>
@@ -282,21 +261,17 @@ export default function Materials() {
                 <CardDescription>Dependencies affecting access, inspections, and major tasks.</CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {customerTooling.length === 0 ? (
-                  <p className="text-muted-foreground text-sm col-span-2">No tooling dependencies recorded.</p>
-                ) : (
-                  customerTooling.map((t) => (
-                    <div key={t.id} className="rounded-md border border-border/60 p-4 bg-background">
-                      <div className="flex items-center justify-between">
-                        <div className="font-medium">{t.tool}</div>
-                        <Badge variant="outline" className={`border ${toolingChip(t.dependency)}`}>
-                          {t.dependency}
-                        </Badge>
-                      </div>
-                      {t.note && <div className="mt-2 text-sm text-muted-foreground">{t.note}</div>}
+                {TOOLING.map((t) => (
+                  <div key={t.id} className="rounded-md border border-border/60 p-4 bg-background">
+                    <div className="flex items-center justify-between">
+                      <div className="font-medium">{t.tool}</div>
+                      <Badge variant="outline" className={`border ${toolingChip(t.dependency)}`}>
+                        {t.dependency}
+                      </Badge>
                     </div>
-                  ))
-                )}
+                    {t.note && <div className="mt-2 text-sm text-muted-foreground">{t.note}</div>}
+                  </div>
+                ))}
               </CardContent>
             </Card>
           </TabsContent>
@@ -310,31 +285,27 @@ export default function Materials() {
                 <CardDescription>Planned vs assigned headcount by skill.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {customerManpower.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">No manpower allocations recorded.</p>
-                ) : (
-                  customerManpower.map((s) => {
-                    const pct = Math.round((s.assigned / s.planned) * 100);
-                    return (
-                      <div key={s.id} className="rounded-md border border-border/60 p-4 bg-background">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="font-medium">{s.skill}</div>
-                            <div className="text-sm text-muted-foreground font-mono">
-                              {s.assigned} assigned / {s.planned} planned
-                            </div>
+                {MANPOWER.map((s) => {
+                  const pct = Math.round((s.assigned / s.planned) * 100);
+                  return (
+                    <div key={s.id} className="rounded-md border border-border/60 p-4 bg-background">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-medium">{s.skill}</div>
+                          <div className="text-sm text-muted-foreground font-mono">
+                            {s.assigned} assigned / {s.planned} planned
                           </div>
-                          <Badge variant="outline" className="font-mono">
-                            {pct}%
-                          </Badge>
                         </div>
-                        <div className="mt-3">
-                          <Progress value={pct} className="h-2" />
-                        </div>
+                        <Badge variant="outline" className="font-mono">
+                          {pct}%
+                        </Badge>
                       </div>
-                    );
-                  })
-                )}
+                      <div className="mt-3">
+                        <Progress value={pct} className="h-2" />
+                      </div>
+                    </div>
+                  );
+                })}
               </CardContent>
             </Card>
           </TabsContent>
@@ -348,7 +319,7 @@ export default function Materials() {
                 <CardDescription>High-level visibility into schedule drivers.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {customerMaterials.filter((m) => m.status === "Backorder").map((m) => (
+                {MATERIALS.filter((m) => m.status === "Backorder").map((m) => (
                   <div key={m.id} className="rounded-md border border-border/60 bg-muted/10 p-4">
                     <div className="flex items-start gap-3">
                       <div className="mt-1">
@@ -363,7 +334,7 @@ export default function Materials() {
                   </div>
                 ))}
 
-                {customerTooling.filter((t) => t.dependency === "Blocked").map((t) => (
+                {TOOLING.filter((t) => t.dependency === "Blocked").map((t) => (
                   <div key={t.id} className="rounded-md border border-border/60 bg-muted/10 p-4">
                     <div className="flex items-start gap-3">
                       <div className="mt-1">
@@ -377,7 +348,7 @@ export default function Materials() {
                   </div>
                 ))}
 
-                {customerMaterials.filter((m) => m.status === "Backorder").length === 0 && customerTooling.filter((t) => t.dependency === "Blocked").length === 0 && (
+                {MATERIALS.filter((m) => m.status === "Backorder").length === 0 && TOOLING.filter((t) => t.dependency === "Blocked").length === 0 && (
                   <div className="text-sm text-muted-foreground">No active delay drivers.</div>
                 )}
               </CardContent>

@@ -8,24 +8,14 @@ import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-import { useCustomer } from "@/contexts/CustomerContext";
 
 export default function Dashboard() {
-  const { activeCustomer } = useCustomer();
-  
-  const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === activeCustomer);
-  const criticalAlerts = MOCK_DATA.alerts.filter(alert => alert.customer === activeCustomer);
-  const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => nr.approvalStatus === 'Pending' && nr.customer === activeCustomer);
-  const contracts = MOCK_DATA.contracts.filter(c => c.customer === activeCustomer);
-  const activityFeed = MOCK_DATA.activityFeed.filter(act => act.customer === activeCustomer);
-  
-  // Recalculate snapshot based on customer
-  const snapshot = {
-    wpsInMaintenance: activeWPs.length,
-    wpsDelayed: activeWPs.filter(wp => wp.progress < 50 && wp.status === 'In Work').length, // Mock logic
-    openNRs: MOCK_DATA.nonRoutines.filter(nr => (nr.executionStatus === 'Open' || nr.executionStatus === 'In Work') && nr.customer === activeCustomer).length,
-    pendingApprovals: pendingNRs.length
-  };
+  const activeWPs = MOCK_DATA.activeWorkPackages;
+  const criticalAlerts = MOCK_DATA.alerts;
+  const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => nr.approvalStatus === 'Pending');
+  const contracts = MOCK_DATA.contracts;
+  const activityFeed = MOCK_DATA.activityFeed;
+  const snapshot = MOCK_DATA.healthSnapshot;
 
   const getStatusColor = (status: WPStatus) => {
     switch (status) {
@@ -50,8 +40,8 @@ export default function Dashboard() {
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
         <div className="z-10">
-          <h3 className="font-heading font-bold text-lg text-white">{activeCustomer} Fleet</h3>
-          <p className="text-sm text-white/70">{snapshot.wpsInMaintenance} Aircraft in Maintenance | {criticalAlerts.filter(a => a.severity === 'Critical').length} Critical Alerts</p>
+          <h3 className="font-heading font-bold text-lg text-white">JAL Fleet: B787×28, 777×13, A350×12</h3>
+          <p className="text-sm text-white/70">3 Work Packages in Maintenance</p>
         </div>
       </div>
 
@@ -195,7 +185,7 @@ export default function Dashboard() {
              </h2>
              
              <div className="space-y-4">
-               {contracts.length > 0 ? contracts[0].contractLines.map(line => (
+               {contracts[0].contractLines.map(line => (
                  <Card key={line.id} className="card-technical p-4 border-l-2 border-l-primary/50">
                     <div className="flex flex-col mb-4 pb-3 border-b border-border/50">
                       <span className="text-xs text-muted-foreground">Contract Line</span>
@@ -228,7 +218,7 @@ export default function Dashboard() {
                       })}
                     </div>
                  </Card>
-               )) : <p className="text-muted-foreground text-sm">No active contracts for this customer.</p>}
+               ))}
              </div>
           </div>
 
