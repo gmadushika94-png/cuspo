@@ -6,33 +6,22 @@ import { MOCK_DATA } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export default function NonRoutines() {
   const { toast } = useToast();
   // Use state to allow immediate UI updates for approvals
-  const [allNrs, setAllNrs] = useState(MOCK_DATA.nonRoutines);
-  const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('customer') || 'ANA');
-
-  useEffect(() => {
-    const handleCustomerChange = () => {
-      setActiveCustomer(localStorage.getItem('customer') || 'ANA');
-    };
-    window.addEventListener('customerChange', handleCustomerChange);
-    return () => window.removeEventListener('customerChange', handleCustomerChange);
-  }, []);
+  const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
 
   const handleApprove = (id: string) => {
-    setAllNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));
+    setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));
     toast({ title: "NR Approved", description: `${id} has been approved.`, variant: "default" });
   };
 
   const handleReject = (id: string) => {
-    setAllNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Rejected' } : nr));
+    setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Rejected' } : nr));
     toast({ title: "NR Rejected", description: `${id} has been rejected.`, variant: "destructive" });
   };
-
-  const displayNrs = activeCustomer === 'All Customers' ? allNrs : allNrs.filter(nr => nr.customer === activeCustomer);
 
   const getApprovalBadge = (status: string) => {
     if (status === 'Pending') return <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-3 h-3 mr-1"/> Pending</Badge>;
@@ -74,14 +63,7 @@ export default function NonRoutines() {
                 </tr>
               </thead>
               <tbody>
-                {displayNrs.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
-                      No Non-Routines found for {activeCustomer}.
-                    </td>
-                  </tr>
-                )}
-                {displayNrs.map(nr => (
+                {nrs.map(nr => (
                   <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
                     <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
                     <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>

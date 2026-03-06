@@ -1,1 +1,0 @@
-export type WPStatus = 'Committed' | 'In Work' | 'Completed' | 'Closed';

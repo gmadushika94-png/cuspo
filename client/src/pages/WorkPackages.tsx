@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,15 +13,6 @@ import 'react-circular-progressbar/dist/styles.css';
 export default function WorkPackages() {
   const [match, params] = useRoute("/work-packages/:id");
   const id = match ? params.id : null;
-  const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('customer') || 'ANA');
-
-  useEffect(() => {
-    const handleCustomerChange = () => {
-      setActiveCustomer(localStorage.getItem('customer') || 'ANA');
-    };
-    window.addEventListener('customerChange', handleCustomerChange);
-    return () => window.removeEventListener('customerChange', handleCustomerChange);
-  }, []);
 
   if (id) {
     const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === id);
@@ -30,19 +20,12 @@ export default function WorkPackages() {
     return <WorkPackageDetail wp={wp} />;
   }
 
-  const activeWPs = activeCustomer === 'All Customers' ? MOCK_DATA.activeWorkPackages : MOCK_DATA.activeWorkPackages.filter(wp => wp.customer === activeCustomer);
-
   return (
     <AppShell title="Work Packages">
       <div className="grid gap-4">
-        {activeWPs.map((wp) => (
+        {MOCK_DATA.activeWorkPackages.map((wp) => (
           <WorkPackageRow key={wp.id} wp={wp} />
         ))}
-        {activeWPs.length === 0 && (
-          <div className="p-8 text-center text-muted-foreground border rounded-lg bg-card/50">
-            No work packages found for {activeCustomer}.
-          </div>
-        )}
       </div>
     </AppShell>
   );

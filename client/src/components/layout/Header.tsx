@@ -4,15 +4,12 @@ import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 
-export function Header({ title = "JAL MRO Portal - Serving Asia Pacific Airlines" }: { title?: string }) {
+export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
   const [contrast, setContrast] = useState(localStorage.getItem('contrast') || 'standard');
   const [motion, setMotion] = useState(localStorage.getItem('motion') || 'full');
-  
-  // Custom selector for active customer
-  const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('customer') || 'ANA');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -61,29 +58,6 @@ export function Header({ title = "JAL MRO Portal - Serving Asia Pacific Airlines
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="relative hidden md:block">
-          <select 
-            value={activeCustomer}
-            onChange={(e) => {
-              setActiveCustomer(e.target.value);
-              localStorage.setItem('customer', e.target.value);
-              window.dispatchEvent(new Event('customerChange'));
-            }}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-1 focus:ring-primary font-medium"
-            aria-label="Select Customer"
-          >
-            <option value="All Customers">All Customers</option>
-            <option value="ANA">ANA</option>
-            <option value="JAL Cargo">JAL Cargo</option>
-            <option value="ZIPAIR">ZIPAIR</option>
-            <option value="Skymark">Skymark</option>
-            <option value="Air Do">Air Do</option>
-            <option value="Peach">Peach</option>
-            <option value="STARLUX">STARLUX</option>
-            <option value="HK Express">HK Express</option>
-          </select>
-        </div>
-
         <div className="relative hidden md:block">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input 
