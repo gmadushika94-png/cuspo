@@ -10,9 +10,12 @@ export function AppShell({ children, title }: { children: React.ReactNode; title
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
         <Header title={title} />
         <main id="main-content" className="flex-1 overflow-y-auto p-6 scroll-smooth">
-          <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500">
+          <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500 min-h-[calc(100vh-8rem)]">
             {children}
           </div>
+          <footer className="mt-8 pt-4 border-t border-border/50 text-center text-sm text-muted-foreground">
+            JAL Engineering & MRO Japan | Naha Airport Base
+          </footer>
         </main>
       </div>
       <Toaster />

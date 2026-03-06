@@ -9,10 +9,12 @@ import { Link, useRoute } from "wouter";
 import { ArrowLeft, Calendar, MapPin, Package as PackageIcon, Activity, ListChecks, Wrench, Settings } from "lucide-react";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { useCustomer } from "@/contexts/CustomerContext";
 
 export default function WorkPackages() {
   const [match, params] = useRoute("/work-packages/:id");
   const id = match ? params.id : null;
+  const { activeCustomer } = useCustomer();
 
   if (id) {
     const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === id);
@@ -20,12 +22,20 @@ export default function WorkPackages() {
     return <WorkPackageDetail wp={wp} />;
   }
 
+  const customerWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === activeCustomer);
+
   return (
     <AppShell title="Work Packages">
       <div className="grid gap-4">
-        {MOCK_DATA.activeWorkPackages.map((wp) => (
-          <WorkPackageRow key={wp.id} wp={wp} />
-        ))}
+        {customerWPs.length === 0 ? (
+          <Card className="card-technical p-8 text-center text-muted-foreground">
+            No active work packages found for {activeCustomer}.
+          </Card>
+        ) : (
+          customerWPs.map((wp) => (
+            <WorkPackageRow key={wp.id} wp={wp} />
+          ))
+        )}
       </div>
     </AppShell>
   );
