@@ -8,19 +8,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import { useState } from "react";
 
-export default function NonRoutines({ activeCustomer }: { activeCustomer?: string }) {
+export default function NonRoutines() {
   const { toast } = useToast();
   // Use state to allow immediate UI updates for approvals
-  
-  // Filter based on activeCustomer
-  const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => 
-    !activeCustomer || activeCustomer === "JAL" || wp.customer === activeCustomer
-  );
-  const activeWPIds = activeWPs.map(wp => wp.id);
-
-  const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines.filter(nr => 
-    !activeCustomer || activeCustomer === "JAL" || activeWPIds.includes(nr.workPackageId)
-  ));
+  const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
 
   const handleApprove = (id: string) => {
     setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));
@@ -47,7 +38,7 @@ export default function NonRoutines({ activeCustomer }: { activeCustomer?: strin
   };
 
   return (
-    <AppShell title="Non-Routines" activeCustomer={activeCustomer}>
+    <AppShell title="Non-Routines">
       <div className="space-y-6">
         
         <div className="flex justify-between items-end">

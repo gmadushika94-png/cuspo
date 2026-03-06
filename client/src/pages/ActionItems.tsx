@@ -5,20 +5,12 @@ import { Button } from "@/components/ui/button";
 import { MOCK_DATA } from "@/lib/mockData";
 import { Link } from "wouter";
 
-export default function ActionItems({ activeCustomer }: { activeCustomer?: string }) {
+export default function ActionItems() {
   // Filter to only show actionable items for the customer (e.g. NR Approvals)
-  const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => 
-    !activeCustomer || activeCustomer === "JAL" || wp.customer === activeCustomer
-  );
-  const activeWPIds = activeWPs.map(wp => wp.id);
-  
-  const items = MOCK_DATA.actionItems.filter(item => 
-    item.type === 'NR Approval' && 
-    (!activeCustomer || activeCustomer === "JAL" || activeWPIds.includes(item.workPackageId))
-  );
+  const items = MOCK_DATA.actionItems.filter(item => item.type === 'NR Approval');
 
   return (
-    <AppShell title="Action Center" activeCustomer={activeCustomer}>
+    <AppShell title="Action Center">
       <div className="space-y-6">
         <p className="text-muted-foreground text-sm mb-6">Centralized view of pending items requiring your approval.</p>
 

@@ -3,10 +3,8 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AIRLINE_LOGOS } from "@/lib/mockData";
 
-export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base", activeCustomer, setActiveCustomer }: { title?: string, activeCustomer?: string, setActiveCustomer?: (c: string) => void }) {
+export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
@@ -56,32 +54,7 @@ export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base", a
         <Button variant="ghost" size="icon" className="md:hidden min-w-[48px] min-h-[48px]" aria-label="Menu">
           <Menu className="h-5 w-5" />
         </Button>
-        <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight hidden sm:block">{title}</h1>
-        {activeCustomer && setActiveCustomer && (
-          <div className="flex items-center gap-2 ml-4">
-            <span className="text-xs text-muted-foreground uppercase font-semibold tracking-wider hidden md:inline-block">Active Customer:</span>
-            <Select value={activeCustomer} onValueChange={setActiveCustomer}>
-              <SelectTrigger className="h-9 border-border/50 bg-background/50 hover:bg-muted/20 w-[180px]">
-                <div className="flex items-center gap-2">
-                  {AIRLINE_LOGOS[activeCustomer as keyof typeof AIRLINE_LOGOS] && (
-                    <img src={AIRLINE_LOGOS[activeCustomer as keyof typeof AIRLINE_LOGOS]} alt={activeCustomer} className="h-4 w-auto max-w-[40px] object-contain bg-white rounded-sm px-0.5" />
-                  )}
-                  <span className="font-medium">{activeCustomer}</span>
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                {Object.keys(AIRLINE_LOGOS).map(customer => (
-                   <SelectItem key={customer} value={customer}>
-                      <div className="flex items-center gap-2">
-                         <img src={AIRLINE_LOGOS[customer as keyof typeof AIRLINE_LOGOS]} alt={customer} className="h-4 w-auto max-w-[40px] object-contain bg-white rounded-sm px-0.5" />
-                         {customer}
-                      </div>
-                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+        <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight">{title}</h1>
       </div>
 
       <div className="flex items-center gap-4">

@@ -10,33 +10,22 @@ import { ArrowLeft, Calendar, MapPin, Package as PackageIcon, Activity, ListChec
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 
-export default function WorkPackages({ activeCustomer }: { activeCustomer?: string }) {
+export default function WorkPackages() {
   const [match, params] = useRoute("/work-packages/:id");
   const id = match ? params.id : null;
-
-  // Filter based on activeCustomer if we're not looking at a specific ID
-  const displayWPs = MOCK_DATA.activeWorkPackages.filter(wp => 
-    !activeCustomer || activeCustomer === "JAL" || wp.customer === activeCustomer
-  );
 
   if (id) {
     const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === id);
     if (!wp) return <div className="p-8">Work Package not found</div>;
-    return <WorkPackageDetail wp={wp} activeCustomer={activeCustomer} />;
+    return <WorkPackageDetail wp={wp} />;
   }
 
   return (
-    <AppShell title="Work Packages" activeCustomer={activeCustomer}>
+    <AppShell title="Work Packages">
       <div className="grid gap-4">
-        {displayWPs.length === 0 ? (
-           <Card className="card-technical p-8 text-center text-muted-foreground">
-             No active work packages found for {activeCustomer}.
-           </Card>
-        ) : (
-          displayWPs.map((wp) => (
-            <WorkPackageRow key={wp.id} wp={wp} />
-          ))
-        )}
+        {MOCK_DATA.activeWorkPackages.map((wp) => (
+          <WorkPackageRow key={wp.id} wp={wp} />
+        ))}
       </div>
     </AppShell>
   );
@@ -89,13 +78,13 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
   );
 }
 
-function WorkPackageDetail({ wp, activeCustomer }: { wp: WorkPackage; activeCustomer?: string }) {
+function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
   const wpNRs = MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id);
   const pendingNRs = wpNRs.filter(nr => nr.approvalStatus === 'Pending').length;
   const openNRs = wpNRs.filter(nr => nr.executionStatus === 'Open' || nr.executionStatus === 'In Work').length;
 
   return (
-    <AppShell title={`Work Package: ${wp.id}`} activeCustomer={activeCustomer}>
+    <AppShell title={`Work Package: ${wp.id}`}>
       <div className="space-y-6">
         {/* Header Back Link */}
         <Link href="/work-packages">

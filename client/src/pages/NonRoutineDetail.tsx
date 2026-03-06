@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
 import { useState } from "react";
 
-export default function NonRoutineDetail({ activeCustomer }: { activeCustomer?: string }) {
+export default function NonRoutineDetail() {
   const [match, params] = useRoute("/non-routines/:id");
   const id = match ? params.id : null;
   const { toast } = useToast();
@@ -18,7 +18,7 @@ export default function NonRoutineDetail({ activeCustomer }: { activeCustomer?: 
   
   if (!nr) {
     return (
-      <AppShell title="Non-Routine Details" activeCustomer={activeCustomer}>
+      <AppShell title="Non-Routine Details">
         <div className="p-8 text-muted-foreground">Non-Routine not found</div>
       </AppShell>
     );
@@ -64,7 +64,7 @@ export default function NonRoutineDetail({ activeCustomer }: { activeCustomer?: 
   };
 
   return (
-    <AppShell title={`Non-Routine: ${nr.id}`} activeCustomer={activeCustomer}>
+    <AppShell title={`Non-Routine: ${nr.id}`}>
       <div className="space-y-6">
         <Link href="/non-routines">
           <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground">

@@ -13,39 +13,22 @@ import NonRoutineDetail from "@/pages/NonRoutineDetail";
 import Contracts from "@/pages/Contracts";
 import Login from "@/pages/Login";
 
-function Router({ activeCustomer, setActiveCustomer }: { activeCustomer: string, setActiveCustomer: (c: string) => void }) {
+function Router() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   if (!isAuthenticated) {
-    return <Login onLogin={(customer) => {
-      setActiveCustomer(customer);
-      setIsAuthenticated(true);
-    }} />;
+    return <Login onLogin={() => setIsAuthenticated(true)} />;
   }
 
   return (
     <Switch>
-      <Route path="/">
-        <Dashboard activeCustomer={activeCustomer} />
-      </Route>
-      <Route path="/work-packages">
-        <WorkPackages activeCustomer={activeCustomer} />
-      </Route>
-      <Route path="/work-packages/:id">
-        <WorkPackages activeCustomer={activeCustomer} />
-      </Route>
-      <Route path="/non-routines">
-        <NonRoutines activeCustomer={activeCustomer} />
-      </Route>
-      <Route path="/non-routines/:id">
-        <NonRoutineDetail activeCustomer={activeCustomer} />
-      </Route>
-      <Route path="/action-items">
-        <ActionItems activeCustomer={activeCustomer} />
-      </Route>
-      <Route path="/contracts">
-        <Contracts activeCustomer={activeCustomer} />
-      </Route>
+      <Route path="/" component={Dashboard} />
+      <Route path="/work-packages" component={WorkPackages} />
+      <Route path="/work-packages/:id" component={WorkPackages} />
+      <Route path="/non-routines" component={NonRoutines} />
+      <Route path="/non-routines/:id" component={NonRoutineDetail} />
+      <Route path="/action-items" component={ActionItems} />
+      <Route path="/contracts" component={Contracts} />
 
       <Route component={NotFound} />
     </Switch>
@@ -53,12 +36,10 @@ function Router({ activeCustomer, setActiveCustomer }: { activeCustomer: string,
 }
 
 function App() {
-  const [activeCustomer, setActiveCustomer] = useState("ANA");
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Router activeCustomer={activeCustomer} setActiveCustomer={setActiveCustomer} />
+        <Router />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
