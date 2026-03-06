@@ -12,6 +12,7 @@ export interface Aircraft {
 export interface WorkPackage {
   id: string;
   title: string;
+  customer?: string;
   aircraft: Aircraft;
   status: WPStatus;
   progress: number;
@@ -103,6 +104,18 @@ export interface ActivityEvent {
   timestamp: string;
 }
 
+export const AIRLINE_LOGOS = {
+  "ANA": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/ANA_logo.svg/200px-ANA_logo.svg.png",
+  "JAL": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/JAL_logo.svg/200px-JAL_logo.svg.png",
+  "JAL Cargo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/JAL_logo.svg/200px-JAL_logo.svg.png",
+  "Peach": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Peach_Aviation_Logo.svg/200px-Peach_Aviation_Logo.svg.png",
+  "Skymark": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Skymark_Airlines_logo.svg/200px-Skymark_Airlines_logo.svg.png",
+  "ZIPAIR": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/ZIPAIR_Tokyo_logo.svg/200px-ZIPAIR_Tokyo_logo.svg.png",
+  "Air Do": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Air_Do_logo.svg/200px-Air_Do_logo.svg.png",
+  "STARLUX": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/STARLUX_Airlines_logo.svg/200px-STARLUX_Airlines_logo.svg.png",
+  "HK Express": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/HK_Express_logo.svg/200px-HK_Express_logo.svg.png"
+};
+
 // Mock Data Store - JAL Specific (IFS Style)
 export const MOCK_DATA = {
   healthSnapshot: {
@@ -115,19 +128,20 @@ export const MOCK_DATA = {
     {
       id: "JAL-WP-045",
       title: "Heavy Maintenance Visit",
+      customer: "ANA",
       aircraft: {
-        id: "787-9-JAL-0231",
-        registration: "JA831J",
+        id: "787-9-JA804A",
+        registration: "JA804A",
         type: "Boeing 787-9",
-        operator: "Japan Airlines"
+        operator: "ANA"
       },
       status: "In Work" as WPStatus,
-      progress: 78,
+      progress: 82,
       startDate: "2024-10-15",
       plannedEndDate: "2024-11-20",
-      location: "NRT/HNG-02-NRT/NRT-03-BAY-4",
+      location: "Naha Base",
       type: "C-Check",
-      tasks: { total: 1240, completed: 967, open: 273, nr: 45 },
+      tasks: { total: 1240, completed: 1016, open: 224, nr: 45 },
       workscope: [
         { barcode: "T40S001ED05", name: "Engine Oil Filter Inspection", status: "COMPLETE", priority: "MEDIUM", start: "2024-10-16", end: "2024-10-16" },
         { barcode: "T40S001ED1A", name: "Landing Gear Functional Check", status: "IN WORK", priority: "HIGH", start: "2024-10-18", end: "2024-10-20" },
@@ -198,44 +212,64 @@ export const MOCK_DATA = {
     },
     {
       id: "JAL-WP-046",
-      title: "Landing Gear Replacement",
+      title: "Heavy Maintenance",
+      customer: "Peach",
       aircraft: {
-        id: "777-300ER-JAL-0045",
-        registration: "JA745J",
-        type: "Boeing 777",
-        operator: "Japan Airlines"
+        id: "A320-JA804P",
+        registration: "JA804P",
+        type: "Airbus A320neo",
+        operator: "Peach Aviation"
       },
       status: "In Work" as WPStatus,
       progress: 45,
       startDate: "2024-10-25",
       plannedEndDate: "2024-11-05",
-      location: "HND/HNG-01-HND/HND-01-BAY-2",
-      type: "Gear Change",
+      location: "Osaka Base",
+      type: "D-Check",
       tasks: { total: 180, completed: 81, open: 99, nr: 2 }
     },
     {
       id: "JAL-WP-047",
-      title: "Satcom Installation Mod",
+      title: "Line Maintenance",
+      customer: "Skymark",
       aircraft: {
-        id: "A350-JAL-1045",
-        registration: "JA04XJ",
-        type: "Airbus A350",
-        operator: "Japan Airlines"
+        id: "737-JA01S",
+        registration: "JA01S",
+        type: "Boeing 737-800",
+        operator: "Skymark Airlines"
       },
       status: "Committed" as WPStatus,
-      progress: 15,
+      progress: 95,
       startDate: "2024-09-01",
       plannedEndDate: "2024-10-30",
-      location: "NRT/HNG-01-NRT/NRT-02-BAY-1",
-      type: "Modifications",
-      tasks: { total: 320, completed: 48, open: 272, nr: 12 }
+      location: "Haneda",
+      type: "A-Check",
+      tasks: { total: 320, completed: 304, open: 16, nr: 12 }
+    },
+    {
+      id: "JAL-WP-048",
+      title: "Freighter Conversion Check",
+      customer: "JAL Cargo",
+      aircraft: {
+        id: "767-JA861J",
+        registration: "JA861J",
+        type: "Boeing 767-300F",
+        operator: "JAL Cargo"
+      },
+      status: "In Work" as WPStatus,
+      progress: 67,
+      startDate: "2024-08-15",
+      plannedEndDate: "2024-11-15",
+      location: "Naha Base",
+      type: "Cargo C-Check",
+      tasks: { total: 450, completed: 301, open: 149, nr: 5 }
     }
   ] as WorkPackage[],
   contracts: [
     {
-      id: "JAL-HMC-2026",
-      name: "JAL Heavy Maintenance Contract 2026-2028",
-      customer: "Japan Airlines",
+      id: "JAL-HMC-2026-ANA",
+      name: "ANA Heavy Maintenance Contract 2026-2028",
+      customer: "ANA",
       contractLines: [
         {
           id: "CL-AIRFRAME",
@@ -280,6 +314,52 @@ export const MOCK_DATA = {
           ]
         }
       ]
+    },
+    {
+      id: "JAL-HMC-2026-PEACH",
+      name: "Peach Aviation Support Contract",
+      customer: "Peach",
+      contractLines: [
+        {
+          id: "CL-AIRFRAME",
+          name: "Airframe Structural Work",
+          rules: [
+            {
+              id: "CR-001",
+              name: "Labor Coverage",
+              type: "Resource",
+              capType: "Free Quantity Cap",
+              groupingLevel: "Work Package",
+              unit: "hours",
+              total: 150,
+              consumed: 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "JAL-HMC-2026-SKY",
+      name: "Skymark Line Maintenance Agreement",
+      customer: "Skymark",
+      contractLines: [
+        {
+          id: "CL-LINE",
+          name: "Line Maintenance",
+          rules: [
+            {
+              id: "CR-004",
+              name: "Routine Checks",
+              type: "Resource",
+              capType: "Free Quantity Cap",
+              groupingLevel: "Task",
+              unit: "hours",
+              total: 500,
+              consumed: 450
+            }
+          ]
+        }
+      ]
     }
   ] as Contract[],
   nonRoutines: [
@@ -297,7 +377,7 @@ export const MOCK_DATA = {
       executionStatus: "Open",
       approvalStatus: "Pending",
       raisedDate: "2024-10-27",
-      aircraftId: "787-9-JAL-0231"
+      aircraftId: "787-9-JA804A"
     },
     {
       id: "NR-7722",
@@ -305,7 +385,7 @@ export const MOCK_DATA = {
       foundDuring: "TSK-881-04",
       description: "Engine Mount Bolt Replacement",
       contractLineId: "CL-AIRFRAME",
-      contractRuleId: "CR-002",
+      contractRuleId: "CR-001",
       estimatedCost: 1200,
       estimatedLaborImpact: 2,
       scheduleImpactDays: 0,
@@ -313,15 +393,15 @@ export const MOCK_DATA = {
       executionStatus: "In Work",
       approvalStatus: "Approved",
       raisedDate: "2024-10-26",
-      aircraftId: "777-300ER-JAL-0045"
+      aircraftId: "A320-JA804P"
     },
     {
       id: "NR-7725",
       workPackageId: "JAL-WP-047",
       foundDuring: "JAL-WP-047",
       description: "Overhead bin latch mechanism broken",
-      contractLineId: "CL-CABIN",
-      contractRuleId: "CR-003",
+      contractLineId: "CL-LINE",
+      contractRuleId: "CR-004",
       estimatedCost: 450,
       estimatedLaborImpact: 1.5,
       scheduleImpactDays: 0,
@@ -329,14 +409,14 @@ export const MOCK_DATA = {
       executionStatus: "Open",
       approvalStatus: "Pending",
       raisedDate: "2024-10-28",
-      aircraftId: "A350-JAL-1045"
+      aircraftId: "737-JA01S"
     }
   ] as NonRoutine[],
   actionItems: [
     {
       id: "ACT-001",
       type: "NR Approval",
-      aircraftId: "787-9-JAL-0231",
+      aircraftId: "787-9-JA804A",
       workPackageId: "JAL-WP-045",
       dueDate: "2024-10-29",
       priority: "High",
@@ -346,7 +426,7 @@ export const MOCK_DATA = {
     {
       id: "ACT-004",
       type: "NR Approval",
-      aircraftId: "A350-JAL-1045",
+      aircraftId: "737-JA01S",
       workPackageId: "JAL-WP-047",
       dueDate: "2024-10-31",
       priority: "Medium",
@@ -358,7 +438,7 @@ export const MOCK_DATA = {
     {
       id: "AL-01",
       type: "New NR",
-      aircraftId: "777-300ER-JAL-0045",
+      aircraftId: "A320-JA804P",
       workPackageId: "JAL-WP-046",
       message: "NR-7722 Approved by customer",
       severity: "Info",
@@ -367,7 +447,7 @@ export const MOCK_DATA = {
     {
       id: "AL-02",
       type: "Schedule Delay",
-      aircraftId: "A350-JAL-1045",
+      aircraftId: "737-JA01S",
       workPackageId: "JAL-WP-047",
       message: "Satcom parts delayed, impacting planned end date",
       severity: "Warning",
@@ -376,7 +456,7 @@ export const MOCK_DATA = {
     {
       id: "AL-03",
       type: "Cap Limit",
-      aircraftId: "787-9-JAL-0231",
+      aircraftId: "787-9-JA804A",
       workPackageId: "JAL-WP-045",
       message: "CL-AIRFRAME Labor cap nearing limit (77%)",
       severity: "Warning",
