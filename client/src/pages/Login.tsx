@@ -7,8 +7,7 @@ import { useState } from "react";
 export default function Login({ onLogin }: { onLogin: () => void }) {
   const [email, setEmail] = useState("guest@jal.mro");
   const [password, setPassword] = useState("demo123");
-  const [loginType, setLoginType] = useState("Customer Login");
-  const [customer, setCustomer] = useState("ANA");
+  const [station, setStation] = useState("JAL-001");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,51 +30,29 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
               <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-heading font-bold tracking-tight text-foreground">JAL MRO Portal</h1>
-          <p className="text-muted-foreground text-lg">Serving Asia Pacific Airlines</p>
+          <h1 className="text-3xl font-heading font-bold tracking-tight text-foreground">Welcome to [Your MRO Company]</h1>
+          <p className="text-muted-foreground text-lg">JAL Portal</p>
         </div>
 
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm shadow-xl shadow-black/40">
           <form onSubmit={handleSubmit}>
             <CardHeader>
               <CardTitle className="text-xl">Sign In</CardTitle>
-              <CardDescription>MRO Japan</CardDescription>
+              <CardDescription>Customer access for third-party MRO</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Login Type</label>
-                <Select value={loginType} onValueChange={setLoginType}>
+                <label className="text-sm font-medium text-foreground">Customer / Base</label>
+                <Select value={station} onValueChange={setStation}>
                   <SelectTrigger className="bg-background/50">
-                    <SelectValue placeholder="Select Login Type" />
+                    <SelectValue placeholder="Select Base" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="MRO Admin">MRO Admin</SelectItem>
-                    <SelectItem value="Customer Login">Customer Login</SelectItem>
+                    <SelectItem value="JAL-001">JAL-001 (Narita)</SelectItem>
+                    <SelectItem value="JAL-002">JAL-002 (Haneda)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-
-              {loginType === "Customer Login" && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Customer</label>
-                  <Select value={customer} onValueChange={setCustomer}>
-                    <SelectTrigger className="bg-background/50">
-                      <SelectValue placeholder="Select Customer" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ANA">ANA</SelectItem>
-                      <SelectItem value="JAL Cargo">JAL Cargo</SelectItem>
-                      <SelectItem value="ZIPAIR">ZIPAIR</SelectItem>
-                      <SelectItem value="Skymark">Skymark</SelectItem>
-                      <SelectItem value="Air Do">Air Do</SelectItem>
-                      <SelectItem value="Peach">Peach</SelectItem>
-                      <SelectItem value="STARLUX">STARLUX</SelectItem>
-                      <SelectItem value="HK Express">HK Express</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Email</label>
                 <Input 

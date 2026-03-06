@@ -12,7 +12,6 @@ import NonRoutines from "@/pages/NonRoutines";
 import NonRoutineDetail from "@/pages/NonRoutineDetail";
 import Contracts from "@/pages/Contracts";
 import Login from "@/pages/Login";
-import { CustomerProvider } from "@/contexts/CustomerContext";
 
 function Router() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -22,19 +21,17 @@ function Router() {
   }
 
   return (
-    <CustomerProvider>
-      <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/work-packages" component={WorkPackages} />
-        <Route path="/work-packages/:id" component={WorkPackages} />
-        <Route path="/non-routines" component={NonRoutines} />
-        <Route path="/non-routines/:id" component={NonRoutineDetail} />
-        <Route path="/action-items" component={ActionItems} />
-        <Route path="/contracts" component={Contracts} />
+    <Switch>
+      <Route path="/" component={Dashboard} />
+      <Route path="/work-packages" component={WorkPackages} />
+      <Route path="/work-packages/:id" component={WorkPackages} />
+      <Route path="/non-routines" component={NonRoutines} />
+      <Route path="/non-routines/:id" component={NonRoutineDetail} />
+      <Route path="/action-items" component={ActionItems} />
+      <Route path="/contracts" component={Contracts} />
 
-        <Route component={NotFound} />
-      </Switch>
-    </CustomerProvider>
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 

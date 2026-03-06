@@ -3,18 +3,13 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useCustomer, Customer } from "@/contexts/CustomerContext";
 
-export function Header({ title = "JAL MRO Portal - Serving Asia Pacific Airlines" }: { title?: string }) {
+export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
   const [contrast, setContrast] = useState(localStorage.getItem('contrast') || 'standard');
   const [motion, setMotion] = useState(localStorage.getItem('motion') || 'full');
-  const { activeCustomer, setActiveCustomer } = useCustomer();
-
-  const customers: Customer[] = ['ANA', 'JAL Cargo', 'ZIPAIR', 'Skymark', 'Air Do', 'Peach', 'STARLUX', 'HK Express'];
 
   useEffect(() => {
     const root = document.documentElement;
@@ -59,28 +54,11 @@ export function Header({ title = "JAL MRO Portal - Serving Asia Pacific Airlines
         <Button variant="ghost" size="icon" className="md:hidden min-w-[48px] min-h-[48px]" aria-label="Menu">
           <Menu className="h-5 w-5" />
         </Button>
-        <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight flex items-center gap-2">
-          {title}
-        </h1>
+        <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight">{title}</h1>
       </div>
 
       <div className="flex items-center gap-4">
-        
-        <div className="hidden md:flex items-center gap-2 mr-2">
-           <span className="text-sm text-muted-foreground whitespace-nowrap">Active Customer:</span>
-           <Select value={activeCustomer} onValueChange={(v) => setActiveCustomer(v as Customer)}>
-              <SelectTrigger className="w-[140px] h-9">
-                <SelectValue placeholder="Select Customer" />
-              </SelectTrigger>
-              <SelectContent>
-                {customers.map(c => (
-                  <SelectItem key={c} value={c}>{c}</SelectItem>
-                ))}
-              </SelectContent>
-           </Select>
-        </div>
-
-        <div className="relative hidden lg:block">
+        <div className="relative hidden md:block">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input 
             type="text" 

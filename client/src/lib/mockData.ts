@@ -1,13 +1,12 @@
 import { LucideIcon, Plane, Wrench, AlertTriangle, CheckCircle2, Clock, FileText, Users, Settings, Package, BarChart3, LayoutDashboard, ClipboardList } from "lucide-react";
-import { Customer } from "@/contexts/CustomerContext";
 
 export type WPStatus = 'Committed' | 'In Work' | 'Completed' | 'Closed';
 
 export interface Aircraft {
-  id: string; // E.g., JA804A
+  id: string; // E.g., 787-9-JAL-0231
   registration: string;
   type: string;
-  operator: Customer;
+  operator: string;
 }
 
 export interface WorkPackage {
@@ -55,10 +54,7 @@ export interface ContractLine {
 export interface Contract {
   id: string;
   name: string;
-  customer: Customer;
-  value: number; // e.g. 450000000 for ¥450M
-  currency: 'JPY' | 'USD';
-  utilization: number; // percentage
+  customer: string;
   contractLines: ContractLine[];
 }
 
@@ -77,7 +73,6 @@ export interface NonRoutine {
   approvalStatus: 'Pending' | 'Approved' | 'Rejected';
   raisedDate: string;
   aircraftId: string;
-  customer: Customer;
 }
 
 export interface ActionItem {
@@ -89,18 +84,16 @@ export interface ActionItem {
   priority: 'High' | 'Medium' | 'Low';
   status: 'Pending' | 'Completed';
   relatedItemId?: string;
-  customer: Customer;
 }
 
 export interface Alert {
   id: string;
-  type: 'New NR' | 'Schedule Delay' | 'Cap Limit' | 'Parts Delay' | 'Tool Issue';
+  type: 'New NR' | 'Schedule Delay' | 'Cap Limit';
   aircraftId: string;
   workPackageId: string;
   message: string;
   severity: 'Critical' | 'Warning' | 'Info';
   timestamp: string;
-  customer: Customer;
 }
 
 export interface ActivityEvent {
@@ -108,129 +101,141 @@ export interface ActivityEvent {
   message: string;
   type: 'NR Raised' | 'NR Approved' | 'Cap Updated';
   timestamp: string;
-  customer: Customer;
 }
 
 // Mock Data Store - JAL Specific (IFS Style)
 export const MOCK_DATA = {
-  customerProfiles: {
-    'ANA': {
-      fleetCount: 48,
-      activeWorkPackages: 5,
-      contractValue: 450000000,
-      bannerText: "5 Aircraft in Maintenance | ¥1.2B Active Contracts | 3 Critical Alerts"
-    },
-    'Peach': {
-      fleetCount: 15,
-      activeWorkPackages: 2,
-      contractValue: 180000000,
-      bannerText: "2 Aircraft in Maintenance | ¥180M Active Contracts | 1 Critical Alert"
-    },
-    'Skymark': {
-      fleetCount: 22,
-      activeWorkPackages: 3,
-      contractValue: 210000000,
-      bannerText: "3 Aircraft in Maintenance | ¥210M Active Contracts | 2 Critical Alerts"
-    },
-    'JAL Cargo': {
-      fleetCount: 8,
-      activeWorkPackages: 1,
-      contractValue: 95000000,
-      bannerText: "1 Aircraft in Maintenance | ¥95M Active Contracts | 0 Critical Alerts"
-    },
-    'ZIPAIR': { fleetCount: 6, activeWorkPackages: 1, contractValue: 80000000, bannerText: "1 Aircraft in Maintenance | ¥80M Active Contracts | 0 Alerts" },
-    'Air Do': { fleetCount: 12, activeWorkPackages: 0, contractValue: 0, bannerText: "0 Aircraft in Maintenance | ¥0 Active Contracts | 0 Alerts" },
-    'STARLUX': { fleetCount: 18, activeWorkPackages: 1, contractValue: 150000000, bannerText: "1 Aircraft in Maintenance | ¥150M Active Contracts | 0 Alerts" },
-    'HK Express': { fleetCount: 25, activeWorkPackages: 2, contractValue: 280000000, bannerText: "2 Aircraft in Maintenance | ¥280M Active Contracts | 1 Alert" }
+  healthSnapshot: {
+    wpsInMaintenance: 3,
+    wpsDelayed: 1,
+    openNRs: 45,
+    pendingApprovals: 2
   },
   activeWorkPackages: [
     {
-      id: "ANA-WP-804",
+      id: "JAL-WP-045",
       title: "Heavy Maintenance Visit",
       aircraft: {
-        id: "JA804A",
-        registration: "JA804A",
+        id: "787-9-JAL-0231",
+        registration: "JA831J",
         type: "Boeing 787-9",
-        operator: "ANA"
+        operator: "Japan Airlines"
       },
       status: "In Work" as WPStatus,
-      progress: 82,
+      progress: 78,
       startDate: "2024-10-15",
       plannedEndDate: "2024-11-20",
-      location: "Naha Base",
+      location: "NRT/HNG-02-NRT/NRT-03-BAY-4",
       type: "C-Check",
-      tasks: { total: 1240, completed: 1016, open: 224, nr: 45 },
+      tasks: { total: 1240, completed: 967, open: 273, nr: 45 },
       workscope: [
         { barcode: "T40S001ED05", name: "Engine Oil Filter Inspection", status: "COMPLETE", priority: "MEDIUM", start: "2024-10-16", end: "2024-10-16" },
         { barcode: "T40S001ED1A", name: "Landing Gear Functional Check", status: "IN WORK", priority: "HIGH", start: "2024-10-18", end: "2024-10-20" },
+        { barcode: "T40S001ED1B", name: "Hydraulic Pump Replacement", status: "ACTIVE", priority: "HIGH", start: "2024-10-21", end: "2024-10-22" },
+        { barcode: "T40S001ED1C", name: "Cabin Oxygen System Inspection", status: "COMPLETE", priority: "LOW", start: "2024-10-17", end: "2024-10-18" },
+        { barcode: "T40S001ED1D", name: "Aileron Rigging Check", status: "ACTIVE", priority: "MEDIUM", start: "2024-10-22", end: "2024-10-23" },
+        { barcode: "T40S001ED1E", name: "Cargo Door Seal Replacement", status: "IN WORK", priority: "LOW", start: "2024-10-19", end: "2024-10-20" },
+        { barcode: "T40S001ED1F", name: "Avionics Cooling Fan Ops Check", status: "ACTIVE", priority: "MEDIUM", start: "2024-10-24", end: "2024-10-24" },
+        { barcode: "T40S001ED1H", name: "Wing Leading Edge NDT", status: "COMPLETE", priority: "HIGH", start: "2024-10-16", end: "2024-10-17" }
       ],
-      faults: [],
-      materials: [],
-      partRemovals: [],
-      partInstallations: [],
-      laborSummary: [],
-      tools: []
+      faults: [
+        { barcode: "T40S001ED1G", name: "Hydraulic Pressure Fluctuation", system: "29-10", foundDuring: "T40S001ED1B", foundOn: "2024-10-21", status: "OPEN" },
+        { barcode: "T40S001ED1J", name: "Fuel Pump Intermittent Failure", system: "28-20", foundDuring: "JAL-WP-045", foundOn: "2024-10-16", status: "IN WORK" },
+        { barcode: "T40S001ED1K", name: "Cabin Light Circuit Fault", system: "33-20", foundDuring: "JAL-WP-045", foundOn: "2024-10-17", status: "CLOSED" },
+        { barcode: "T40S001ED1L", name: "APU Generator Low Output", system: "49-20", foundDuring: "T40S001ED1A", foundOn: "2024-10-19", status: "OPEN" },
+        { barcode: "T40S001ED1M", name: "Brake Temp Sensor Error", system: "32-40", foundDuring: "T40S001ED1A", foundOn: "2024-10-19", status: "OPEN" },
+        { barcode: "T40S001ED1N", name: "Oxygen Mask Drop Test Fail", system: "35-20", foundDuring: "T40S001ED1C", foundOn: "2024-10-18", status: "CLOSED" },
+        { barcode: "T40S001ED1P", name: "Galley Water Heater Inop", system: "25-30", foundDuring: "JAL-WP-045", foundOn: "2024-10-15", status: "IN WORK" },
+        { barcode: "T40S001ED1Q", name: "Nose Radome Delamination", system: "53-10", foundDuring: "JAL-WP-045", foundOn: "2024-10-15", status: "OPEN" }
+      ],
+      materials: [
+        { barcode: "T40S001ED1B", taskName: "Hydraulic Pump Replacement", qty: 1, part: "Hydraulic Filter", serial: "SN-998231", batch: "", reqDate: "2024-10-20" },
+        { barcode: "T40S001ED05", taskName: "Engine Oil Filter Inspection", qty: 2, part: "Engine Oil Filter", serial: "", batch: "B-4491-X", reqDate: "2024-10-15" },
+        { barcode: "T40S001ED1C", taskName: "Cabin Oxygen System Inspection", qty: 4, part: "Oxygen Cylinder Valve", serial: "OX-7712, OX-7713", batch: "", reqDate: "2024-10-16" },
+        { barcode: "T40S001ED1A", taskName: "Landing Gear Functional Check", qty: 8, part: "Brake Wear Indicator", serial: "", batch: "BWI-009-A", reqDate: "2024-10-17" },
+        { barcode: "T40S001ED1E", taskName: "Cargo Door Seal Replacement", qty: 1, part: "Door Seal 4M", serial: "", batch: "DS-991", reqDate: "2024-10-18" },
+        { barcode: "T40S001ED1F", taskName: "Avionics Cooling Fan Ops Check", qty: 1, part: "Cooling Fan Assy", serial: "FAN-202-B", batch: "", reqDate: "2024-10-23" },
+        { barcode: "T40S001ED1H", taskName: "Wing Leading Edge NDT", qty: 5, part: "NDT Coupling Fluid", serial: "", batch: "NDT-L-45", reqDate: "2024-10-15" },
+        { barcode: "T40S001ED1D", taskName: "Aileron Rigging Check", qty: 1, part: "Rigging Pin Set", serial: "RP-001-A", batch: "", reqDate: "2024-10-21" }
+      ],
+      partRemovals: [
+        { barcode: "T40S001ED1B", taskName: "Hydraulic Pump Replacement", status: "PENDING", group: "HYD", partName: "Hydraulic Pump Main", partNo: "HP-787-M1", serial: "HP-0091-R", batch: "" },
+        { barcode: "T40S001ED05", taskName: "Engine Oil Filter Inspection", status: "COMPLETE", group: "ENG", partName: "Engine Oil Filter", partNo: "EOF-33-21", serial: "", batch: "B-4410-X" },
+        { barcode: "T40S001ED1A", taskName: "Landing Gear Functional Check", status: "PENDING", group: "LG", partName: "Brake Assembly", partNo: "BRK-787-R1", serial: "BRK-990-2", batch: "" },
+        { barcode: "T40S001ED1F", taskName: "Avionics Cooling Fan Ops Check", status: "IN WORK", group: "ELEC", partName: "Cooling Fan Assy", partNo: "CF-200-A", serial: "FAN-101-A", batch: "" },
+        { barcode: "T40S001ED1E", taskName: "Cargo Door Seal Replacement", status: "PENDING", group: "STRUC", partName: "Door Seal Old", partNo: "DS-787-4M", serial: "", batch: "DS-OLD-1" },
+        { barcode: "T40S001ED1C", taskName: "Cabin Oxygen System Inspection", status: "COMPLETE", group: "CAB", partName: "Oxygen Cylinder", partNo: "O2-CYL-55", serial: "OX-4412", batch: "" },
+        { barcode: "T40S001ED1G", taskName: "Hydraulic Pressure Fluctuation", status: "PENDING", group: "HYD", partName: "Pressure Sensor", partNo: "PS-HYD-01", serial: "SEN-992", batch: "" },
+        { barcode: "T40S001ED1K", taskName: "Cabin Light Circuit Fault", status: "COMPLETE", group: "ELEC", partName: "Lighting Ballast", partNo: "L-BAL-00", serial: "BAL-004", batch: "" }
+      ],
+      partInstallations: [
+        { barcode: "T40S001ED1B", taskName: "Hydraulic Pump Replacement", status: "PENDING", sched: "REQ", group: "HYD", partName: "Hydraulic Pump Main", partNo: "HP-787-M1", serial: "HP-1002-N", batch: "" },
+        { barcode: "T40S001ED05", taskName: "Engine Oil Filter Inspection", status: "COMPLETE", sched: "NOREQ", group: "ENG", partName: "Engine Oil Filter", partNo: "EOF-33-21", serial: "", batch: "B-4491-X" },
+        { barcode: "T40S001ED1A", taskName: "Landing Gear Functional Check", status: "PENDING", sched: "REQ", group: "LG", partName: "Brake Assembly", partNo: "BRK-787-R1", serial: "BRK-995-1", batch: "" },
+        { barcode: "T40S001ED1F", taskName: "Avionics Cooling Fan Ops Check", status: "PENDING", sched: "REQ", group: "ELEC", partName: "Cooling Fan Assy", partNo: "CF-200-A", serial: "FAN-202-B", batch: "" },
+        { barcode: "T40S001ED1E", taskName: "Cargo Door Seal Replacement", status: "IN WORK", sched: "REQ", group: "STRUC", partName: "Door Seal 4M", partNo: "DS-787-4M", serial: "", batch: "DS-991" },
+        { barcode: "T40S001ED1C", taskName: "Cabin Oxygen System Inspection", status: "COMPLETE", sched: "REQ", group: "CAB", partName: "Oxygen Cylinder", partNo: "O2-CYL-55", serial: "OX-7712", batch: "" },
+        { barcode: "T40S001ED1G", taskName: "Hydraulic Pressure Fluctuation", status: "PENDING", sched: "REQ", group: "HYD", partName: "Pressure Sensor", partNo: "PS-HYD-01", serial: "SEN-1004", batch: "" },
+        { barcode: "T40S001ED1K", taskName: "Cabin Light Circuit Fault", status: "COMPLETE", sched: "NOREQ", group: "ELEC", partName: "Lighting Ballast", partNo: "L-BAL-00", serial: "BAL-008", batch: "" }
+      ],
+      laborSummary: [
+        { skill: "MECH", sched: 850, actual: 640 },
+        { skill: "Avionics", sched: 120, actual: 95 },
+        { skill: "NDT", sched: 45, actual: 45 },
+        { skill: "Sheet Metal", sched: 180, actual: 150 },
+        { skill: "Cabin / Interiors", sched: 45, actual: 37 }
+      ],
+      tools: [
+        { taskId: "T40S001ED1B", taskName: "Hydraulic Pump Replacement", group: "GSE", desc: "Ground Support Equipment", tool: "Hydraulic Mule", partNo: "HM-5000", alloc: 4, act: 3.5, checkout: "Checked in", user: "K. Tanaka" },
+        { taskId: "T40S001ED05", taskName: "Engine Oil Filter Inspection", group: "Torque Tools", desc: "Calibrated Torque Wrenches", tool: "Torque Wrench 3/8", partNo: "TW-38-C", alloc: 1, act: 0.5, checkout: "Checked in", user: "H. Sato" },
+        { taskId: "T40S001ED1H", taskName: "Wing Leading Edge NDT", group: "NDT Equipment", desc: "Non-Destructive Testing", tool: "Ultrasonic Flaw Detector", partNo: "US-990", alloc: 6, act: 6, checkout: "Checked in", user: "Y. Watanabe" },
+        { taskId: "T40S001ED1F", taskName: "Avionics Cooling Fan Ops Check", group: "Avionics Test Equipment", desc: "Electrical Testing", tool: "Multimeter Fluke 87V", partNo: "FL-87V", alloc: 2, act: 0, checkout: "CHECKED OUT", user: "S. Ito" },
+        { taskId: "T40S001ED1A", taskName: "Landing Gear Functional Check", group: "GSE", desc: "Ground Support Equipment", tool: "Aircraft Jacks 50T", partNo: "AJ-50T", alloc: 12, act: 8, checkout: "CHECKED OUT", user: "K. Tanaka" },
+        { taskId: "T40S001ED1D", taskName: "Aileron Rigging Check", group: "Specialized Tools", desc: "Flight Control Rigging", tool: "Aileron Rigging Kit", partNo: "RK-787-A", alloc: 4, act: 0, checkout: "CHECKED OUT", user: "H. Sato" },
+        { taskId: "T40S001ED1E", taskName: "Cargo Door Seal Replacement", group: "General Tools", desc: "Hand Tools", tool: "Sealant Gun", partNo: "SG-01", alloc: 2, act: 1.5, checkout: "Checked in", user: "M. Suzuki" },
+        { taskId: "T40S001ED1C", taskName: "Cabin Oxygen System Inspection", group: "Specialized Tools", desc: "O2 Service", tool: "Oxygen Servicing Cart", partNo: "O2-CART-1", alloc: 3, act: 3, checkout: "Checked in", user: "T. Takahashi" }
+      ]
     },
     {
-      id: "PCH-WP-320",
-      title: "Heavy Structural Check",
+      id: "JAL-WP-046",
+      title: "Landing Gear Replacement",
       aircraft: {
-        id: "JA804P",
-        registration: "JA804P",
-        type: "Airbus A320neo",
-        operator: "Peach"
+        id: "777-300ER-JAL-0045",
+        registration: "JA745J",
+        type: "Boeing 777",
+        operator: "Japan Airlines"
       },
       status: "In Work" as WPStatus,
       progress: 45,
       startDate: "2024-10-25",
-      plannedEndDate: "2024-11-25",
-      location: "Osaka Base",
-      type: "D-Check",
-      tasks: { total: 2100, completed: 945, open: 1155, nr: 12 },
-    },
-    {
-      id: "SKY-WP-737",
-      title: "Light Maintenance Visit",
-      aircraft: {
-        id: "JA01S",
-        registration: "JA01S",
-        type: "Boeing 737-800",
-        operator: "Skymark"
-      },
-      status: "In Work" as WPStatus,
-      progress: 95,
-      startDate: "2024-11-01",
       plannedEndDate: "2024-11-05",
-      location: "Haneda Base",
-      type: "A-Check",
-      tasks: { total: 180, completed: 171, open: 9, nr: 2 },
+      location: "HND/HNG-01-HND/HND-01-BAY-2",
+      type: "Gear Change",
+      tasks: { total: 180, completed: 81, open: 99, nr: 2 }
     },
     {
-      id: "JLC-WP-767",
-      title: "Cargo Conversion & Check",
+      id: "JAL-WP-047",
+      title: "Satcom Installation Mod",
       aircraft: {
-        id: "JA861J",
-        registration: "JA861J",
-        type: "Boeing 767-300F",
-        operator: "JAL Cargo"
+        id: "A350-JAL-1045",
+        registration: "JA04XJ",
+        type: "Airbus A350",
+        operator: "Japan Airlines"
       },
-      status: "In Work" as WPStatus,
-      progress: 67,
-      startDate: "2024-09-15",
-      plannedEndDate: "2024-11-10",
-      location: "Naha Base",
-      type: "Cargo C-Check",
-      tasks: { total: 3400, completed: 2278, open: 1122, nr: 65 },
+      status: "Committed" as WPStatus,
+      progress: 15,
+      startDate: "2024-09-01",
+      plannedEndDate: "2024-10-30",
+      location: "NRT/HNG-01-NRT/NRT-02-BAY-1",
+      type: "Modifications",
+      tasks: { total: 320, completed: 48, open: 272, nr: 12 }
     }
   ] as WorkPackage[],
   contracts: [
     {
-      id: "ANA-Q1-2026",
-      name: "ANA-Q1-2026 Contract",
-      customer: "ANA",
-      value: 450000000,
-      currency: "JPY",
-      utilization: 68,
+      id: "JAL-HMC-2026",
+      name: "JAL Heavy Maintenance Contract 2026-2028",
+      customer: "Japan Airlines",
       contractLines: [
         {
           id: "CL-AIRFRAME",
@@ -244,33 +249,33 @@ export const MOCK_DATA = {
               groupingLevel: "Work Package",
               unit: "hours",
               total: 200,
-              consumed: 136
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "PCH-D-AGR",
-      name: "Peach D-Check Agreement",
-      customer: "Peach",
-      value: 180000000,
-      currency: "JPY",
-      utilization: 42,
-      contractLines: [
-        {
-          id: "CL-STRUCT",
-          name: "Structural Checks",
-          rules: [
+              consumed: 154
+            },
             {
               id: "CR-002",
               name: "Material Coverage",
               type: "Material",
               capType: "Free Price Cap",
               groupingLevel: "Work Package",
-              unit: "JPY",
-              total: 5000000,
-              consumed: 2100000
+              unit: "USD",
+              total: 50000,
+              consumed: 22500
+            }
+          ]
+        },
+        {
+          id: "CL-CABIN",
+          name: "Cabin Modifications",
+          rules: [
+            {
+              id: "CR-003",
+              name: "Seat Repair Labor",
+              type: "Resource",
+              capType: "Free Quantity Cap",
+              groupingLevel: "Task",
+              unit: "hours",
+              total: 10,
+              consumed: 4.5
             }
           ]
         }
@@ -280,7 +285,7 @@ export const MOCK_DATA = {
   nonRoutines: [
     {
       id: "NR-7721",
-      workPackageId: "ANA-WP-804",
+      workPackageId: "JAL-WP-045",
       foundDuring: "TSK-442-01",
       description: "Skin Corrosion Findings on L/H wing root.",
       contractLineId: "CL-AIRFRAME",
@@ -292,15 +297,14 @@ export const MOCK_DATA = {
       executionStatus: "Open",
       approvalStatus: "Pending",
       raisedDate: "2024-10-27",
-      aircraftId: "JA804A",
-      customer: "ANA"
+      aircraftId: "787-9-JAL-0231"
     },
     {
       id: "NR-7722",
-      workPackageId: "PCH-WP-320",
+      workPackageId: "JAL-WP-046",
       foundDuring: "TSK-881-04",
       description: "Engine Mount Bolt Replacement",
-      contractLineId: "CL-STRUCT",
+      contractLineId: "CL-AIRFRAME",
       contractRuleId: "CR-002",
       estimatedCost: 1200,
       estimatedLaborImpact: 2,
@@ -309,58 +313,79 @@ export const MOCK_DATA = {
       executionStatus: "In Work",
       approvalStatus: "Approved",
       raisedDate: "2024-10-26",
-      aircraftId: "JA804P",
-      customer: "Peach"
+      aircraftId: "777-300ER-JAL-0045"
+    },
+    {
+      id: "NR-7725",
+      workPackageId: "JAL-WP-047",
+      foundDuring: "JAL-WP-047",
+      description: "Overhead bin latch mechanism broken",
+      contractLineId: "CL-CABIN",
+      contractRuleId: "CR-003",
+      estimatedCost: 450,
+      estimatedLaborImpact: 1.5,
+      scheduleImpactDays: 0,
+      scheduledEndDate: "2024-10-31",
+      executionStatus: "Open",
+      approvalStatus: "Pending",
+      raisedDate: "2024-10-28",
+      aircraftId: "A350-JAL-1045"
     }
   ] as NonRoutine[],
   actionItems: [
     {
       id: "ACT-001",
       type: "NR Approval",
-      aircraftId: "JA804A",
-      workPackageId: "ANA-WP-804",
+      aircraftId: "787-9-JAL-0231",
+      workPackageId: "JAL-WP-045",
       dueDate: "2024-10-29",
       priority: "High",
       status: "Pending",
-      relatedItemId: "NR-7721",
-      customer: "ANA"
+      relatedItemId: "NR-7721"
+    },
+    {
+      id: "ACT-004",
+      type: "NR Approval",
+      aircraftId: "A350-JAL-1045",
+      workPackageId: "JAL-WP-047",
+      dueDate: "2024-10-31",
+      priority: "Medium",
+      status: "Pending",
+      relatedItemId: "NR-7725"
     }
   ] as ActionItem[],
   alerts: [
     {
       id: "AL-01",
       type: "New NR",
-      aircraftId: "JA804A",
-      workPackageId: "ANA-WP-804",
-      message: "ANA JA804A NR Approved",
+      aircraftId: "777-300ER-JAL-0045",
+      workPackageId: "JAL-WP-046",
+      message: "NR-7722 Approved by customer",
       severity: "Info",
-      timestamp: "1h ago",
-      customer: "ANA"
+      timestamp: "1h ago"
     },
     {
       id: "AL-02",
-      type: "Parts Delay",
-      aircraftId: "JA804P",
-      workPackageId: "PCH-WP-320",
-      message: "Peach Parts Delay – 24h",
+      type: "Schedule Delay",
+      aircraftId: "A350-JAL-1045",
+      workPackageId: "JAL-WP-047",
+      message: "Satcom parts delayed, impacting planned end date",
       severity: "Warning",
-      timestamp: "3h ago",
-      customer: "Peach"
+      timestamp: "3h ago"
     },
     {
       id: "AL-03",
-      type: "Tool Issue",
-      aircraftId: "JA01S",
-      workPackageId: "SKY-WP-737",
-      message: "Skymark Tool Availability Issue",
-      severity: "Critical",
-      timestamp: "5h ago",
-      customer: "Skymark"
+      type: "Cap Limit",
+      aircraftId: "787-9-JAL-0231",
+      workPackageId: "JAL-WP-045",
+      message: "CL-AIRFRAME Labor cap nearing limit (77%)",
+      severity: "Warning",
+      timestamp: "5h ago"
     }
   ] as Alert[],
   activityFeed: [
-    { id: "ACTF-1", type: "NR Raised", message: "NR-7725 raised for Overhead bin", timestamp: "1h ago", customer: "ANA" },
-    { id: "ACTF-2", type: "NR Approved", message: "Engine Mount Bolt Replacement approved", timestamp: "3h ago", customer: "Peach" },
-    { id: "ACTF-4", type: "Cap Updated", message: "Labor cap consumed for CL-AIRFRAME (+6 hrs)", timestamp: "Yesterday", customer: "ANA" }
+    { id: "ACTF-1", type: "NR Raised", message: "NR-7725 raised for Overhead bin", timestamp: "1h ago" },
+    { id: "ACTF-2", type: "NR Approved", message: "Engine Mount Bolt Replacement approved", timestamp: "3h ago" },
+    { id: "ACTF-4", type: "Cap Updated", message: "Labor cap consumed for CL-AIRFRAME (+6 hrs)", timestamp: "Yesterday" }
   ] as ActivityEvent[]
 };

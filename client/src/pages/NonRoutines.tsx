@@ -7,15 +7,11 @@ import { CheckCircle2, XCircle, Clock, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import { useState } from "react";
-import { useCustomer } from "@/contexts/CustomerContext";
 
 export default function NonRoutines() {
-  const { activeCustomer } = useCustomer();
   const { toast } = useToast();
   // Use state to allow immediate UI updates for approvals
   const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
-
-  const customerNRs = nrs.filter(nr => nr.customer === activeCustomer);
 
   const handleApprove = (id: string) => {
     setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));
@@ -51,60 +47,54 @@ export default function NonRoutines() {
           </div>
         </div>
 
-        {customerNRs.length === 0 ? (
-          <Card className="card-technical p-8 text-center text-muted-foreground">
-            No non-routines found for {activeCustomer}.
-          </Card>
-        ) : (
-          <Card className="card-technical">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">NR ID</th>
-                    <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Work Package</th>
-                    <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found During</th>
-                    <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Description</th>
-                    <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Est. Cost</th>
-                    <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Approval Status</th>
-                    <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
-                    <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
+        <Card className="card-technical">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">NR ID</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Work Package</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found During</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Description</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Est. Cost</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Approval Status</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {nrs.map(nr => (
+                  <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
+                    <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
+                    <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
+                    <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.foundDuring || '-'}</td>
+                    <td className="px-4 py-4 max-w-xs font-medium">{nr.description}</td>
+                    <td className="px-4 py-4 font-mono font-medium">${nr.estimatedCost.toLocaleString()}</td>
+                    <td className="px-4 py-4">{getApprovalBadge(nr.approvalStatus)}</td>
+                    <td className="px-4 py-4">{getExecutionBadge(nr.executionStatus)}</td>
+                    <td className="px-4 py-4 text-right">
+                      <div className="flex justify-end items-center gap-2">
+                        {nr.approvalStatus === 'Pending' && (
+                          <>
+                            <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => handleReject(nr.id)}>
+                              <XCircle className="w-4 h-4" />
+                            </Button>
+                            <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => handleApprove(nr.id)}>
+                              <CheckCircle2 className="w-4 h-4" />
+                            </Button>
+                          </>
+                        )}
+                        <Link href={`/non-routines/${nr.id}`}>
+                          <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
+                        </Link>
+                      </div>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {customerNRs.map(nr => (
-                    <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                      <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
-                      <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
-                      <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.foundDuring || '-'}</td>
-                      <td className="px-4 py-4 max-w-xs font-medium">{nr.description}</td>
-                      <td className="px-4 py-4 font-mono font-medium">${nr.estimatedCost.toLocaleString()}</td>
-                      <td className="px-4 py-4">{getApprovalBadge(nr.approvalStatus)}</td>
-                      <td className="px-4 py-4">{getExecutionBadge(nr.executionStatus)}</td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="flex justify-end items-center gap-2">
-                          {nr.approvalStatus === 'Pending' && (
-                            <>
-                              <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => handleReject(nr.id)}>
-                                <XCircle className="w-4 h-4" />
-                              </Button>
-                              <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => handleApprove(nr.id)}>
-                                <CheckCircle2 className="w-4 h-4" />
-                              </Button>
-                            </>
-                          )}
-                          <Link href={`/non-routines/${nr.id}`}>
-                            <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        )}
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
     </AppShell>
   );

@@ -8,25 +8,14 @@ import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-import { useCustomer } from "@/contexts/CustomerContext";
 
 export default function Dashboard() {
-  const { activeCustomer } = useCustomer();
-  
-  const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === activeCustomer);
-  const criticalAlerts = MOCK_DATA.alerts.filter(alert => alert.customer === activeCustomer);
-  const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => nr.approvalStatus === 'Pending' && nr.customer === activeCustomer);
-  const contracts = MOCK_DATA.contracts.filter(c => c.customer === activeCustomer);
-  const activityFeed = MOCK_DATA.activityFeed.filter(act => act.customer === activeCustomer);
-  
-  const profile = MOCK_DATA.customerProfiles[activeCustomer] || MOCK_DATA.customerProfiles['ANA'];
-
-  const snapshot = {
-    wpsInMaintenance: activeWPs.length,
-    wpsDelayed: criticalAlerts.filter(a => a.type === 'Parts Delay' || a.type === 'Schedule Delay').length,
-    openNRs: MOCK_DATA.nonRoutines.filter(nr => nr.executionStatus === 'Open' && nr.customer === activeCustomer).length,
-    pendingApprovals: pendingNRs.length
-  };
+  const activeWPs = MOCK_DATA.activeWorkPackages;
+  const criticalAlerts = MOCK_DATA.alerts;
+  const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => nr.approvalStatus === 'Pending');
+  const contracts = MOCK_DATA.contracts;
+  const activityFeed = MOCK_DATA.activityFeed;
+  const snapshot = MOCK_DATA.healthSnapshot;
 
   const getStatusColor = (status: WPStatus) => {
     switch (status) {
@@ -50,18 +39,9 @@ export default function Dashboard() {
       {/* Customer Context Banner */}
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
-        <div className="z-10 w-full flex flex-col md:flex-row md:items-center justify-between">
-          <div>
-             <h3 className="font-heading font-bold text-lg text-white">{activeCustomer} Fleet: {profile.fleetCount} Aircraft</h3>
-             <p className="text-sm text-white/70">
-                Active Work Packages: {profile.activeWorkPackages} | Contract Value: ¥{(profile.contractValue / 1000000).toLocaleString()}M
-             </p>
-          </div>
-          <div className="mt-2 md:mt-0">
-             <span className="text-sm text-white/90 bg-black/30 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
-                {profile.bannerText}
-             </span>
-          </div>
+        <div className="z-10">
+          <h3 className="font-heading font-bold text-lg text-white">JAL Fleet: B787×28, 777×13, A350×12</h3>
+          <p className="text-sm text-white/70">3 Work Packages in Maintenance</p>
         </div>
       </div>
 
@@ -204,59 +184,42 @@ export default function Dashboard() {
                Contract Cap Monitoring
              </h2>
              
-             {contracts.length === 0 ? (
-                <Card className="card-technical p-8 text-center text-muted-foreground">
-                  No active contracts for this customer.
-                </Card>
-             ) : (
-               <div className="space-y-4">
-                 {contracts.map(contract => (
-                   <div key={contract.id} className="space-y-4">
-                     <div className="flex justify-between items-center bg-muted/20 p-2 rounded">
-                        <span className="font-semibold text-sm">{contract.name}</span>
-                        <div className="text-xs text-right">
-                          <span className="text-muted-foreground mr-2">Value: ¥{(contract.value / 1000000).toLocaleString()}M</span>
-                          <span className="font-medium">Utilized: {contract.utilization}%</span>
-                        </div>
-                     </div>
-                     {contract.contractLines.map(line => (
-                       <Card key={line.id} className="card-technical p-4 border-l-2 border-l-primary/50">
-                          <div className="flex flex-col mb-4 pb-3 border-b border-border/50">
-                            <span className="text-xs text-muted-foreground">Contract Line</span>
-                            <span className="font-semibold">{line.name} <span className="font-mono text-xs ml-2 opacity-60">{line.id}</span></span>
-                          </div>
+             <div className="space-y-4">
+               {contracts[0].contractLines.map(line => (
+                 <Card key={line.id} className="card-technical p-4 border-l-2 border-l-primary/50">
+                    <div className="flex flex-col mb-4 pb-3 border-b border-border/50">
+                      <span className="text-xs text-muted-foreground">Contract Line</span>
+                      <span className="font-semibold">{line.name} <span className="font-mono text-xs ml-2 opacity-60">{line.id}</span></span>
+                    </div>
 
-                          <div className="space-y-6">
-                            {line.rules.map(rule => {
-                              const pct = Math.round((rule.consumed / rule.total) * 100);
-                              const isPrice = rule.capType === 'Free Price Cap';
-                              const prefix = isPrice ? '¥' : '';
-                              
-                              return (
-                                <div key={rule.id}>
-                                  <div className="flex justify-between items-end mb-2">
-                                    <div>
-                                      <div className="flex items-center gap-2 mb-1">
-                                        <Badge variant="outline" className="text-[10px] uppercase">{rule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</Badge>
-                                        <span className="text-xs text-muted-foreground">Grouped by: {rule.groupingLevel}</span>
-                                      </div>
-                                      <p className="text-sm font-medium">{rule.name}</p>
-                                    </div>
-                                    <div className="text-right">
-                                      <span className="font-mono">{prefix}{rule.consumed.toLocaleString()} / {prefix}{rule.total.toLocaleString()} {!isPrice && rule.unit}</span>
-                                    </div>
-                                  </div>
-                                  <Progress value={pct} className="h-2 bg-muted" indicatorClassName={getCapColor(pct)} />
+                    <div className="space-y-6">
+                      {line.rules.map(rule => {
+                        const pct = Math.round((rule.consumed / rule.total) * 100);
+                        const isPrice = rule.capType === 'Free Price Cap';
+                        const prefix = isPrice ? '$' : '';
+                        
+                        return (
+                          <div key={rule.id}>
+                            <div className="flex justify-between items-end mb-2">
+                              <div>
+                                <div className="flex items-center gap-2 mb-1">
+                                  <Badge variant="outline" className="text-[10px] uppercase">{rule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</Badge>
+                                  <span className="text-xs text-muted-foreground">Grouped by: {rule.groupingLevel}</span>
                                 </div>
-                              )
-                            })}
+                                <p className="text-sm font-medium">{rule.name}</p>
+                              </div>
+                              <div className="text-right">
+                                <span className="font-mono">{prefix}{rule.consumed.toLocaleString()} / {prefix}{rule.total.toLocaleString()} {!isPrice && rule.unit}</span>
+                              </div>
+                            </div>
+                            <Progress value={pct} className="h-2 bg-muted" indicatorClassName={getCapColor(pct)} />
                           </div>
-                       </Card>
-                     ))}
-                   </div>
-                 ))}
-               </div>
-             )}
+                        )
+                      })}
+                    </div>
+                 </Card>
+               ))}
+             </div>
           </div>
 
         </div>
