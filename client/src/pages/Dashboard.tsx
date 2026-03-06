@@ -101,7 +101,7 @@ export default function Dashboard() {
                   <div className="flex flex-col md:flex-row justify-between gap-4">
                     <div className="flex gap-5">
                        {/* Circular Progress */}
-                       <div className="w-16 h-16 shrink-0">
+                       <div className="w-16 h-16 shrink-0" role="img" aria-label={`Work package progress ${wp.progress}%`}>
                           <CircularProgressbar 
                             value={wp.progress} 
                             text={`${wp.progress}%`}
@@ -148,12 +148,12 @@ export default function Dashboard() {
                  <table className="w-full text-sm text-left">
                    <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                      <tr>
-                       <th className="px-4 py-3 font-medium">NR ID</th>
-                       <th className="px-4 py-3 font-medium">Aircraft</th>
-                       <th className="px-4 py-3 font-medium">Description</th>
-                       <th className="px-4 py-3 font-medium">Contract Line</th>
-                       <th className="px-4 py-3 font-medium">Est. Cost</th>
-                       <th className="px-4 py-3 font-medium">Action</th>
+                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">NR ID</th>
+                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Aircraft</th>
+                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Description</th>
+                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Contract Line</th>
+                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Est. Cost</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Action</th>
                      </tr>
                    </thead>
                    <tbody>

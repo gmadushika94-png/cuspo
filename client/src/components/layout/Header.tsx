@@ -1,14 +1,57 @@
-import { Bell, Search, Menu, Globe } from "lucide-react";
+import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Label } from "@/components/ui/label";
 
 export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }: { title?: string }) {
-  const [lang, setLang] = useState("EN");
-  
+  const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
+  const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
+  const [contrast, setContrast] = useState(localStorage.getItem('contrast') || 'standard');
+  const [motion, setMotion] = useState(localStorage.getItem('motion') || 'full');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    
+    // Theme and Contrast
+    root.classList.remove('light', 'dark', 'high-contrast');
+    if (contrast === 'high') {
+      root.classList.add('high-contrast');
+    } else {
+      root.classList.add(theme);
+    }
+
+    // Font Size
+    root.classList.remove('font-normal', 'font-large', 'font-xl');
+    root.classList.add(`font-${fontSize}`);
+
+    // Motion
+    root.classList.remove('reduced-motion');
+    if (motion === 'reduced') {
+      root.classList.add('reduced-motion');
+    }
+
+    // Save to local storage
+    localStorage.setItem('theme', theme);
+    localStorage.setItem('fontSize', fontSize);
+    localStorage.setItem('contrast', contrast);
+    localStorage.setItem('motion', motion);
+    localStorage.setItem('lang', lang);
+  }, [theme, fontSize, contrast, motion, lang]);
+
+  const resetSettings = () => {
+    setTheme('dark');
+    setFontSize('normal');
+    setContrast('standard');
+    setMotion('full');
+    setLang('EN');
+  };
+
   return (
     <header className="h-16 border-b border-border bg-background/50 backdrop-blur-sm sticky top-0 z-10 flex items-center justify-between px-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" className="md:hidden">
+        <Button variant="ghost" size="icon" className="md:hidden min-w-[48px] min-h-[48px]" aria-label="Menu">
           <Menu className="h-5 w-5" />
         </Button>
         <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight">{title}</h1>
@@ -20,24 +63,128 @@ export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }:
           <input 
             type="text" 
             placeholder="Search assets, WPs, tasks..." 
-            className="h-9 w-64 rounded-md border border-input bg-background pl-9 pr-4 text-sm outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/50 transition-all focus:w-80"
+            className="h-10 w-64 rounded-md border border-input bg-background pl-9 pr-4 text-sm outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/50 transition-all focus:w-80"
+            aria-label="Search"
           />
         </div>
         
         <Button 
           variant="outline" 
           size="sm" 
-          className="hidden md:flex gap-2 bg-background border-border/50 hover:text-primary transition-colors"
+          className="hidden md:flex gap-2 bg-background border-border/50 hover:text-primary transition-colors min-w-[48px] min-h-[48px]"
           onClick={() => setLang(lang === "EN" ? "JP" : "EN")}
+          aria-label="Toggle Language"
         >
           <Globe className="h-4 w-4" />
           <span>{lang}</span>
         </Button>
 
-        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary transition-colors hover:shadow-[0_0_10px_rgba(200,16,46,0.3)]">
+        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary transition-colors hover:shadow-[0_0_10px_rgba(200,16,46,0.3)] min-w-[48px] min-h-[48px]" aria-label="Notifications">
           <Bell className="h-5 w-5" />
           <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary border border-background shadow-[0_0_8px_rgba(200,16,46,0.8)]"></span>
         </Button>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary transition-colors hover:shadow-[0_0_10px_rgba(200,16,46,0.3)] min-w-[48px] min-h-[48px]" aria-label="Accessibility Settings">
+              <SettingsIcon className="h-5 w-5" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-4" align="end">
+            <div className="flex items-center justify-between mb-4 border-b border-border pb-2">
+              <h4 className="font-semibold text-foreground flex items-center gap-2">
+                <SettingsIcon className="h-4 w-4" /> Accessibility Settings
+              </h4>
+              <Button variant="ghost" size="sm" onClick={resetSettings} className="h-8 px-2 text-xs" aria-label="Reset Settings">
+                <RefreshCcw className="h-3 w-3 mr-1" /> Reset
+              </Button>
+            </div>
+
+            <div className="space-y-5">
+              {/* Theme Toggle */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Theme</Label>
+                <div className="flex bg-muted/50 p-1 rounded-md">
+                  <button 
+                    onClick={() => setTheme('light')} 
+                    className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-sm rounded-sm transition-colors ${theme === 'light' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    aria-pressed={theme === 'light'}
+                  >
+                    <Sun className="h-4 w-4" /> Light
+                  </button>
+                  <button 
+                    onClick={() => setTheme('dark')} 
+                    className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-sm rounded-sm transition-colors ${theme === 'dark' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    aria-pressed={theme === 'dark'}
+                  >
+                    <Moon className="h-4 w-4" /> Dark
+                  </button>
+                </div>
+              </div>
+
+              {/* Font Size */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Font Size</Label>
+                <div className="flex bg-muted/50 p-1 rounded-md">
+                  {['normal', 'large', 'xl'].map((size) => (
+                    <button 
+                      key={size}
+                      onClick={() => setFontSize(size)} 
+                      className={`flex-1 flex items-center justify-center py-1.5 px-2 text-sm rounded-sm transition-colors capitalize ${fontSize === size ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                      aria-pressed={fontSize === size}
+                    >
+                      <Type className={`h-4 w-4 mr-1 ${size === 'large' ? 'scale-110' : size === 'xl' ? 'scale-125' : ''}`} />
+                      {size === 'normal' ? 'Norm' : size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Contrast */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contrast</Label>
+                <div className="flex bg-muted/50 p-1 rounded-md">
+                  <button 
+                    onClick={() => setContrast('standard')} 
+                    className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-sm rounded-sm transition-colors ${contrast === 'standard' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    aria-pressed={contrast === 'standard'}
+                  >
+                    Standard
+                  </button>
+                  <button 
+                    onClick={() => setContrast('high')} 
+                    className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-sm rounded-sm transition-colors ${contrast === 'high' ? 'bg-background shadow-sm text-foreground font-bold' : 'text-muted-foreground hover:text-foreground'}`}
+                    aria-pressed={contrast === 'high'}
+                  >
+                    <Contrast className="h-4 w-4" /> High
+                  </button>
+                </div>
+              </div>
+
+              {/* Motion */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Motion / Animation</Label>
+                <div className="flex bg-muted/50 p-1 rounded-md">
+                  <button 
+                    onClick={() => setMotion('full')} 
+                    className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-sm rounded-sm transition-colors ${motion === 'full' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    aria-pressed={motion === 'full'}
+                  >
+                    <Activity className="h-4 w-4" /> Full
+                  </button>
+                  <button 
+                    onClick={() => setMotion('reduced')} 
+                    className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-sm rounded-sm transition-colors ${motion === 'reduced' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    aria-pressed={motion === 'reduced'}
+                  >
+                    Reduced
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
     </header>
   );

@@ -32,7 +32,7 @@ export default function Contracts() {
 
         <div className="grid grid-cols-1 gap-6">
           {contract.contractLines.map(line => (
-             <Card key={line.id} className="card-technical overflow-hidden border-l-4 border-l-primary/50">
+              <Card key={line.id} className="card-technical overflow-hidden border-l-4 border-l-primary/50">
                <CardHeader className="bg-muted/10 pb-4 border-b border-border/50">
                  <div className="flex justify-between items-center">
                    <div>

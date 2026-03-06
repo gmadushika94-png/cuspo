@@ -29,10 +29,10 @@ const buttonVariants = cva(
       },
       size: {
         // @replit changed sizes
-        default: "min-h-9 px-4 py-2",
-        sm: "min-h-8 rounded-md px-3 text-xs",
-        lg: "min-h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        default: "min-h-[48px] min-w-[48px] px-4 py-2",
+        sm: "min-h-[48px] min-w-[48px] rounded-md px-3 text-xs",
+        lg: "min-h-[48px] min-w-[48px] rounded-md px-8",
+        icon: "h-12 w-12",
       },
     },
     defaultVariants: {

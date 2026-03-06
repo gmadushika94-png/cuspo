@@ -1,0 +1,13 @@
+UPDATE my existing Japan Airlines MRO portal Replit prototype with Accessibility Settings Panel (top-right header dropdown). Keep all JAL branding/dashboard intact.
+1. Settings Panel (⚙️ Icon → Dropdown):
+text[Theme Toggle] ☀️ Light 🌙 Dark (persists in localStorage)[Font Size] Normal (16px) | Large (20px) | XL (24px) [Contrast] Standard | High Contrast[Motion] Full | Reduced (no animations)[Language] EN | JP[Reset] button
+2. CSS Implementation (Add to existing styles):
+css/* Theme Classes */.light { --bg:#f8f9fa; --text:#1a1a1a; --card:#fff; --accent:#c8102e; }.dark { --bg:#1a2a44; --text:#f8f9fa; --card:#2a3b5a; --accent:#e74c3c; }.high-contrast { --bg:#000; --text:#fff; --card:#111; filter: contrast(1.5); }/* Font Scaling */.font-normal { font-size: 16px; }.font-large { font-size: 20px; line-height: 1.6; }.font-xl { font-size: 24px; line-height: 1.5; }/* Reduced Motion */@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+3. JavaScript Toggle Logic:
+js// Theme switcherdocument.querySelector('.theme-toggle').addEventListener('change', (e) => {  document.body.className = e.target.value; // 'light' or 'dark'  localStorage.theme = e.target.value;});// Font sizedocument.querySelectorAll('.font-size-btn').forEach(btn => {  btn.onclick = () => document.body.className += ` font-${btn.dataset.size}`;});// Auto-detect system preferenceif (localStorage.theme || window.matchMedia('(prefers-color-scheme: dark)').matches) {  document.body.className = localStorage.theme || 'dark';}
+4. WCAG Compliance Polish:
+All buttons/links: 48x48px min, 4.5:1 contrast both themes
+Charts: aria-label='Work package progress 78%'
+Tables: scope='col', keyboard sortable
+Skip link: <a href="#main">Skip to dashboard</a>
+Don' change any of the functional capabilities.

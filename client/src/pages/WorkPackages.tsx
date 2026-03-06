@@ -161,12 +161,12 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Barcode</th>
-                      <th className="px-4 py-3 font-medium">Name</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Priority</th>
-                      <th className="px-4 py-3 font-medium">Scheduled Start</th>
-                      <th className="px-4 py-3 font-medium">Scheduled End</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Priority</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Scheduled Start</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Scheduled End</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -197,13 +197,13 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Barcode</th>
-                      <th className="px-4 py-3 font-medium">Task Name</th>
-                      <th className="px-4 py-3 font-medium">Quantity</th>
-                      <th className="px-4 py-3 font-medium">Part</th>
-                      <th className="px-4 py-3 font-medium">Serial Number</th>
-                      <th className="px-4 py-3 font-medium">Batch Number</th>
-                      <th className="px-4 py-3 font-medium">Required Date</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Quantity</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Serial Number</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Batch Number</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Required Date</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -235,14 +235,14 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Barcode</th>
-                      <th className="px-4 py-3 font-medium">Task Name</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Sched Action</th>
-                      <th className="px-4 py-3 font-medium">Group Code</th>
-                      <th className="px-4 py-3 font-medium">Part Name</th>
-                      <th className="px-4 py-3 font-medium">Part Number</th>
-                      <th className="px-4 py-3 font-medium">Serial / Batch</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Sched Action</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Group Code</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Number</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Serial / Batch</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -275,13 +275,13 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Barcode</th>
-                      <th className="px-4 py-3 font-medium">Task Name</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Group Code</th>
-                      <th className="px-4 py-3 font-medium">Part Name</th>
-                      <th className="px-4 py-3 font-medium">Part Number</th>
-                      <th className="px-4 py-3 font-medium">Serial / Batch</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Group Code</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Number</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Serial / Batch</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -313,12 +313,12 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Barcode</th>
-                      <th className="px-4 py-3 font-medium">Name</th>
-                      <th className="px-4 py-3 font-medium">Failed System (ATA)</th>
-                      <th className="px-4 py-3 font-medium">Found During</th>
-                      <th className="px-4 py-3 font-medium">Found On</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Failed System (ATA)</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found During</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found On</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -349,9 +349,9 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Skill</th>
-                      <th className="px-4 py-3 font-medium text-right">Scheduled Hours</th>
-                      <th className="px-4 py-3 font-medium text-right">Actual Hours</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Skill</th>
+                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Scheduled Hours</th>
+                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Actual Hours</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -390,15 +390,15 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Task ID</th>
-                      <th className="px-4 py-3 font-medium">Task Name</th>
-                      <th className="px-4 py-3 font-medium">Group</th>
-                      <th className="px-4 py-3 font-medium">Tool / Equipment</th>
-                      <th className="px-4 py-3 font-medium">Part No</th>
-                      <th className="px-4 py-3 font-medium text-right">Allocated Hrs</th>
-                      <th className="px-4 py-3 font-medium text-right">Actual Hrs</th>
-                      <th className="px-4 py-3 font-medium">Checkout Status</th>
-                      <th className="px-4 py-3 font-medium">Checked Out To</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task ID</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Group</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Tool / Equipment</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part No</th>
+                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Allocated Hrs</th>
+                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Actual Hrs</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Checkout Status</th>
+                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Checked Out To</th>
                     </tr>
                   </thead>
                   <tbody>

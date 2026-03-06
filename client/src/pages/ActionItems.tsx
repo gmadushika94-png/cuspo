@@ -19,12 +19,12 @@ export default function ActionItems() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Action Type</th>
-                  <th className="px-4 py-3 font-medium">NR ID</th>
-                  <th className="px-4 py-3 font-medium">Work Package</th>
-                  <th className="px-4 py-3 font-medium">Due Date</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium text-right">Action</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Action Type</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">NR ID</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Work Package</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Due Date</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right">Action</th>
                 </tr>
               </thead>
               <tbody>

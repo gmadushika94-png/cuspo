@@ -60,7 +60,7 @@
   --radius: 0.35rem; 
 }
 
-/* Force Navy / Dark theme globally */
+/* Default / Dark Theme (Navy) */
 :root, .dark {
   --background: 217 45% 18%; /* #1a2a44 Navy Blue */
   --foreground: 0 0% 100%;
@@ -101,6 +101,92 @@
   --sidebar-accent-foreground: 0 0% 100%;
   --sidebar-border: 217 45% 20%;
   --sidebar-ring: 350 85% 42%;
+}
+
+.light {
+  --background: 210 20% 98%;
+  --foreground: 217 45% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 217 45% 18%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 217 45% 18%;
+  --primary: 350 85% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 20% 96%;
+  --secondary-foreground: 217 45% 18%;
+  --muted: 210 20% 96%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 350 85% 42%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 350 85% 42%;
+  --success: 142 76% 36%;
+  --warning: 38 92% 50%;
+  --sidebar: 210 20% 98%;
+  --sidebar-foreground: 217 45% 18%;
+  --sidebar-primary: 350 85% 42%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 210 20% 96%;
+  --sidebar-accent-foreground: 217 45% 18%;
+  --sidebar-border: 214 32% 91%;
+  --sidebar-ring: 350 85% 42%;
+}
+
+.high-contrast {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 100%;
+  --popover: 0 0% 5%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 60 100% 50%; /* Yellow for high contrast */
+  --primary-foreground: 0 0% 0%;
+  --secondary: 0 0% 20%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 90%;
+  --accent: 60 100% 50%;
+  --accent-foreground: 0 0% 0%;
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 40%;
+  --input: 0 0% 40%;
+  --ring: 60 100% 50%;
+  --success: 120 100% 50%;
+  --warning: 30 100% 50%;
+  --sidebar: 0 0% 0%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 60 100% 50%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 20%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 40%;
+  --sidebar-ring: 60 100% 50%;
+  filter: contrast(1.2);
+}
+
+/* Font Scaling */
+html.font-normal { font-size: 16px; }
+html.font-large { font-size: 20px; line-height: 1.6; }
+html.font-xl { font-size: 24px; line-height: 1.5; }
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.reduced-motion *, .reduced-motion ::before, .reduced-motion ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @layer base {
