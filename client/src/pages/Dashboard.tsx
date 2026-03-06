@@ -36,8 +36,8 @@ export default function Dashboard() {
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
         <div className="z-10">
-          <h3 className="font-heading font-bold text-lg text-white">8 Aircraft Active | ¥1.85B Contracts | ¥156M Pending Invoices | 3 AOG</h3>
-          <p className="text-sm text-white/70">JAL Fleet: B787×28, 777×13, A350×12</p>
+          <h3 className="font-heading font-bold text-lg text-white">5 Aircraft in Maintenance | 3 Critical Alerts</h3>
+          <p className="text-sm text-white/70">JAL MRO Facilities: Naha, Haneda, Narita, Osaka</p>
         </div>
       </div>
 

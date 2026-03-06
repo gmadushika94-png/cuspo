@@ -13,6 +13,44 @@ export default function CustomersOverview() {
     return `status-${formattedStatus} border-transparent`;
   };
 
+  const getCustomerLogo = (id: string) => {
+    switch(id) {
+      case 'ana':
+        return (
+          <div className="w-10 h-10 rounded bg-[#1034a6] flex items-center justify-center mr-3 shadow-md">
+            <span className="text-white font-bold text-lg font-heading tracking-widest">ANA</span>
+          </div>
+        );
+      case 'peach':
+        return (
+          <div className="w-10 h-10 rounded bg-[#d81e84] flex items-center justify-center mr-3 shadow-md">
+            <span className="text-white font-bold text-sm italic font-heading">Peach</span>
+          </div>
+        );
+      case 'skymark':
+        return (
+          <div className="w-10 h-10 rounded bg-[#ffe300] flex items-center justify-center mr-3 shadow-md">
+            <div className="w-6 h-6 text-[#002f6c] flex items-center justify-center relative">
+              {/* Star-like shape representation */}
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+          </div>
+        );
+      case 'jal_cargo':
+        return (
+          <div className="w-10 h-10 rounded bg-white flex items-center justify-center mr-3 shadow-md border border-gray-200">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" />
+            </svg>
+          </div>
+        );
+      default:
+        return <Users className="w-8 h-8 text-primary mr-3" />;
+    }
+  };
+
   return (
     <AppShell title="All Customers Overview">
       <div className="space-y-6">
@@ -22,7 +60,7 @@ export default function CustomersOverview() {
           <CardHeader className="pb-2 border-b border-primary/10">
             <CardTitle className="text-lg font-heading flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
-              JAL MRO - All Customer Summary
+              MRO Japan - All Customer Summary
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-4 p-0 overflow-x-auto">
@@ -39,7 +77,16 @@ export default function CustomersOverview() {
               <tbody className="divide-y divide-border/50">
                 {ALL_CUSTOMERS.map(cust => (
                   <tr key={cust.id} className="hover:bg-muted/10 transition-colors">
-                    <td className="px-4 py-4 font-bold text-foreground">{cust.name}</td>
+                    <td className="px-4 py-4 font-bold text-foreground flex items-center gap-2">
+                      <div className="w-6 h-6 flex items-center justify-center shrink-0">
+                         {/* small logo version */}
+                         {cust.id === 'ana' && <span className="text-[#1034a6] text-xs font-black tracking-widest">ANA</span>}
+                         {cust.id === 'peach' && <span className="text-[#d81e84] text-xs italic font-bold">Peach</span>}
+                         {cust.id === 'skymark' && <svg viewBox="0 0 24 24" fill="#ffe300" className="w-5 h-5 drop-shadow-sm"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>}
+                         {cust.id === 'jal_cargo' && <svg viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" /></svg>}
+                      </div>
+                      {cust.name}
+                    </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-base">{cust.stats.wp} WP</span>
@@ -57,7 +104,7 @@ export default function CustomersOverview() {
                   </tr>
                 ))}
                 <tr className="bg-muted/20 font-bold border-t-2 border-border">
-                  <td className="px-4 py-3">TOTAL</td>
+                  <td className="px-4 py-3 pl-12">TOTAL</td>
                   <td className="px-4 py-3 font-mono">{getTotal('wp')} WP</td>
                   <td className="px-4 py-3 font-mono text-primary">¥950M</td>
                   <td className="px-4 py-3 font-mono text-warning">¥300M</td>
@@ -74,11 +121,14 @@ export default function CustomersOverview() {
           {ALL_CUSTOMERS.map(cust => (
             <Card key={cust.id} className="card-technical flex flex-col h-full hover:border-primary/30 transition-all duration-300">
               <CardHeader className="bg-muted/10 border-b border-border/50 pb-4 flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-xl">{cust.name}</CardTitle>
-                  <div className="flex gap-4 text-xs text-muted-foreground mt-2 font-mono">
-                    <span>Contracts: {cust.stats.contract}</span>
-                    <span>Invoices: {cust.stats.invoices}</span>
+                <div className="flex items-center">
+                  {getCustomerLogo(cust.id)}
+                  <div>
+                    <CardTitle className="text-xl">{cust.name}</CardTitle>
+                    <div className="flex gap-4 text-xs text-muted-foreground mt-2 font-mono">
+                      <span>Contracts: {cust.stats.contract}</span>
+                      <span>Invoices: {cust.stats.invoices}</span>
+                    </div>
                   </div>
                 </div>
                 <Link href="/">

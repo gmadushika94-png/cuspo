@@ -121,31 +121,28 @@ export const ALL_CUSTOMERS = [
     id: 'ana', name: 'ANA Group',
     stats: { wp: 3, aog: 1, invoices: '¥156M', contract: '¥450M', ac: 73 },
     fleet: [
-      {reg: 'JA804A', type: 'B787-9', check: '6Y C-Check', status: 'IN WORK', progress: 82, loc: 'RJNN Naha'},
-      {reg: 'JA52AN', type: 'B737-881', check: 'LLP A-Check', status: 'AOG', progress: 65, loc: 'RJTT Haneda'},
-      {reg: 'JA859A', type: 'Q400', check: 'Routine', status: 'ON TRACK', progress: 45, loc: 'RJSS Sendai'}
+      {reg: 'JA804A', type: 'B787-9', check: 'C-Check', status: 'IN WORK', progress: 82, loc: 'Naha'}
     ]
   },
   {
     id: 'peach', name: 'Peach Aviation',
     stats: { wp: 2, aog: 0, invoices: '¥89M', contract: '¥180M', ac: 34 },
     fleet: [
-      {reg: 'JA812P', type: 'A320neo', check: 'C-Check', status: 'ON TRACK', progress: 30, loc: 'RJBB Kansai'},
-      {reg: 'JA824P', type: 'A320', check: 'Routine', status: 'IN WORK', progress: 15, loc: 'RJBB Kansai'}
+      {reg: 'JA804P', type: 'A320neo', check: 'D-Check', status: 'IN WORK', progress: 45, loc: 'Osaka'}
     ]
   },
   {
     id: 'skymark', name: 'Skymark Airlines',
     stats: { wp: 1, aog: 0, invoices: '¥45M', contract: '¥120M', ac: 15 },
     fleet: [
-      {reg: 'JA737X', type: 'B737-800', check: 'C-Check', status: 'ON TRACK', progress: 50, loc: 'RJTT Haneda'}
+      {reg: 'JA01S', type: 'B737-800', check: 'A-Check', status: 'ON TRACK', progress: 95, loc: 'Haneda'}
     ]
   },
   {
     id: 'jal_cargo', name: 'JAL Cargo',
     stats: { wp: 1, aog: 1, invoices: '¥10M', contract: '¥250M', ac: 8 },
     fleet: [
-      {reg: 'JA703J', type: 'B767-300ERF', check: 'A-Check', status: 'DELAYED', progress: 90, loc: 'RJAA Narita'}
+      {reg: 'JA861J', type: 'B767-300F', check: 'Cargo C-Check', status: 'DELAYED', progress: 67, loc: 'Narita'}
     ]
   }
 ];
@@ -153,26 +150,26 @@ export const ALL_CUSTOMERS = [
 // Mock Data Store - JAL Specific (IFS Style)
 export const MOCK_DATA = {
   healthSnapshot: {
-    wpsInMaintenance: 3,
+    wpsInMaintenance: 5,
     wpsDelayed: 1,
     openNRs: 45,
     pendingApprovals: 2
   },
   activeWorkPackages: [
     {
-      id: "JAL-WP-045",
-      title: "6Y C-Check",
+      id: "WP-045",
+      title: "C-Check",
       aircraft: {
         id: "JA804A",
         registration: "JA804A",
         type: "B787-9",
-        operator: "Japan Airlines"
+        operator: "ANA Group"
       },
       status: "IN WORK" as WPStatus,
       progress: 82,
       startDate: "2024-02-10",
       plannedEndDate: "Mar 12",
-      location: "Naha RJNN",
+      location: "Naha",
       type: "C-Check",
       aog: false,
       tasks: { total: 1240, completed: 1016, open: 224, nr: 3 },
@@ -188,13 +185,13 @@ export const MOCK_DATA = {
       ],
       faults: [
         { barcode: "T40S001ED1G", name: "Hydraulic Pressure Fluctuation", system: "29-10", foundDuring: "T40S001ED1B", foundOn: "2024-10-21", status: "OPEN" },
-        { barcode: "T40S001ED1J", name: "Fuel Pump Intermittent Failure", system: "28-20", foundDuring: "JAL-WP-045", foundOn: "2024-10-16", status: "IN WORK" },
-        { barcode: "T40S001ED1K", name: "Cabin Light Circuit Fault", system: "33-20", foundDuring: "JAL-WP-045", foundOn: "2024-10-17", status: "CLOSED" },
+        { barcode: "T40S001ED1J", name: "Fuel Pump Intermittent Failure", system: "28-20", foundDuring: "WP-045", foundOn: "2024-10-16", status: "IN WORK" },
+        { barcode: "T40S001ED1K", name: "Cabin Light Circuit Fault", system: "33-20", foundDuring: "WP-045", foundOn: "2024-10-17", status: "CLOSED" },
         { barcode: "T40S001ED1L", name: "APU Generator Low Output", system: "49-20", foundDuring: "T40S001ED1A", foundOn: "2024-10-19", status: "OPEN" },
         { barcode: "T40S001ED1M", name: "Brake Temp Sensor Error", system: "32-40", foundDuring: "T40S001ED1A", foundOn: "2024-10-19", status: "OPEN" },
         { barcode: "T40S001ED1N", name: "Oxygen Mask Drop Test Fail", system: "35-20", foundDuring: "T40S001ED1C", foundOn: "2024-10-18", status: "CLOSED" },
-        { barcode: "T40S001ED1P", name: "Galley Water Heater Inop", system: "25-30", foundDuring: "JAL-WP-045", foundOn: "2024-10-15", status: "IN WORK" },
-        { barcode: "T40S001ED1Q", name: "Nose Radome Delamination", system: "53-10", foundDuring: "JAL-WP-045", foundOn: "2024-10-15", status: "OPEN" }
+        { barcode: "T40S001ED1P", name: "Galley Water Heater Inop", system: "25-30", foundDuring: "WP-045", foundOn: "2024-10-15", status: "IN WORK" },
+        { barcode: "T40S001ED1Q", name: "Nose Radome Delamination", system: "53-10", foundDuring: "WP-045", foundOn: "2024-10-15", status: "OPEN" }
       ],
       materials: [
         { barcode: "T40S001ED1B", taskName: "Hydraulic Pump Replacement", qty: 1, part: "Hydraulic Filter", serial: "SN-998231", batch: "", reqDate: "2024-10-20" },
@@ -245,40 +242,58 @@ export const MOCK_DATA = {
       ]
     },
     {
-      id: "JAL-WP-046",
-      title: "LLP A-Check",
+      id: "WP-046",
+      title: "D-Check",
       aircraft: {
-        id: "JA52AN",
-        registration: "JA52AN",
-        type: "B737-881",
-        operator: "Japan Airlines"
+        id: "JA804P",
+        registration: "JA804P",
+        type: "A320neo",
+        operator: "Peach Aviation"
       },
-      status: "DELAYED" as WPStatus,
-      progress: 65,
+      status: "IN WORK" as WPStatus,
+      progress: 45,
       startDate: "2024-02-25",
       plannedEndDate: "Mar 15",
-      location: "Haneda RJTT",
-      type: "A-Check",
-      aog: true,
-      tasks: { total: 180, completed: 117, open: 63, nr: 1 }
+      location: "Osaka",
+      type: "D-Check",
+      aog: false,
+      tasks: { total: 180, completed: 81, open: 99, nr: 1 }
     },
     {
-      id: "JAL-WP-047",
-      title: "Routine Inspection",
+      id: "WP-047",
+      title: "A-Check",
       aircraft: {
-        id: "JA859A",
-        registration: "JA859A",
-        type: "Q400",
-        operator: "Japan Airlines"
+        id: "JA01S",
+        registration: "JA01S",
+        type: "B737-800",
+        operator: "Skymark Airlines"
       },
       status: "ON TRACK" as WPStatus,
-      progress: 45,
+      progress: 95,
       startDate: "2024-03-01",
       plannedEndDate: "Mar 10",
-      location: "Sendai RJSS",
-      type: "Routine",
+      location: "Haneda",
+      type: "A-Check",
       aog: false,
-      tasks: { total: 320, completed: 144, open: 176, nr: 0 }
+      tasks: { total: 320, completed: 304, open: 16, nr: 0 }
+    },
+    {
+      id: "WP-048",
+      title: "Cargo C-Check",
+      aircraft: {
+        id: "JA861J",
+        registration: "JA861J",
+        type: "B767-300F",
+        operator: "JAL Cargo"
+      },
+      status: "DELAYED" as WPStatus,
+      progress: 67,
+      startDate: "2024-03-01",
+      plannedEndDate: "Mar 20",
+      location: "Narita",
+      type: "Cargo C-Check",
+      aog: false,
+      tasks: { total: 500, completed: 335, open: 165, nr: 2 }
     }
   ] as WorkPackage[],
   contracts: [

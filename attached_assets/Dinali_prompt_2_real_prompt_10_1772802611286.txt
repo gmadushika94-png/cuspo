@@ -1,0 +1,13 @@
+TRANSFORM my existing Replit prototype from single airline to Japan Airlines (JAL) as 3rd-party MRO provider serving multiple airlines. Use real aircraft data/logos + accessibility controls.
+1. New Branding: JAL MRO Provider
+textHeader: 'JAL MRO Portal - Serving Asia Pacific Airlines'Logo: JAL crane (red) + 'MRO Japan' taglineLogin: MRO Admin | Customer Login → Dropdown customersFooter: 'JAL Engineering & MRO Japan | Naha Airport Base'
+2. Multi-Customer Selector (Post-Login Dropdown):
+textActive Customer: [ANA Group ▼]ANA | JAL Cargo | ZIPAIR | Skymark | Air Do | Peach | STARLUX | HK ExpressEach shows: Fleet count | Current WP | Contract Value ¥
+3. REAL Fleet Data by Customer (Replace demo):
+textANA (Customer #1): JA804A B787-9 | C-Check | 82% | NahaPeach (Customer #2): JA804P A320neo | D-Check | 45% | OsakaSkymark (Customer #3): JA01S B737-800 | A-Check | 95% | HanedaJAL Cargo (Customer #4): JA861J B767-300F | Cargo C-Check | 67%
+Logos: ANA crane | Peach peach | Skymark wave | JAL Cargo crane (auto-load SVG)
+4. Dashboard Updates:
+textTop Banner: '5 Aircraft in Maintenance | 3 Critical Alerts'
+5. Accessibility Panel (Keep from previous):
+text⚙️ Theme (☀️🌙) | Font (N/L/XL) | High Contrast | Reduced Motion | EN/JP
+only do these changes keep everything else as it is.

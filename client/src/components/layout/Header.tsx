@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Link, useLocation } from "wouter";
 
-export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }: { title?: string }) {
+export function Header({ title = "JAL MRO Portal - Serving Asia Pacific Airlines" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
@@ -104,14 +104,42 @@ export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }:
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="font-semibold text-sm ml-2 bg-primary/10 text-primary border-primary/20">
-              Customer: ANA <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
+              Active Customer: ANA Group <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem>ANA Group</DropdownMenuItem>
-            <DropdownMenuItem>Peach Aviation</DropdownMenuItem>
-            <DropdownMenuItem>Skymark Airlines</DropdownMenuItem>
-            <DropdownMenuItem>JAL Cargo</DropdownMenuItem>
+          <DropdownMenuContent align="end" className="w-72">
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">ANA Group</span>
+              <span className="text-xs text-muted-foreground">73 AC | 3 WP | ¥450M</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">JAL Cargo</span>
+              <span className="text-xs text-muted-foreground">8 AC | 1 WP | ¥250M</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">ZIPAIR</span>
+              <span className="text-xs text-muted-foreground">8 AC | 0 WP | ¥100M</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">Skymark</span>
+              <span className="text-xs text-muted-foreground">15 AC | 1 WP | ¥120M</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">Air Do</span>
+              <span className="text-xs text-muted-foreground">12 AC | 0 WP | ¥80M</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">Peach</span>
+              <span className="text-xs text-muted-foreground">34 AC | 2 WP | ¥180M</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">STARLUX</span>
+              <span className="text-xs text-muted-foreground">21 AC | 0 WP | ¥300M</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex justify-between">
+              <span className="font-semibold">HK Express</span>
+              <span className="text-xs text-muted-foreground">28 AC | 0 WP | ¥210M</span>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
