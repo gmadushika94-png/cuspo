@@ -1,0 +1,177 @@
+1. Portal Branding – JAL MRO Provider
+
+Update branding across the application.
+
+Header
+
+JAL MRO Portal 
+Add the JAL Crane logo with tagline:
+
+MRO Japan
+
+Login Screen
+
+Replace the single airline login with:
+
+Login Type:
+• MRO Admin
+• Customer Login
+
+If Customer Login is selected, show a Customer Dropdown Selector.
+
+Footer
+
+JAL Engineering & MRO Japan | Naha Airport Base
+2. Multi-Customer Selector (Post Login)
+
+After login, add a customer selector dropdown at the top navigation bar.
+
+Label:
+
+Active Customer: [ANA Group ▼]
+
+Dropdown options:
+
+ANA
+JAL Cargo
+ZIPAIR
+Skymark
+Air Do
+Peach
+STARLUX
+HK Express
+
+For the selected airline, display information in the existing portal setup:
+
+Switching customers should filter all dashboard data.
+
+3. Real Aircraft Fleet Data per Customer
+
+Replace existing demo aircraft with realistic aircraft records.
+
+Example dataset:
+
+ANA
+Aircraft: JA804A
+Type: Boeing 787-9
+Check Type: C-Check
+Progress: 82%
+Location: Naha Base
+
+Peach Aviation
+Aircraft: JA804P
+Type: Airbus A320neo
+Check Type: D-Check
+Progress: 45%
+Location: Osaka Base
+
+Skymark Airlines
+Aircraft: JA01S
+Type: Boeing 737-800
+Check Type: A-Check
+Progress: 95%
+Location: Haneda
+
+JAL Cargo
+Aircraft: JA861J
+Type: Boeing 767-300F
+Check Type: Cargo C-Check
+Progress: 67%
+Location: Naha Base
+
+Each aircraft should appear in:
+
+Fleet widgets
+
+Work package dashboards
+
+Maintenance progress cards
+
+There should be multiple work packages per aircraft and all tabs in work package details should have realistic values in the same format as in the existing work package details in the previous version. don't change that. tabs shouldn't be empty.
+
+4. Dashboard Enhancements
+
+Update the main dashboard with MRO operational metrics.
+
+Top banner:
+
+3 Aircraft in Maintenance | 2 Critical Alerts
+Customer Fleet Widget
+
+Display aircrafts currently in maintenance for the selected airline only.
+
+Example card:
+
+JA804A | B787-9
+C-Check
+82% Complete (progress circle. show green, yellow, red according to the progress)
+Location: Naha Base
+status: keep as it is.
+
+Example alerts:
+
+ANA JA804A NR Approved
+Peach Parts Delay – 24h
+Skymark Tool Availability Issue
+
+Highlight critical alerts with red or orange indicator icons.
+Contract Cap Monitoring - don't change any functionality just use some realistic data for the selected customer. when the progress bar is more than 75% value, show it in red, until then show yellow
+
+5. Accessibility Panel
+
+Keep the existing accessibility controls and ensure they remain visible globally.
+
+Controls should include:
+
+⚙️ Accessibility
+
+Theme Toggle
+☀️ Light Mode
+🌙 Dark Mode
+
+Font Size
+Normal
+Large
+Extra Large
+
+High Contrast Mode
+
+Reduced Motion
+
+Language
+EN | JP
+6. UI Improvements
+
+Make the portal visually resemble a modern airline MRO customer portal.
+
+Guidelines:
+
+Clean aviation dashboard layout
+
+Aircraft cards with progress bars
+
+Real Airline logos next to aircraft data
+
+Responsive layout
+
+Minimal animations unless motion is enabled
+Don't use red unless it shows something critical ,delay like things.
+
+
+7. Final Result
+
+The system should simulate a real JAL third-party MRO customer portal where:
+
+JAL acts as the MRO provider
+
+Multiple airlines are customers
+
+Each airline has its own fleet, work packages, and contracts
+
+Users can switch between airlines via dropdown
+
+The UI should feel like a real aviation maintenance operations portal used by airline customers monitoring heavy maintenance. Don't change any functionalities in the portal.
+
+8. Show available invoices so they can download/print and view details
+
+on the invoice lines, show these fields; Invoice No, currency, gross amount, net amount, tax amount

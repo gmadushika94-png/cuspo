@@ -4,10 +4,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MOCK_DATA } from "@/lib/mockData";
 import { Link } from "wouter";
+import { useCustomer } from "@/contexts/CustomerContext";
 
 export default function ActionItems() {
+  const { activeCustomer } = useCustomer();
   // Filter to only show actionable items for the customer (e.g. NR Approvals)
-  const items = MOCK_DATA.actionItems.filter(item => item.type === 'NR Approval');
+  const items = MOCK_DATA.actionItems.filter(item => item.type === 'NR Approval' && item.customer === activeCustomer);
 
   return (
     <AppShell title="Action Center">

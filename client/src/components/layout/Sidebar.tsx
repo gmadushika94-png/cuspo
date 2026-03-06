@@ -59,7 +59,7 @@ export function Sidebar() {
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-medium text-white">JAL-001 Guest</span>
-            <span className="text-xs text-white/50">Japan Airlines - NRT</span>
+            <span className="text-xs text-white/50">MRO Japan - NRT</span>
           </div>
         </div>
       </div>
