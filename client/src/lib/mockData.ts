@@ -1,6 +1,6 @@
 import { LucideIcon, Plane, Wrench, AlertTriangle, CheckCircle2, Clock, FileText, Users, Settings, Package, BarChart3, LayoutDashboard, ClipboardList } from "lucide-react";
 
-export type WPStatus = 'Committed' | 'In Work' | 'Completed' | 'Closed';
+export type WPStatus = 'Committed' | 'In Work' | 'Completed' | 'Closed' | 'ON TRACK' | 'IN WORK' | 'DELAYED' | 'CRITICAL' | 'AOG' | 'PENDING' | 'PAID';
 
 export interface Aircraft {
   id: string; // E.g., 787-9-JAL-0231
@@ -19,6 +19,7 @@ export interface WorkPackage {
   plannedEndDate: string;
   location: string;
   type: string; 
+  aog?: boolean;
   tasks: {
     total: number;
     completed: number;
@@ -32,6 +33,18 @@ export interface WorkPackage {
   partInstallations?: any[];
   laborSummary?: any[];
   tools?: any[];
+}
+
+export interface Invoice {
+  id: string;
+  aircraftId: string;
+  title: string;
+  amount: number;
+  status: 'PENDING APPROVAL' | 'PAID' | 'OVERDUE';
+  dueDate: string;
+  laborAmount: number;
+  materialAmount: number;
+  nrAmount: number;
 }
 
 export interface ContractRule {
@@ -114,20 +127,21 @@ export const MOCK_DATA = {
   activeWorkPackages: [
     {
       id: "JAL-WP-045",
-      title: "Heavy Maintenance Visit",
+      title: "6Y C-Check",
       aircraft: {
-        id: "787-9-JAL-0231",
-        registration: "JA831J",
-        type: "Boeing 787-9",
+        id: "JA804A",
+        registration: "JA804A",
+        type: "B787-9",
         operator: "Japan Airlines"
       },
-      status: "In Work" as WPStatus,
-      progress: 78,
-      startDate: "2024-10-15",
-      plannedEndDate: "2024-11-20",
-      location: "NRT/HNG-02-NRT/NRT-03-BAY-4",
+      status: "IN WORK" as WPStatus,
+      progress: 82,
+      startDate: "2024-02-10",
+      plannedEndDate: "Mar 12",
+      location: "Naha RJNN",
       type: "C-Check",
-      tasks: { total: 1240, completed: 967, open: 273, nr: 45 },
+      aog: false,
+      tasks: { total: 1240, completed: 1016, open: 224, nr: 3 },
       workscope: [
         { barcode: "T40S001ED05", name: "Engine Oil Filter Inspection", status: "COMPLETE", priority: "MEDIUM", start: "2024-10-16", end: "2024-10-16" },
         { barcode: "T40S001ED1A", name: "Landing Gear Functional Check", status: "IN WORK", priority: "HIGH", start: "2024-10-18", end: "2024-10-20" },
@@ -198,37 +212,39 @@ export const MOCK_DATA = {
     },
     {
       id: "JAL-WP-046",
-      title: "Landing Gear Replacement",
+      title: "LLP A-Check",
       aircraft: {
-        id: "777-300ER-JAL-0045",
-        registration: "JA745J",
-        type: "Boeing 777",
+        id: "JA52AN",
+        registration: "JA52AN",
+        type: "B737-881",
         operator: "Japan Airlines"
       },
-      status: "In Work" as WPStatus,
-      progress: 45,
-      startDate: "2024-10-25",
-      plannedEndDate: "2024-11-05",
-      location: "HND/HNG-01-HND/HND-01-BAY-2",
-      type: "Gear Change",
-      tasks: { total: 180, completed: 81, open: 99, nr: 2 }
+      status: "DELAYED" as WPStatus,
+      progress: 65,
+      startDate: "2024-02-25",
+      plannedEndDate: "Mar 15",
+      location: "Haneda RJTT",
+      type: "A-Check",
+      aog: true,
+      tasks: { total: 180, completed: 117, open: 63, nr: 1 }
     },
     {
       id: "JAL-WP-047",
-      title: "Satcom Installation Mod",
+      title: "Routine Inspection",
       aircraft: {
-        id: "A350-JAL-1045",
-        registration: "JA04XJ",
-        type: "Airbus A350",
+        id: "JA859A",
+        registration: "JA859A",
+        type: "Q400",
         operator: "Japan Airlines"
       },
-      status: "Committed" as WPStatus,
-      progress: 15,
-      startDate: "2024-09-01",
-      plannedEndDate: "2024-10-30",
-      location: "NRT/HNG-01-NRT/NRT-02-BAY-1",
-      type: "Modifications",
-      tasks: { total: 320, completed: 48, open: 272, nr: 12 }
+      status: "ON TRACK" as WPStatus,
+      progress: 45,
+      startDate: "2024-03-01",
+      plannedEndDate: "Mar 10",
+      location: "Sendai RJSS",
+      type: "Routine",
+      aog: false,
+      tasks: { total: 320, completed: 144, open: 176, nr: 0 }
     }
   ] as WorkPackage[],
   contracts: [
@@ -387,5 +403,29 @@ export const MOCK_DATA = {
     { id: "ACTF-1", type: "NR Raised", message: "NR-7725 raised for Overhead bin", timestamp: "1h ago" },
     { id: "ACTF-2", type: "NR Approved", message: "Engine Mount Bolt Replacement approved", timestamp: "3h ago" },
     { id: "ACTF-4", type: "Cap Updated", message: "Labor cap consumed for CL-AIRFRAME (+6 hrs)", timestamp: "Yesterday" }
-  ] as ActivityEvent[]
+  ] as ActivityEvent[],
+  invoices: [
+    {
+      id: "INV-ANA-045",
+      aircraftId: "JA804A",
+      title: "C-Check",
+      amount: 23400000,
+      status: "PENDING APPROVAL",
+      dueDate: "Mar 8 (2 days)",
+      laborAmount: 12100000,
+      materialAmount: 9800000,
+      nrAmount: 1500000
+    },
+    {
+      id: "INV-ANA-042",
+      aircraftId: "JA52AN",
+      title: "A-Check",
+      amount: 8900000,
+      status: "OVERDUE",
+      dueDate: "Mar 1 (Overdue)",
+      laborAmount: 5100000,
+      materialAmount: 3800000,
+      nrAmount: 0
+    }
+  ] as Invoice[]
 };

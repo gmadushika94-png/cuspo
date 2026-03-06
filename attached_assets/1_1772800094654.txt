@@ -1,0 +1,16 @@
+ENHANCE my existing JAL MRO multi-customer Replit prototype with production-grade realistic data, color-coded status badges, and complete invoicing workflow:
+1. Realistic Aviation Data (Replace ALL demo data)
+javascriptconst REAL_DATA = {  ana: {    fleet: [      {reg: 'JA804A', type: 'B787-9', check: '6Y C-Check', status: 'IN WORK', progress: 82, location: 'Naha RJNN', eta: 'Mar 12', nr: 3, aog: false},      {reg: 'JA52AN', type: 'B737-881', check: 'LLP A-Check', status: 'DELAYED', progress: 65, location: 'Haneda RJTT', eta: 'Mar 15', nr: 1, aog: true},      {reg: 'JA859A', type: 'Q400', check: 'Routine', status: 'ON TRACK', progress: 45, location: 'Sendai RJSS', eta: 'Mar 10', nr: 0, aog: false}    ],    invoices: [      {id: 'INV-ANA-045', wp: 'JA804A', amount: '¥23.4M', status: 'PENDING', due: 'Mar 8', days: 2},      {id: 'INV-ANA-052', wp: 'JA52AN', amount: '¥8.7M', status: 'PAID', due: 'Feb 28', days: -7}    ]  },  peach: {    fleet: [      {reg: 'JA201P', type: 'A320neo', check: 'D-Check', status: 'IN WORK', progress: 45, location: 'Kansai RJBB', eta: 'Mar 18', nr: 2, aog: false},      {reg: 'JA804P', type: 'A320-200', check: 'C-Check', status: 'ON TRACK', progress: 67, location: 'Osaka RJOO', eta: 'Mar 14', nr: 1, aog: false}    ]  }  // Add Skymark, JAL Cargo similarly...};
+2. Status Badge Colors (CSS Classes)
+css.status-ON_TRACK { background: #28a745; color: white; }    /* Green */.status-IN_WORK { background: #007bff; color: white; }     /* Blue */.status-DELAYED { background: #ffc107; color: #000; }      /* Yellow */.status-CRITICAL { background: #dc3545; color: white; }    /* Red */.status-AOG { background: #721c24; color: #ff4757; font-weight: bold; } /* AOG Red */.status-PENDING { background: #6c757d; color: white; }.status-PAID { background: #28a745; color: white; }.badge { padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+3. NEW Invoicing Dashboard Widget (Add to Row 3)
+textINVOICING SECTION (Right Column):┌─────────────────────┐│ ¥156M Pending Review │ ← Red badge│ ¥89M Due This Week  ││ 12 Invoices | 8 Paid ││ [View All ▶]        │└─────────────────────┘
+Invoice Detail Modal:
+textINV-ANA-045 | JA804A C-Check | ¥23.4MStatus: PENDING APPROVAL | Due: Mar 8 (2 days)Labor: ¥12.1M | Materials: ¥9.8M | NR: ¥1.5M[Approve ¥23.4M] [Reject] [Download PDF] [View WP Detail]
+4. Enhanced Dashboard Layout
+textTOP ROW: Alerts🔴3 | Actions⚡5 | WP Status✅7 ⏳2 🚫1MID ROW: [Contracts ¥1.2B] | [Fleet Cards w/ Colored Badges] | [TAT Trends]BOTTOM ROW: [Pending Actions] | [Recent Alerts] | [INVOICING ¥156M PENDING]
+5. Realistic Metrics
+textTop Banner Updates:- '8 Aircraft Active | ¥1.85B Contracts | ¥156M Pending Invoices | 3 AOG'- Fleet cards show: JA804A | B787-9 | C-Check | 🟢IN WORK | 82% | Naha (Mar 12)- Real ICAO codes: RJNN(Naha), RJTT(Haneda), RJBB(Kansai)
+6. UX Polish
+javascript// Auto-color badgesfunction renderStatusBadge(status) {  return `<span class="badge status-${status.replace(/\s+/g, '_').toUpperCase()}">${status}</span>`;}// AOG Escalation (blinking)if (aircraft.aog) badge.classList.add('aog-pulse');
+ 

@@ -3,8 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { MOCK_DATA, WPStatus } from "@/lib/mockData";
-import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { MOCK_DATA, WPStatus, Invoice } from "@/lib/mockData";
+import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle } from "lucide-react";
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
@@ -18,13 +19,8 @@ export default function Dashboard() {
   const snapshot = MOCK_DATA.healthSnapshot;
 
   const getStatusColor = (status: WPStatus) => {
-    switch (status) {
-      case 'Committed': return 'bg-muted text-muted-foreground border-border';
-      case 'In Work': return 'bg-primary/10 text-primary hover:bg-primary/20 border-primary/20';
-      case 'Completed': return 'bg-success/10 text-success hover:bg-success/20 border-success/20';
-      case 'Closed': return 'bg-secondary text-secondary-foreground';
-      default: return 'bg-muted text-muted-foreground';
-    }
+    const formattedStatus = status.replace(/\s+/g, '_').toUpperCase();
+    return `status-${formattedStatus} border-transparent`;
   };
 
   const getCapColor = (pct: number) => {
@@ -40,8 +36,8 @@ export default function Dashboard() {
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
         <div className="z-10">
-          <h3 className="font-heading font-bold text-lg text-white">JAL Fleet: B787×28, 777×13, A350×12</h3>
-          <p className="text-sm text-white/70">3 Work Packages in Maintenance</p>
+          <h3 className="font-heading font-bold text-lg text-white">8 Aircraft Active | ¥1.85B Contracts | ¥156M Pending Invoices | 3 AOG</h3>
+          <p className="text-sm text-white/70">JAL Fleet: B787×28, 777×13, A350×12</p>
         </div>
       </div>
 
@@ -115,11 +111,11 @@ export default function Dashboard() {
                        <div className="space-y-1.5">
                          <div className="flex items-center gap-2">
                            <span className="font-heading font-bold text-xl">{wp.aircraft.id}</span>
-                           <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(wp.status)}`}>{wp.status}</Badge>
+                           <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(wp.status)} ${wp.aog ? 'aog-pulse' : ''}`}>{wp.status}</Badge>
                          </div>
-                         <div className="text-sm font-medium">{wp.id} <span className="text-muted-foreground mx-1">•</span> {wp.location}</div>
+                         <div className="text-sm font-medium">{wp.aircraft.type} <span className="text-muted-foreground mx-1">•</span> {wp.title}</div>
                          <div className="text-sm text-muted-foreground">
-                           <span className="font-medium text-foreground">Start:</span> {wp.startDate} <span className="mx-2">|</span> <span className="font-medium text-foreground">Est. End:</span> {wp.plannedEndDate}
+                           <span className="font-medium text-foreground">Location:</span> {wp.location} <span className="mx-2">|</span> <span className="font-medium text-foreground">Est. End:</span> {wp.plannedEndDate}
                          </div>
                        </div>
                     </div>
@@ -224,25 +220,99 @@ export default function Dashboard() {
 
         </div>
 
-        {/* Right Column: Alerts & What Changed */}
+        {/* Right Column: Alerts, Activity & Invoicing */}
         <div className="space-y-6">
           
-          {/* What Changed Today */}
-          <Card className="card-technical bg-primary/5 border-primary/20">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-heading flex items-center gap-2 text-primary">
-                <Zap className="w-4 h-4" /> What Changed Today
+          {/* Invoicing Section */}
+          <Card className="card-technical border-l-4 border-l-destructive bg-destructive/5">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-heading flex items-center justify-between">
+                <div className="flex items-center gap-2 text-destructive">
+                  <DollarSign className="w-5 h-5" /> Invoicing
+                </div>
+                <Badge variant="destructive" className="font-mono text-xs">Action Required</Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {activityFeed.map(act => (
-                <div key={act.id} className="flex flex-col gap-1 border-b border-primary/10 pb-3 last:border-0 last:pb-0">
-                  <div className="flex justify-between items-start">
-                    <span className="text-sm font-medium">{act.message}</span>
+              <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
+                <span className="text-2xl font-mono font-bold text-destructive">¥156M</span>
+                <span className="text-sm font-medium text-muted-foreground">Pending Review</span>
+              </div>
+              <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
+                <span className="text-xl font-mono font-bold">¥89M</span>
+                <span className="text-sm text-muted-foreground">Due This Week</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">12 Invoices</span>
+                <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> 8 Paid</span>
+              </div>
+              
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="w-full mt-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground">Review Invoices <ArrowRight className="w-4 h-4 ml-2" /></Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[600px] border-border/50 bg-background/95 backdrop-blur-xl">
+                  <DialogHeader className="border-b border-border/50 pb-4">
+                    <DialogTitle className="flex items-center gap-2 text-xl font-heading">
+                      <DollarSign className="w-5 h-5 text-primary" /> Invoice Review
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="py-4 space-y-4">
+                    {MOCK_DATA.invoices.map((inv: Invoice) => (
+                      <Card key={inv.id} className="card-technical overflow-hidden border-l-4 border-l-destructive">
+                        <CardContent className="p-0">
+                          <div className="p-4 border-b border-border/50 bg-muted/10 flex justify-between items-start">
+                            <div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="font-mono font-bold text-primary">{inv.id}</span>
+                                <Badge variant="outline" className={`text-[10px] uppercase border-transparent ${inv.status === 'OVERDUE' ? 'bg-destructive text-destructive-foreground' : 'bg-warning text-warning-foreground'}`}>
+                                  {inv.status}
+                                </Badge>
+                              </div>
+                              <div className="text-sm font-medium">{inv.aircraftId} • {inv.title}</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-xl font-mono font-bold">¥{(inv.amount / 1000000).toFixed(1)}M</div>
+                              <div className="text-xs text-muted-foreground">Due: {inv.dueDate}</div>
+                            </div>
+                          </div>
+                          <div className="p-4 bg-background">
+                            <div className="grid grid-cols-3 gap-2 text-sm mb-4">
+                              <div className="flex flex-col">
+                                <span className="text-xs text-muted-foreground uppercase tracking-wider">Labor</span>
+                                <span className="font-mono">¥{(inv.laborAmount / 1000000).toFixed(1)}M</span>
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-xs text-muted-foreground uppercase tracking-wider">Materials</span>
+                                <span className="font-mono">¥{(inv.materialAmount / 1000000).toFixed(1)}M</span>
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-xs text-muted-foreground uppercase tracking-wider">Non-Routine</span>
+                                <span className="font-mono">¥{(inv.nrAmount / 1000000).toFixed(1)}M</span>
+                              </div>
+                            </div>
+                            
+                            <div className="flex gap-2 justify-end">
+                              <Button variant="outline" size="sm" className="gap-1 border-border/50">
+                                <Download className="w-3.5 h-3.5" /> PDF
+                              </Button>
+                              <Button variant="outline" size="sm" className="gap-1 border-border/50">
+                                <ExternalLink className="w-3.5 h-3.5" /> View WP
+                              </Button>
+                              <Button variant="outline" size="sm" className="gap-1 text-destructive border-destructive/30 hover:bg-destructive/10">
+                                <XCircle className="w-3.5 h-3.5" /> Reject
+                              </Button>
+                              <Button size="sm" className="gap-1 bg-success hover:bg-success/90 text-success-foreground">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Approve ¥{(inv.amount / 1000000).toFixed(1)}M
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
                   </div>
-                  <span className="text-xs text-muted-foreground">{act.timestamp}</span>
-                </div>
-              ))}
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
 
