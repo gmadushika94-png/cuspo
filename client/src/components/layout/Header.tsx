@@ -1,4 +1,4 @@
-import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown, BarChart3, Users, FileText } from "lucide-react";
+import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown, BarChart3, Users, FileText, DollarSign, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -69,7 +69,12 @@ export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }:
         </Link>
         <Link href="/customers">
           <Button variant={location === '/customers' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
-            <Users className="w-4 h-4 mr-2" /> All Customers <ChevronDown className="w-3 h-3 ml-1 opacity-50" />
+            <Users className="w-4 h-4 mr-2" /> All Customers
+          </Button>
+        </Link>
+        <Link href="/invoices">
+          <Button variant={location === '/invoices' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
+            <DollarSign className="w-4 h-4 mr-2" /> Invoices
           </Button>
         </Link>
         
@@ -87,6 +92,26 @@ export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }:
             <DropdownMenuLabel>Operational Reports</DropdownMenuLabel>
             <DropdownMenuItem>Fleet TAT Status</DropdownMenuItem>
             <DropdownMenuItem>AOG History</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Link href="/help">
+          <Button variant={location === '/help' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
+            <HelpCircle className="w-4 h-4 mr-2" /> Help
+          </Button>
+        </Link>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="font-semibold text-sm ml-2 bg-primary/10 text-primary border-primary/20">
+              Customer: ANA <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem>ANA Group</DropdownMenuItem>
+            <DropdownMenuItem>Peach Aviation</DropdownMenuItem>
+            <DropdownMenuItem>Skymark Airlines</DropdownMenuItem>
+            <DropdownMenuItem>JAL Cargo</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

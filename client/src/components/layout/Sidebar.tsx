@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane, Users } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane, Users, DollarSign, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
@@ -9,6 +9,8 @@ const navigation = [
   { name: 'Non-Routines', href: '/non-routines', icon: ClipboardList },
   { name: 'Action Center', href: '/action-items', icon: ClipboardCheck },
   { name: 'Contracts', href: '/contracts', icon: FileText },
+  { name: 'Invoices', href: '/invoices', icon: DollarSign },
+  { name: 'Help', href: '/help', icon: HelpCircle },
 ];
 
 export function Sidebar() {
