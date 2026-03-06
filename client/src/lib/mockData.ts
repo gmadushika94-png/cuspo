@@ -116,6 +116,40 @@ export interface ActivityEvent {
   timestamp: string;
 }
 
+export const ALL_CUSTOMERS = [
+  {
+    id: 'ana', name: 'ANA Group',
+    stats: { wp: 3, aog: 1, invoices: '¥156M', contract: '¥450M', ac: 73 },
+    fleet: [
+      {reg: 'JA804A', type: 'B787-9', check: '6Y C-Check', status: 'IN WORK', progress: 82, loc: 'RJNN Naha'},
+      {reg: 'JA52AN', type: 'B737-881', check: 'LLP A-Check', status: 'AOG', progress: 65, loc: 'RJTT Haneda'},
+      {reg: 'JA859A', type: 'Q400', check: 'Routine', status: 'ON TRACK', progress: 45, loc: 'RJSS Sendai'}
+    ]
+  },
+  {
+    id: 'peach', name: 'Peach Aviation',
+    stats: { wp: 2, aog: 0, invoices: '¥89M', contract: '¥180M', ac: 34 },
+    fleet: [
+      {reg: 'JA812P', type: 'A320neo', check: 'C-Check', status: 'ON TRACK', progress: 30, loc: 'RJBB Kansai'},
+      {reg: 'JA824P', type: 'A320', check: 'Routine', status: 'IN WORK', progress: 15, loc: 'RJBB Kansai'}
+    ]
+  },
+  {
+    id: 'skymark', name: 'Skymark Airlines',
+    stats: { wp: 1, aog: 0, invoices: '¥45M', contract: '¥120M', ac: 15 },
+    fleet: [
+      {reg: 'JA737X', type: 'B737-800', check: 'C-Check', status: 'ON TRACK', progress: 50, loc: 'RJTT Haneda'}
+    ]
+  },
+  {
+    id: 'jal_cargo', name: 'JAL Cargo',
+    stats: { wp: 1, aog: 1, invoices: '¥10M', contract: '¥250M', ac: 8 },
+    fleet: [
+      {reg: 'JA703J', type: 'B767-300ERF', check: 'A-Check', status: 'DELAYED', progress: 90, loc: 'RJAA Narita'}
+    ]
+  }
+];
+
 // Mock Data Store - JAL Specific (IFS Style)
 export const MOCK_DATA = {
   healthSnapshot: {

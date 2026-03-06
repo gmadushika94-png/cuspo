@@ -222,8 +222,9 @@ html.font-xl { font-size: 24px; line-height: 1.5; }
   .status-DELAYED { background: #ffc107; color: #000; border-color: #ffc107; }
   .status-CRITICAL { background: #dc3545; color: white; border-color: #dc3545; }
   .status-AOG { background: #721c24; color: #ff4757; font-weight: bold; border-color: #721c24; }
-  .status-PENDING { background: #6c757d; color: white; border-color: #6c757d; }
+  .status-PENDING { background: #fd7e14; color: white; border-color: #fd7e14; }
   .status-PAID { background: #28a745; color: white; border-color: #28a745; }
+  .status-COMPLETE { background: #6c757d; color: white; border-color: #6c757d; }
 
   .aog-pulse {
     animation: pulse-aog 1.5s infinite;

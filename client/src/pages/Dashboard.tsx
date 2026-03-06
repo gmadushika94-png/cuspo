@@ -228,28 +228,28 @@ export default function Dashboard() {
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-heading flex items-center justify-between">
                 <div className="flex items-center gap-2 text-destructive">
-                  <DollarSign className="w-5 h-5" /> Invoicing
+                  <DollarSign className="w-5 h-5" /> Invoicing Overview
                 </div>
                 <Badge variant="destructive" className="font-mono text-xs">Action Required</Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-2xl font-mono font-bold text-destructive">¥156M</span>
-                <span className="text-sm font-medium text-muted-foreground">Pending Review</span>
+                <span className="text-2xl font-mono font-bold text-destructive">¥283M</span>
+                <span className="text-sm font-medium text-muted-foreground">Pending</span>
               </div>
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-xl font-mono font-bold">¥89M</span>
+                <span className="text-xl font-mono font-bold">¥156M</span>
                 <span className="text-sm text-muted-foreground">Due This Week</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">12 Invoices</span>
+                <span className="text-muted-foreground">12 Open</span>
                 <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> 8 Paid</span>
               </div>
               
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button className="w-full mt-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground">Review Invoices <ArrowRight className="w-4 h-4 ml-2" /></Button>
+                  <Button className="w-full mt-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground">View All Invoices <ArrowRight className="w-4 h-4 ml-2" /></Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[600px] border-border/50 bg-background/95 backdrop-blur-xl">
                   <DialogHeader className="border-b border-border/50 pb-4">

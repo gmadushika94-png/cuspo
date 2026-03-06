@@ -11,6 +11,7 @@ import ActionItems from "@/pages/ActionItems";
 import NonRoutines from "@/pages/NonRoutines";
 import NonRoutineDetail from "@/pages/NonRoutineDetail";
 import Contracts from "@/pages/Contracts";
+import CustomersOverview from "@/pages/CustomersOverview";
 import Login from "@/pages/Login";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/customers" component={CustomersOverview} />
       <Route path="/work-packages" component={WorkPackages} />
       <Route path="/work-packages/:id" component={WorkPackages} />
       <Route path="/non-routines" component={NonRoutines} />

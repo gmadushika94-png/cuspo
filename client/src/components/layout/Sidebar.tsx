@@ -1,9 +1,10 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
+  { name: 'All Customers', href: '/customers', icon: Users },
   { name: 'Work Packages', href: '/work-packages', icon: Plane },
   { name: 'Non-Routines', href: '/non-routines', icon: ClipboardList },
   { name: 'Action Center', href: '/action-items', icon: ClipboardCheck },

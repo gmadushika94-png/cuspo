@@ -1,8 +1,10 @@
-import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw } from "lucide-react";
+import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown, BarChart3, Users, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Link, useLocation } from "wouter";
 
 export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
@@ -10,6 +12,7 @@ export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }:
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
   const [contrast, setContrast] = useState(localStorage.getItem('contrast') || 'standard');
   const [motion, setMotion] = useState(localStorage.getItem('motion') || 'full');
+  const [location] = useLocation();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -54,11 +57,42 @@ export function Header({ title = "JAL Fleet Coordinator Portal | Narita Base" }:
         <Button variant="ghost" size="icon" className="md:hidden min-w-[48px] min-h-[48px]" aria-label="Menu">
           <Menu className="h-5 w-5" />
         </Button>
-        <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight">{title}</h1>
+        <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight hidden lg:block">{title}</h1>
+      </div>
+      
+      {/* Top Header Navigation per user prompt */}
+      <div className="hidden lg:flex items-center gap-1 mx-4">
+        <Link href="/">
+          <Button variant={location === '/' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
+            <BarChart3 className="w-4 h-4 mr-2" /> Dashboard
+          </Button>
+        </Link>
+        <Link href="/customers">
+          <Button variant={location === '/customers' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
+            <Users className="w-4 h-4 mr-2" /> All Customers <ChevronDown className="w-3 h-3 ml-1 opacity-50" />
+          </Button>
+        </Link>
+        
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="font-semibold text-sm">
+              <FileText className="w-4 h-4 mr-2" /> Reports <ChevronDown className="w-3 h-3 ml-1 opacity-50" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuLabel>Financial Reports</DropdownMenuLabel>
+            <DropdownMenuItem>Invoicing Summary</DropdownMenuItem>
+            <DropdownMenuItem>Contract Cap Usage</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Operational Reports</DropdownMenuLabel>
+            <DropdownMenuItem>Fleet TAT Status</DropdownMenuItem>
+            <DropdownMenuItem>AOG History</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative hidden md:block">
+      <div className="flex items-center gap-4 ml-auto">
+        <div className="relative hidden xl:block">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input 
             type="text" 
