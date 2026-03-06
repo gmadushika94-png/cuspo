@@ -4,9 +4,20 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { MOCK_DATA } from "@/lib/mockData";
 import { ShieldCheck, FileText, Layers } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export default function Contracts() {
-  const contract = MOCK_DATA.contracts[0];
+  const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('customer') || 'ANA');
+
+  useEffect(() => {
+    const handleCustomerChange = () => {
+      setActiveCustomer(localStorage.getItem('customer') || 'ANA');
+    };
+    window.addEventListener('customerChange', handleCustomerChange);
+    return () => window.removeEventListener('customerChange', handleCustomerChange);
+  }, []);
+
+  const activeContracts = activeCustomer === 'All Customers' ? MOCK_DATA.contracts : MOCK_DATA.contracts.filter(c => c.customer === activeCustomer);
 
   const getCapColor = (pct: number) => {
     if (pct >= 90) return 'bg-destructive';
@@ -17,22 +28,28 @@ export default function Contracts() {
   return (
     <AppShell title="Contracts">
       <div className="space-y-6">
-        
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="font-mono text-xs border-primary/20 text-primary bg-primary/5">
-                {contract.id}
-              </Badge>
-            </div>
-            <h2 className="text-2xl font-heading font-semibold tracking-tight">{contract.name}</h2>
-            <p className="text-sm text-muted-foreground">Contract hierarchy: Contract → Lines → Rules</p>
+        {activeContracts.length === 0 ? (
+          <div className="p-8 text-center text-muted-foreground border rounded-lg bg-card/50">
+            No contracts found for {activeCustomer}.
           </div>
-        </div>
+        ) : activeContracts.map(contract => (
+          <div key={contract.id} className="space-y-6 mb-8">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-4 border-b pb-4 border-border/50">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline" className="font-mono text-xs border-primary/20 text-primary bg-primary/5">
+                    {contract.id}
+                  </Badge>
+                  <Badge variant="secondary">{contract.customer}</Badge>
+                </div>
+                <h2 className="text-2xl font-heading font-semibold tracking-tight">{contract.name}</h2>
+                <p className="text-sm text-muted-foreground">Contract hierarchy: Contract → Lines → Rules</p>
+              </div>
+            </div>
 
-        <div className="grid grid-cols-1 gap-6">
-          {contract.contractLines.map(line => (
-              <Card key={line.id} className="card-technical overflow-hidden border-l-4 border-l-primary/50">
+            <div className="grid grid-cols-1 gap-6">
+              {contract.contractLines.map(line => (
+                <Card key={line.id} className="card-technical overflow-hidden border-l-4 border-l-primary/50">
                <CardHeader className="bg-muted/10 pb-4 border-b border-border/50">
                  <div className="flex justify-between items-center">
                    <div>

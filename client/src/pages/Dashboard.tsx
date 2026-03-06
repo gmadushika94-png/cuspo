@@ -3,19 +3,38 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { MOCK_DATA, WPStatus } from "@/lib/mockData";
+import { MOCK_DATA } from "@/lib/mockData";
+import { WPStatus } from "@/lib/types";
 import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck } from "lucide-react";
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { useState, useEffect } from "react";
 
 export default function Dashboard() {
-  const activeWPs = MOCK_DATA.activeWorkPackages;
-  const criticalAlerts = MOCK_DATA.alerts;
-  const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => nr.approvalStatus === 'Pending');
-  const contracts = MOCK_DATA.contracts;
-  const activityFeed = MOCK_DATA.activityFeed;
-  const snapshot = MOCK_DATA.healthSnapshot;
+  const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('customer') || 'ANA');
+
+  useEffect(() => {
+    const handleCustomerChange = () => {
+      setActiveCustomer(localStorage.getItem('customer') || 'ANA');
+    };
+    window.addEventListener('customerChange', handleCustomerChange);
+    return () => window.removeEventListener('customerChange', handleCustomerChange);
+  }, []);
+
+  const activeWPs = activeCustomer === 'All Customers' ? MOCK_DATA.activeWorkPackages : MOCK_DATA.activeWorkPackages.filter(wp => wp.customer === activeCustomer);
+  const criticalAlerts = activeCustomer === 'All Customers' ? MOCK_DATA.alerts : MOCK_DATA.alerts.filter(a => a.customer === activeCustomer);
+  const pendingNRs = (activeCustomer === 'All Customers' ? MOCK_DATA.nonRoutines : MOCK_DATA.nonRoutines.filter(nr => nr.customer === activeCustomer)).filter(nr => nr.approvalStatus === 'Pending');
+  const contracts = activeCustomer === 'All Customers' ? MOCK_DATA.contracts : MOCK_DATA.contracts.filter(c => c.customer === activeCustomer);
+  const activityFeed = activeCustomer === 'All Customers' ? MOCK_DATA.activityFeed : MOCK_DATA.activityFeed.filter(a => a.customer === activeCustomer);
+  
+  // Calculate dynamic snapshot based on customer
+  const snapshot = {
+    wpsInMaintenance: activeWPs.length,
+    wpsDelayed: activeWPs.filter(wp => wp.progress < 50 && wp.status === 'In Work').length, // Simple mock logic
+    openNRs: pendingNRs.length + 12, // Mock padding
+    pendingApprovals: pendingNRs.length
+  };
 
   const getStatusColor = (status: WPStatus) => {
     switch (status) {
@@ -40,8 +59,8 @@ export default function Dashboard() {
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
         <div className="z-10">
-          <h3 className="font-heading font-bold text-lg text-white">JAL Fleet: B787×28, 777×13, A350×12</h3>
-          <p className="text-sm text-white/70">3 Work Packages in Maintenance</p>
+          <h3 className="font-heading font-bold text-lg text-white">5 Aircraft in Maintenance | ¥1.2B Active Contracts | 3 Critical Alerts</h3>
+          <p className="text-sm text-white/70">Showing data for: {activeCustomer}</p>
         </div>
       </div>
 
@@ -114,10 +133,11 @@ export default function Dashboard() {
                        
                        <div className="space-y-1.5">
                          <div className="flex items-center gap-2">
+                           {wp.logo && <img src={wp.logo} alt={wp.customer} className="h-6 w-auto object-contain bg-white rounded-sm p-1" />}
                            <span className="font-heading font-bold text-xl">{wp.aircraft.id}</span>
                            <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(wp.status)}`}>{wp.status}</Badge>
                          </div>
-                         <div className="text-sm font-medium">{wp.id} <span className="text-muted-foreground mx-1">•</span> {wp.location}</div>
+                         <div className="text-sm font-medium">{wp.id} <span className="text-muted-foreground mx-1">•</span> {wp.type} <span className="text-muted-foreground mx-1">•</span> {wp.location}</div>
                          <div className="text-sm text-muted-foreground">
                            <span className="font-medium text-foreground">Start:</span> {wp.startDate} <span className="mx-2">|</span> <span className="font-medium text-foreground">Est. End:</span> {wp.plannedEndDate}
                          </div>
@@ -185,12 +205,17 @@ export default function Dashboard() {
              </h2>
              
              <div className="space-y-4">
-               {contracts[0].contractLines.map(line => (
-                 <Card key={line.id} className="card-technical p-4 border-l-2 border-l-primary/50">
-                    <div className="flex flex-col mb-4 pb-3 border-b border-border/50">
-                      <span className="text-xs text-muted-foreground">Contract Line</span>
-                      <span className="font-semibold">{line.name} <span className="font-mono text-xs ml-2 opacity-60">{line.id}</span></span>
-                    </div>
+               {contracts.length === 0 ? (
+                 <div className="p-4 text-center text-muted-foreground border rounded-md">No contracts found for this customer.</div>
+               ) : contracts.map(contract => (
+                 <div key={contract.id} className="space-y-4">
+                   <h3 className="font-medium text-sm text-muted-foreground">{contract.name}</h3>
+                   {contract.contractLines.map(line => (
+                     <Card key={line.id} className="card-technical p-4 border-l-2 border-l-primary/50">
+                        <div className="flex flex-col mb-4 pb-3 border-b border-border/50">
+                          <span className="text-xs text-muted-foreground">Contract Line</span>
+                          <span className="font-semibold">{line.name} <span className="font-mono text-xs ml-2 opacity-60">{line.id}</span></span>
+                        </div>
 
                     <div className="space-y-6">
                       {line.rules.map(rule => {
@@ -218,7 +243,7 @@ export default function Dashboard() {
                       })}
                     </div>
                  </Card>
-               ))}
+               )))}
              </div>
           </div>
 

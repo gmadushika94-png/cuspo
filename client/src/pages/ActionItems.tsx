@@ -4,10 +4,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MOCK_DATA } from "@/lib/mockData";
 import { Link } from "wouter";
+import { useState, useEffect } from "react";
 
 export default function ActionItems() {
+  const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('customer') || 'ANA');
+
+  useEffect(() => {
+    const handleCustomerChange = () => {
+      setActiveCustomer(localStorage.getItem('customer') || 'ANA');
+    };
+    window.addEventListener('customerChange', handleCustomerChange);
+    return () => window.removeEventListener('customerChange', handleCustomerChange);
+  }, []);
+
   // Filter to only show actionable items for the customer (e.g. NR Approvals)
-  const items = MOCK_DATA.actionItems.filter(item => item.type === 'NR Approval');
+  const items = MOCK_DATA.actionItems
+    .filter(item => item.type === 'NR Approval')
+    .filter(item => activeCustomer === 'All Customers' || item.customer === activeCustomer);
 
   return (
     <AppShell title="Action Center">
@@ -28,6 +41,13 @@ export default function ActionItems() {
                 </tr>
               </thead>
               <tbody>
+                {items.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
+                      No action items found for {activeCustomer}.
+                    </td>
+                  </tr>
+                )}
                 {items.map(item => {
                   return (
                     <tr key={item.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
