@@ -7,7 +7,7 @@ import { Link } from "wouter";
 
 export default function ActionItems() {
   // Filter to only show actionable items for the customer (e.g. NR Approvals)
-  const items = MOCK_DATA.actionItems.filter(item => item.type === 'NR Approval');
+  const items = MOCK_DATA.actionItems?.filter(item => item.type === 'NR Approval') || [];
 
   return (
     <AppShell title="Action Center">

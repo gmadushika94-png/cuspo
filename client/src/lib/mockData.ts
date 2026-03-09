@@ -216,6 +216,7 @@ export const MOCK_DATA = {
     { id: "NR-7731", workPackageId: "WP-051", foundDuring: "TSK-555-01", description: "Winglet Scuff", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 900, estimatedLaborImpact: 3, scheduleImpactDays: 0, scheduledEndDate: "2024-11-02", executionStatus: "Open", approvalStatus: "Pending", raisedDate: "2024-10-30", aircraftId: "JA02S" },
     { id: "NR-7732", workPackageId: "WP-051", foundDuring: "TSK-555-02", description: "Cargo Door Seal", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 1100, estimatedLaborImpact: 4, scheduleImpactDays: 0, scheduledEndDate: "2024-11-03", executionStatus: "In Work", approvalStatus: "Approved", raisedDate: "2024-10-31", aircraftId: "JA02S" }
   ] as NonRoutine[],
+  actionItems: [] as ActionItem[],
   alerts: [] as Alert[],
   activityFeed: [] as ActivityEvent[],
   invoices: [
