@@ -148,7 +148,11 @@ export default function NonRoutineDetail() {
                      </div>
                      <div className="flex justify-between">
                        <span>Cap Value:</span> 
-                       <span className="text-foreground font-mono">{appliedRule.capType === 'Free Price Cap' ? `$${appliedRule.total.toLocaleString()}` : `${appliedRule.total.toLocaleString()} ${appliedRule.unit}`}</span>
+                       <span className="text-foreground font-mono">{appliedRule.capType === 'Free Price Cap' ? `¥${appliedRule.total.toLocaleString()}` : `${appliedRule.total.toLocaleString()} ${appliedRule.unit}`}</span>
+                     </div>
+                     <div className="flex justify-between">
+                       <span>Cap Exceedance:</span> 
+                       <span className="text-foreground font-mono">{appliedRule.capType === 'Free Price Cap' ? `¥${(appliedRule.total * 0.15).toLocaleString()}` : `${Math.round(appliedRule.total * 0.15).toLocaleString()} ${appliedRule.unit}`}</span>
                      </div>
                      <div className="flex justify-between"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
                      
