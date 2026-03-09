@@ -1,0 +1,199 @@
+Update the portal to address the following UI bugs, data inconsistencies, and missing components.
+
+⚠️ Important constraints
+
+Do NOT change backend logic
+
+Do NOT remove existing features
+
+Only fix data consistency, UI interactions, and visibility
+
+Maintain existing role-based access behavior
+
+1. Operational Alerts section in the dashboard is empty. Add records to it.
+
+2. Dashboard – Delayed Work Package Inconsistency
+
+Currently:
+
+Delayed Work Packages = 1
+
+But the Aircraft in Maintenance section does not show any delayed aircraft.
+
+Fix this inconsistency.
+
+Required change
+
+Add one more aircraft in the Aircraft in Maintenance section and make sure it shows:
+
+Status: Delayed
+
+The Delayed count must match the list.
+
+3. Invoices Page Fixes
+Make Approve / Reject Buttons Functional
+
+Currently the buttons do nothing.
+
+Add simple UI behavior:
+
+Approve
+
+When clicked:
+
+Status changes to
+
+Approved
+
+Invoice moves from Pending Approval → Approved
+
+Reject
+
+When clicked:
+
+Status changes to
+
+Rejected
+
+Invoice moves to a Rejected state
+
+⚠️ No backend change required.
+This can be handled with frontend state updates.
+
+Fix "Due This Week" Amount
+
+The value currently displayed is incorrect.
+
+Add a new invoice record:
+
+Invoice ID	Customer	Amount	Due Date	Status
+INV-1099	ANA	¥42,000,000	2026-03-13	Pending
+
+Then update the Due This Week total so it equals:
+
+¥42,000,000
+
+Ensure:
+
+Dashboard value
+
+Invoice page value
+
+are consistent.
+
+4. Non-Routines Page Improvements
+Add Columns
+
+Add the following columns to the table:
+
+Aircraft
+Cap Exceeded Amount (could be a price or hours)
+
+Example record:
+
+NR ID	Aircraft	Work Package	Issue	Cap Exceeded Amount	Status
+NR-204	JA804A	WP-1023	Hydraulic leak	¥5,200,000	In Work
+Fix Details Button
+
+Currently the Details button does not open anything.
+
+Fix it so it opens the NR Details page as it was in previous revisions.
+
+NR Details Page Update
+
+Add a new field after the Free Cap field:
+
+Cap Exceeded Amount
+
+Example:
+
+Cap Exceeded Amount: ¥5,200,000
+
+Display this under the estimated cost section.
+
+5. Action Center – Add Realistic Records
+
+Populate the Action Center page with realistic operational records.
+
+Add at least 5 records. (For MRO admin it may show different customer data but when customer log in )
+
+Example:
+
+Action	Customer	Aircraft	Priority	Status
+Approve NR estimate	ANA	JA804A	High	Pending
+Validate invoice INV-1003	ANA	JA01S	Medium	Pending
+Review contract cap alert	ANA	JA804A	High	Pending
+
+Priority colors:
+
+High → Red
+
+Medium → Yellow
+
+Low → Blue
+
+6. Restore Contracts Page
+
+The Contracts page is missing.
+
+Restore it exactly as it existed previously.
+
+Ensure the page includes:
+
+Customer
+Contract ID
+Coverage Type
+Labor Cap
+Material Cap
+Cap Utilization
+Status
+
+Example records (When MRO Admin views):
+
+Contract ID	Customer	Labor Cap	Material Cap	Utilization
+ANA-Q1-2026	ANA	¥450M	¥300M	68%
+Peach-DCheck	Peach	¥180M	¥120M	42%
+Skymark-AChk	Skymark	¥95M	¥60M	55%
+
+When Customer views it should only be his contract data. 
+Ensure the navigation menu includes Contracts again.
+
+7.There are data inconsistencies between pages like the aircraft IDs shown in the dashboard are not the ones in other pages. fix that.
+
+8. Global Data Consistency Rule
+
+Verify the following:
+
+Delayed aircraft count matches dashboard summary.
+
+Invoice totals match dashboard metrics.
+
+NR counts match work package counts.
+
+Customer filtering still works.
+
+Each major page contains realistic demo data.
+
+9. Do Not Modify
+
+Do NOT change:
+
+authentication
+
+role permissions
+
+routing logic
+
+APIs
+
+database models
+
+Only update:
+
+UI behavior
+
+data records
+
+display fields
+
+consistency fixes

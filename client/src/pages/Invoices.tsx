@@ -2,22 +2,33 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MOCK_DATA } from "@/lib/mockData";
+import { MOCK_DATA, Invoice } from "@/lib/mockData";
 import { DollarSign, CheckCircle2, Download, ExternalLink, XCircle, Clock } from "lucide-react";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AppContext } from "@/App";
 
 export default function Invoices() {
   const ctx = useContext(AppContext);
+  const [invoicesState, setInvoicesState] = useState<Invoice[]>(MOCK_DATA.invoices);
   
-  const invoices = MOCK_DATA.invoices.filter(inv => {
+  const invoices = invoicesState.filter(inv => {
     if (ctx?.userRole === 'MRO Admin') {
-      if (ctx?.activeCustomer === 'ana') return inv.id.includes('ANA');
-      if (ctx?.activeCustomer === 'peach') return inv.id.includes('PEACH') || false; // Mocking others as empty if no match
-      return false; // Assuming MOCK_DATA only has ANA for now based on current mock
+      if (ctx?.activeCustomer === 'ana') return inv.id.includes('ANA') || inv.id === 'INV-1099';
+      if (ctx?.activeCustomer === 'peach') return inv.id.includes('PCH') || inv.id.includes('PEACH') || false; 
+      if (ctx?.activeCustomer === 'skymark') return inv.id.includes('SKY');
+      if (ctx?.activeCustomer === 'jal_cargo') return inv.id.includes('JAL');
+      return false; 
     }
-    return inv.id.includes('ANA'); // Default for Customer role
+    return inv.id.includes('ANA') || inv.id === 'INV-1099'; // Default for Customer role
   });
+
+  const handleApprove = (id: string) => {
+    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'PAID' } : inv));
+  };
+
+  const handleReject = (id: string) => {
+    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'REJECTED' as any } : inv));
+  };
 
   return (
     <AppShell title="Invoicing Workflow">
@@ -43,7 +54,7 @@ export default function Invoices() {
                 <span className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                   <Clock className="w-4 h-4" /> Due This Week
                 </span>
-                <span className="text-3xl font-mono font-bold text-warning">¥89M</span>
+                <span className="text-3xl font-mono font-bold text-warning">¥42M</span>
               </div>
             </CardContent>
           </Card>
@@ -60,38 +71,46 @@ export default function Invoices() {
           </Card>
         </div>
 
-        <h2 className="text-xl font-heading font-semibold mt-8 mb-4">Pending Invoices</h2>
+        <h2 className="text-xl font-heading font-semibold mt-8 mb-4">Invoices</h2>
         <div className="space-y-4">
           {invoices.map((inv) => (
-            <Card key={inv.id} className="card-technical overflow-hidden border-l-4 border-l-destructive">
+            <Card key={inv.id} className={`card-technical overflow-hidden border-l-4 ${inv.status === 'PENDING APPROVAL' ? 'border-l-destructive' : inv.status === 'PAID' ? 'border-l-success' : 'border-l-warning'}`}>
               <CardContent className="p-0">
                 <div className="p-4 border-b border-border/50 bg-muted/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-mono font-bold text-primary text-lg">{inv.id}</span>
-                      <Badge variant="outline" className={`text-xs uppercase border-transparent ${inv.status === 'OVERDUE' ? 'bg-destructive text-destructive-foreground' : 'bg-warning text-warning-foreground'}`}>
-                        {inv.status}
+                      <Badge variant="outline" className={`text-xs uppercase border-transparent ${
+                        inv.status === 'PENDING APPROVAL' ? 'bg-warning/20 text-warning-foreground' : 
+                        inv.status === 'PAID' ? 'bg-success/20 text-success' : 
+                        inv.status === 'OVERDUE' ? 'bg-destructive text-destructive-foreground' : 
+                        'bg-destructive/20 text-destructive'
+                      }`}>
+                        {inv.status === 'PAID' ? 'Approved' : inv.status}
                       </Badge>
                     </div>
                     <div className="text-sm font-medium">{inv.aircraftId} • {inv.title}</div>
                   </div>
                   <div className="text-left md:text-right">
-                    <div className="text-2xl font-mono font-bold">¥{(inv.amount / 1000000).toFixed(1)}M</div>
+                    <div className="text-2xl font-mono font-bold">¥{(inv.amount).toLocaleString()}</div>
                     <div className="text-sm text-muted-foreground font-medium">Due: <span className={inv.status === 'OVERDUE' ? 'text-destructive' : ''}>{inv.dueDate}</span></div>
                   </div>
                 </div>
                 <div className="p-4 bg-background flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                  {/* Simplified Invoice Fields */}
                   <div className="flex flex-wrap gap-3 justify-end w-full md:w-auto ml-auto">
                     <Button variant="outline" className="gap-2 border-border/50">
                       <Download className="w-4 h-4" /> PDF
                     </Button>
-                    <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10">
-                      <XCircle className="w-4 h-4" /> Reject
-                    </Button>
-                    <Button className="gap-2 bg-success hover:bg-success/90 text-success-foreground">
-                      <CheckCircle2 className="w-4 h-4" /> Approve Payment
-                    </Button>
+                    {inv.status === 'PENDING APPROVAL' && (
+                      <>
+                        <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => handleReject(inv.id)}>
+                          <XCircle className="w-4 h-4" /> Reject
+                        </Button>
+                        <Button className="gap-2 bg-success hover:bg-success/90 text-success-foreground" onClick={() => handleApprove(inv.id)}>
+                          <CheckCircle2 className="w-4 h-4" /> Approve
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -102,5 +121,3 @@ export default function Invoices() {
     </AppShell>
   );
 }
-
-// Need to import Clock in the above component. Let's add it.

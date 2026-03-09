@@ -11,6 +11,7 @@ const navigation = [
   { name: 'Work Packages', href: '/work-packages', icon: Plane },
   { name: 'Non-Routines', href: '/non-routines', icon: ClipboardList },
   { name: 'Invoices', href: '/invoices', icon: DollarSign },
+  { name: 'Contracts', href: '/contracts', icon: FileText },
   { name: 'Reports', href: '/reports', icon: FileText, hidden: true },
   { name: 'Help', href: '/help', icon: HelpCircle },
 ];

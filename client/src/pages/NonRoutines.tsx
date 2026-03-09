@@ -85,10 +85,12 @@ export default function NonRoutines() {
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">NR ID</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Aircraft</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Work Package</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found During</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Description</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Est. Cost</th>
+                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Cap Exceeded</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Approval Status</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
                   <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
@@ -98,10 +100,12 @@ export default function NonRoutines() {
                 {nrs.map(nr => (
                   <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
                     <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
+                    <td className="px-4 py-4 font-mono text-xs">{nr.aircraftId}</td>
                     <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
                     <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.foundDuring || '-'}</td>
                     <td className="px-4 py-4 max-w-xs font-medium">{nr.description}</td>
                     <td className="px-4 py-4 font-mono font-medium">${nr.estimatedCost.toLocaleString()}</td>
+                    <td className="px-4 py-4 font-mono font-medium">{nr.capExceededAmount ? `¥${nr.capExceededAmount.toLocaleString()}` : '-'}</td>
                     <td className="px-4 py-4">{getApprovalBadge(nr.approvalStatus)}</td>
                     <td className="px-4 py-4">{getExecutionBadge(nr.executionStatus)}</td>
                     <td className="px-4 py-4 text-right">
@@ -112,11 +116,13 @@ export default function NonRoutines() {
                               <XCircle className="w-4 h-4" />
                             </Button>
                             <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => handleApprove(nr.id)}>
-                              <CheckCircle2 className="w-4 h-4" />
+                              <CheckCircle className="w-4 h-4" />
                             </Button>
                           </>
                         )}
-                        <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
+                        <Link href={`/non-routines/${nr.id}`}>
+                          <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
+                        </Link>
                       </div>
                     </td>
                   </tr>

@@ -32,13 +32,22 @@ export default function Dashboard() {
     nr.approvalStatus === 'Pending' && activeWPIds.includes(nr.workPackageId.replace('JAL-', ''))
   );
   const criticalAlerts = MOCK_DATA.alerts.filter(alert => activeWPIds.includes(alert.workPackageId.replace('JAL-', '')));
-  const contracts = MOCK_DATA.contracts;
+  const contracts = MOCK_DATA.contracts.filter(c => {
+    if (ctx?.userRole === 'MRO Admin') {
+      if (ctx?.activeCustomer === 'ana') return c.customer === 'ANA Group';
+      if (ctx?.activeCustomer === 'peach') return c.customer === 'Peach Aviation';
+      if (ctx?.activeCustomer === 'skymark') return c.customer === 'Skymark Airlines';
+      if (ctx?.activeCustomer === 'jal_cargo') return c.customer === 'JAL Cargo';
+      return false;
+    }
+    return c.customer === 'ANA Group';
+  });
   const activityFeed = MOCK_DATA.activityFeed;
   
   // Calculate dynamic snapshot based on filtered data
   const snapshot = {
     wpsInMaintenance: activeWPs.length,
-    wpsDelayed: activeWPs.filter(wp => wp.status === 'DELAYED' || wp.progress < 50).length, // simple mock logic
+    wpsDelayed: activeWPs.filter(wp => wp.status === 'DELAYED').length,
     openNRs: MOCK_DATA.nonRoutines.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')) && nr.executionStatus !== 'Closed').length,
     pendingApprovals: pendingNRs.length
   };
@@ -214,7 +223,7 @@ export default function Dashboard() {
              </h2>
              
              <div className="space-y-4">
-               {contracts[0].contractLines.map(line => (
+               {contracts.length > 0 ? contracts[0].contractLines.map(line => (
                  <Card key={line.id} className="card-technical p-4 border-l-2 border-l-primary/50">
                     <div className="flex flex-col mb-4 pb-3 border-b border-border/50">
                       <span className="text-xs text-muted-foreground">Contract Line</span>
@@ -225,7 +234,7 @@ export default function Dashboard() {
                       {line.rules.map(rule => {
                         const pct = Math.round((rule.consumed / rule.total) * 100);
                         const isPrice = rule.capType === 'Free Price Cap';
-                        const prefix = isPrice ? '$' : '';
+                        const prefix = isPrice ? '¥' : '';
                         
                         return (
                           <div key={rule.id}>
@@ -247,7 +256,9 @@ export default function Dashboard() {
                       })}
                     </div>
                  </Card>
-               ))}
+               )) : (
+                 <div className="text-sm text-muted-foreground p-4 text-center border border-dashed rounded">No active contracts found for this customer.</div>
+               )}
              </div>
           </div>
 
@@ -274,7 +285,7 @@ export default function Dashboard() {
                 <span className="text-sm font-medium text-muted-foreground">Pending</span>
               </div>
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-xl font-mono font-bold">¥156M</span>
+                <span className="text-xl font-mono font-bold">¥42M</span>
                 <span className="text-sm text-muted-foreground">Due This Week</span>
               </div>
               <div className="flex items-center justify-between text-sm">
