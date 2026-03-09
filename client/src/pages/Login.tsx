@@ -4,14 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 
-export default function Login({ onLogin }: { onLogin: () => void }) {
-  const [email, setEmail] = useState("admin@mrojapan.co.jp");
-  const [password, setPassword] = useState("demo123");
-  const [station, setStation] = useState("ana");
+export default function Login({ onLogin }: { onLogin: (role: string, customer?: string) => void }) {
+  const [role, setRole] = useState("MRO Admin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin();
+    onLogin(role, role === 'Customer' ? 'ana' : undefined);
   };
 
   return (
@@ -30,34 +30,33 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
               <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-heading font-bold tracking-tight text-foreground">JAL Engineering & MRO Japan</h1>
-          <p className="text-muted-foreground text-lg">Serving Asia Pacific Airlines</p>
+          <h1 className="text-3xl font-heading font-bold tracking-tight text-foreground">JAPAN AIRLINES</h1>
         </div>
 
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm shadow-xl shadow-black/40">
           <form onSubmit={handleSubmit}>
             <CardHeader>
-              <CardTitle className="text-xl">MRO Admin | Customer Login</CardTitle>
-              <CardDescription>Select customer profile to access portal</CardDescription>
+              <CardTitle className="text-xl">Login</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Customer</label>
-                <Select value={station} onValueChange={setStation}>
-                  <SelectTrigger className="bg-background/50">
-                    <SelectValue placeholder="Select Customer" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ana">ANA Group</SelectItem>
-                    <SelectItem value="jalcargo">JAL Cargo</SelectItem>
-                    <SelectItem value="zipair">ZIPAIR</SelectItem>
-                    <SelectItem value="skymark">Skymark</SelectItem>
-                    <SelectItem value="airdo">Air Do</SelectItem>
-                    <SelectItem value="peach">Peach</SelectItem>
-                    <SelectItem value="starlux">STARLUX</SelectItem>
-                    <SelectItem value="hkexpress">HK Express</SelectItem>
-                  </SelectContent>
-                </Select>
+                <label className="text-sm font-medium text-foreground">Login As:</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button 
+                    type="button" 
+                    variant={role === 'MRO Admin' ? 'default' : 'outline'} 
+                    onClick={() => setRole('MRO Admin')}
+                  >
+                    MRO Admin
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant={role === 'Customer' ? 'default' : 'outline'} 
+                    onClick={() => setRole('Customer')}
+                  >
+                    Customer
+                  </Button>
+                </div>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Email</label>
@@ -66,6 +65,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
                   value={email} 
                   onChange={e => setEmail(e.target.value)}
                   className="bg-background/50 focus-visible:ring-primary"
+                  required
                 />
               </div>
               <div className="space-y-2">
@@ -75,6 +75,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
                   value={password} 
                   onChange={e => setPassword(e.target.value)}
                   className="bg-background/50 focus-visible:ring-primary"
+                  required
                 />
               </div>
             </CardContent>

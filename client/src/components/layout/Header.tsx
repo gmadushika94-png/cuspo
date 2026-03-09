@@ -1,18 +1,20 @@
-import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown, BarChart3, Users, FileText, DollarSign, HelpCircle } from "lucide-react";
+import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown, BarChart3, Users, FileText, DollarSign, HelpCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Link, useLocation } from "wouter";
+import { AppContext } from "@/App";
 
-export function Header({ title = "JAL MRO Portal - Serving Asia Pacific Airlines" }: { title?: string }) {
+export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
   const [contrast, setContrast] = useState(localStorage.getItem('contrast') || 'standard');
   const [motion, setMotion] = useState(localStorage.getItem('motion') || 'full');
   const [location] = useLocation();
+  const ctx = useContext(AppContext);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -62,89 +64,55 @@ export function Header({ title = "JAL MRO Portal - Serving Asia Pacific Airlines
       
       {/* Top Header Navigation per user prompt */}
       <div className="hidden lg:flex items-center gap-1 mx-4">
-        <Link href="/">
-          <Button variant={location === '/' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
-            <BarChart3 className="w-4 h-4 mr-2" /> Dashboard
-          </Button>
-        </Link>
-        <Link href="/customers">
-          <Button variant={location === '/customers' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
-            <Users className="w-4 h-4 mr-2" /> All Customers
-          </Button>
-        </Link>
-        <Link href="/invoices">
-          <Button variant={location === '/invoices' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
-            <DollarSign className="w-4 h-4 mr-2" /> Invoices
-          </Button>
-        </Link>
-        
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="font-semibold text-sm">
-              <FileText className="w-4 h-4 mr-2" /> Reports <ChevronDown className="w-3 h-3 ml-1 opacity-50" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Financial Reports</DropdownMenuLabel>
-            <DropdownMenuItem>Invoicing Summary</DropdownMenuItem>
-            <DropdownMenuItem>Contract Cap Usage</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>Operational Reports</DropdownMenuLabel>
-            <DropdownMenuItem>Fleet TAT Status</DropdownMenuItem>
-            <DropdownMenuItem>AOG History</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <Link href="/help">
-          <Button variant={location === '/help' ? 'secondary' : 'ghost'} size="sm" className="font-semibold text-sm">
-            <HelpCircle className="w-4 h-4 mr-2" /> Help
-          </Button>
-        </Link>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="font-semibold text-sm ml-2 bg-primary/10 text-primary border-primary/20">
-              Active Customer: ANA Group <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-72">
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">ANA Group</span>
-              <span className="text-xs text-muted-foreground">73 AC | 3 WP | ¥450M</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">JAL Cargo</span>
-              <span className="text-xs text-muted-foreground">8 AC | 1 WP | ¥250M</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">ZIPAIR</span>
-              <span className="text-xs text-muted-foreground">8 AC | 0 WP | ¥100M</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">Skymark</span>
-              <span className="text-xs text-muted-foreground">15 AC | 1 WP | ¥120M</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">Air Do</span>
-              <span className="text-xs text-muted-foreground">12 AC | 0 WP | ¥80M</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">Peach</span>
-              <span className="text-xs text-muted-foreground">34 AC | 2 WP | ¥180M</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">STARLUX</span>
-              <span className="text-xs text-muted-foreground">21 AC | 0 WP | ¥300M</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex justify-between">
-              <span className="font-semibold">HK Express</span>
-              <span className="text-xs text-muted-foreground">28 AC | 0 WP | ¥210M</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {ctx?.userRole === 'MRO Admin' && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="font-semibold text-sm ml-2 bg-primary/10 text-primary border-primary/20">
+                Active Customer: {ctx?.activeCustomer === 'ana' ? 'ANA Group' : ctx?.activeCustomer === 'jal_cargo' ? 'JAL Cargo' : ctx?.activeCustomer === 'peach' ? 'Peach' : ctx?.activeCustomer === 'skymark' ? 'Skymark' : ctx?.activeCustomer} <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('ana')}>
+                <span className="font-semibold">ANA Group</span>
+                <span className="text-xs text-muted-foreground">73 AC</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('jal_cargo')}>
+                <span className="font-semibold">JAL Cargo</span>
+                <span className="text-xs text-muted-foreground">8 AC</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('zipair')}>
+                <span className="font-semibold">ZIPAIR</span>
+                <span className="text-xs text-muted-foreground">8 AC</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('skymark')}>
+                <span className="font-semibold">Skymark</span>
+                <span className="text-xs text-muted-foreground">15 AC</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('airdo')}>
+                <span className="font-semibold">Air Do</span>
+                <span className="text-xs text-muted-foreground">12 AC</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('peach')}>
+                <span className="font-semibold">Peach</span>
+                <span className="text-xs text-muted-foreground">34 AC</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('starlux')}>
+                <span className="font-semibold">STARLUX</span>
+                <span className="text-xs text-muted-foreground">21 AC</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('hkexpress')}>
+                <span className="font-semibold">HK Express</span>
+                <span className="text-xs text-muted-foreground">28 AC</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
       <div className="flex items-center gap-4 ml-auto">
+        <Button variant="ghost" size="sm" onClick={ctx?.logout} className="text-muted-foreground hover:text-foreground hidden md:flex">
+          <LogOut className="w-4 h-4 mr-2" /> Logout
+        </Button>
         <div className="relative hidden xl:block">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input 

@@ -3,7 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useState } from "react";
+import { useState, createContext, useEffect } from "react";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import WorkPackages from "@/pages/WorkPackages";
@@ -16,28 +16,59 @@ import Invoices from "@/pages/Invoices";
 import Help from "@/pages/Help";
 import Login from "@/pages/Login";
 
-function Router() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+export const AppContext = createContext<{
+  userRole: string;
+  activeCustomer: string;
+  setActiveCustomer: (c: string) => void;
+  logout: () => void;
+} | null>(null);
 
-  if (!isAuthenticated) {
-    return <Login onLogin={() => setIsAuthenticated(true)} />;
+function Router() {
+  const [userRole, setUserRole] = useState(localStorage.getItem('userRole'));
+  const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('activeCustomer') || 'ana');
+
+  const login = (role: string, customer?: string) => {
+    localStorage.setItem('userRole', role);
+    if (customer) {
+      localStorage.setItem('activeCustomer', customer);
+      setActiveCustomer(customer);
+    } else {
+      localStorage.setItem('activeCustomer', 'ana');
+      setActiveCustomer('ana');
+    }
+    setUserRole(role);
+  };
+
+  const logout = () => {
+    localStorage.removeItem('userRole');
+    setUserRole(null);
+  };
+
+  useEffect(() => {
+    localStorage.setItem('activeCustomer', activeCustomer);
+  }, [activeCustomer]);
+
+  if (!userRole) {
+    return <Login onLogin={login} />;
   }
 
   return (
-    <Switch>
-      <Route path="/" component={Dashboard} />
-      <Route path="/customers" component={CustomersOverview} />
-      <Route path="/invoices" component={Invoices} />
-      <Route path="/help" component={Help} />
-      <Route path="/work-packages" component={WorkPackages} />
-      <Route path="/work-packages/:id" component={WorkPackages} />
-      <Route path="/non-routines" component={NonRoutines} />
-      <Route path="/non-routines/:id" component={NonRoutineDetail} />
-      <Route path="/action-items" component={ActionItems} />
-      <Route path="/contracts" component={Contracts} />
+    <AppContext.Provider value={{ userRole, activeCustomer, setActiveCustomer, logout }}>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/customers" component={CustomersOverview} />
+        <Route path="/invoices" component={Invoices} />
+        <Route path="/help" component={Help} />
+        <Route path="/work-packages" component={WorkPackages} />
+        <Route path="/work-packages/:id" component={WorkPackages} />
+        <Route path="/non-routines" component={NonRoutines} />
+        <Route path="/non-routines/:id" component={NonRoutineDetail} />
+        <Route path="/action-items" component={ActionItems} />
+        <Route path="/contracts" component={Contracts} />
 
-      <Route component={NotFound} />
-    </Switch>
+        <Route component={NotFound} />
+      </Switch>
+    </AppContext.Provider>
   );
 }
 

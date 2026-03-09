@@ -1,20 +1,23 @@
 import { Link, useLocation } from "wouter";
 import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane, Users, DollarSign, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AppContext } from "@/App";
+import { useContext } from "react";
 
 const navigation = [
+  { name: 'All Customers', href: '/customers', icon: Users, role: 'MRO Admin' },
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'All Customers', href: '/customers', icon: Users },
+  { name: 'Action Center', href: '/action-items', icon: ClipboardCheck },
   { name: 'Work Packages', href: '/work-packages', icon: Plane },
   { name: 'Non-Routines', href: '/non-routines', icon: ClipboardList },
-  { name: 'Action Center', href: '/action-items', icon: ClipboardCheck },
-  { name: 'Contracts', href: '/contracts', icon: FileText },
   { name: 'Invoices', href: '/invoices', icon: DollarSign },
+  { name: 'Reports', href: '/reports', icon: FileText },
   { name: 'Help', href: '/help', icon: HelpCircle },
 ];
 
 export function Sidebar() {
   const [location] = useLocation();
+  const ctx = useContext(AppContext);
 
   return (
     <div className="flex flex-col h-full bg-[#0a1526] text-white w-64 border-r border-[#1e3459] shadow-2xl z-20">
@@ -37,6 +40,7 @@ export function Sidebar() {
           <div className="text-[10px] font-mono uppercase tracking-wider text-white/50 mb-2 px-2">Operational Portal</div>
           <nav className="space-y-1">
             {navigation.map((item) => {
+              if (item.role && item.role !== ctx?.userRole) return null;
               const isActive = location === item.href || (item.href !== '/' && location.startsWith(item.href));
               return (
                 <Link key={item.name} href={item.href}>
