@@ -69,7 +69,7 @@ export default function Dashboard() {
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
         <div className="z-10">
-          <h3 className="font-heading font-bold text-lg text-white">5 Aircraft in Maintenance | 3 Critical Alerts</h3>
+          <h3 className="font-heading font-bold text-lg text-white">{activeWPs.length} Aircraft in Maintenance | {criticalAlerts.length} Critical Alerts</h3>
           <p className="text-sm text-white/70">JAL MRO Facilities: Naha, Haneda, Narita, Osaka</p>
         </div>
       </div>
@@ -260,7 +260,7 @@ export default function Dashboard() {
           <Card className="card-technical border-l-4 border-l-destructive bg-destructive/5">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-heading flex items-center justify-between">
-                <div className="flex items-center gap-2 text-destructive">
+                <div className="flex items-center gap-2 text-white">
                   <DollarSign className="w-5 h-5" /> Invoicing Overview
                 </div>
                 <Badge variant="destructive" className="font-mono text-xs">Action Required</Badge>
@@ -268,7 +268,9 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-2xl font-mono font-bold text-destructive">¥283M</span>
+                <span className="text-2xl font-mono font-bold text-destructive">
+                  ¥{(MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'PENDING APPROVAL').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                </span>
                 <span className="text-sm font-medium text-muted-foreground">Pending</span>
               </div>
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
@@ -276,13 +278,15 @@ export default function Dashboard() {
                 <span className="text-sm text-muted-foreground">Due This Week</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">12 Open</span>
+                <span className="text-muted-foreground">
+                  {MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'PENDING APPROVAL').length} Open
+                </span>
                 <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> 8 Paid</span>
               </div>
               
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button className="w-full mt-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground">View All Invoices <ArrowRight className="w-4 h-4 ml-2" /></Button>
+                  <Button className="w-full mt-2 group-hover:bg-primary group-hover:text-white transition-colors hover:shadow-[0_0_15px_rgba(200,16,46,0.3)] border border-primary text-primary bg-transparent hover:bg-primary hover:text-white rounded-md h-9">View All Invoices <ArrowRight className="w-4 h-4 ml-2" /></Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[600px] border-border/50 bg-background/95 backdrop-blur-xl">
                   <DialogHeader className="border-b border-border/50 pb-4">

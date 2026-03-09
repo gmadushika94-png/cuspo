@@ -1,0 +1,200 @@
+Update the existing portal with the following UI and data corrections only.
+Do NOT change backend logic, routing, authentication, or functional behavior.
+Only update display data, styling, and consistency across pages.
+
+1. Dashboard Updates
+Aircraft in Maintenance Section
+
+Add two additional aircraft records to the list.(use realistic data)
+Header Consistency
+
+Update the dashboard header value:
+
+Aircraft in Maintenance: 3
+
+Ensure the header always reflects the actual number of aircraft listed.
+
+Invoicing Overview Section in Dashboard
+
+Update the title styling:
+
+"Invoicing Overview"
+
+Change text color to white.
+
+View All Invoices Button
+
+Make the View All Invoices button visually consistent with the View Work Package button:
+
+Match:
+
+Background color
+
+Border radius
+
+Hover effect
+
+Font color
+
+Padding
+
+Do not change button functionality.
+
+2. Invoices Page Fixes
+Fix Pending Invoice Totals
+
+The sum of Pending Invoices must equal the value shown in the header.
+
+Example:
+
+Header:
+
+Pending Review: ¥120,000,000
+
+Invoice list must add up exactly:
+
+Invoice	Customer	Amount	Status
+INV-1001	ANA	¥50,000,000	Pending
+INV-1002	ANA	¥35,000,000	Pending
+INV-1003	ANA	¥35,000,000	Pending
+
+Total:
+
+50M + 35M + 35M = ¥120,000,000
+
+Ensure all financial totals across the portal are mathematically correct.
+
+Add Due Date Column
+
+In the Pending Invoices section, display:
+
+Due Date
+
+Example format:
+
+2026-03-30
+2026-04-05
+2026-04-12
+Data Consistency Rule
+
+Ensure:
+
+Invoice totals match dashboard summaries
+
+Pending totals match header
+
+All monetary values remain realistic for aircraft maintenance
+
+Example ranges:
+
+¥30M – ¥200M per invoice
+3. Work Packages Page
+Disable Work Package Detail Navigation
+
+Clicking a Work Package row should NOT navigate to another page.
+
+Keep all information visible within the Work Packages page only.
+
+Fix Non-Routine Count
+
+The NR count in the Work Package list must match the NR records when clicking View NRs.
+
+Example:
+
+Work Package table:
+
+WP	Aircraft	NRs
+WP-1023	JA804A	3
+
+When clicking View NRs, the Non-Routine page must show exactly 3 NR records for that work package.
+
+Ensure all work packages follow this rule.
+
+4. Non-Routines Page Fix
+
+Currently the page shows no data.
+
+Fix this by ensuring the page loads Non-Routine records linked to Work Packages.
+
+Example records:
+
+NR ID	Aircraft	Work Package	Issue	Status
+NR-201	JA804A	WP-1023	Hydraulic Leak	In Work
+NR-202	JA804A	WP-1023	Wiring Damage	In Work
+NR-203	JA804A	WP-1023	Panel Crack	Open
+
+Ensure:
+
+Data loads correctly
+
+Records appear when View NRs is clicked
+
+Filters respect the selected work package
+
+5. Minimum Data Requirement Across Portal
+
+Ensure every page contains realistic sample data.
+
+Rule:
+
+For the first three Active Customers, each must have at least two records visible across the portal.
+
+Customers:
+
+ANA
+Peach Aviation
+Skymark Airlines
+
+Change the customer dropdown order according to this.
+
+Minimum examples:
+
+Aircraft
+2 aircraft per customer minimum
+Work Packages
+2 work packages per customer
+Non-Routines
+2 NR records per customer
+Invoices
+2 invoices per customer
+6. Show the logged in user correctly in the bottom left corner. It always shows MJ JAL Engineering which is wrong.
+
+7.Data Consistency Rules (Global)
+
+Ensure the following are always consistent across all pages:
+
+Aircraft counts match dashboard totals
+
+Work package NR counts match NR page
+
+Invoice totals match summary values
+
+Customer filtering shows only relevant records
+
+All pages contain realistic aviation maintenance data
+
+8. Important Constraint
+
+Do NOT modify:
+
+authentication logic
+
+routing
+
+database structure
+
+API calls
+
+user roles
+
+backend calculations
+
+Only update:
+
+UI styling
+
+visible data
+
+data consistency
+
+display fields

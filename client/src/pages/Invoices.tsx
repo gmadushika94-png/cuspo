@@ -31,7 +31,9 @@ export default function Invoices() {
                 <span className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                   <DollarSign className="w-4 h-4" /> Pending Review
                 </span>
-                <span className="text-3xl font-mono font-bold text-destructive">¥156M</span>
+                <span className="text-3xl font-mono font-bold text-destructive">
+                  ¥{(invoices.filter(i => i.status === 'PENDING APPROVAL').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                </span>
               </div>
             </CardContent>
           </Card>

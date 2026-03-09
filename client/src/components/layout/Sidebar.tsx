@@ -66,11 +66,11 @@ export function Sidebar() {
       <div className="p-4 border-t border-[#1e3459] bg-white/5">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-[#1e3459] flex items-center justify-center border border-white/10">
-            <span className="font-medium text-sm text-white">MJ</span>
+            <span className="font-medium text-sm text-white">{ctx?.userRole === 'MRO Admin' ? 'MJ' : 'CU'}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-white">JAL Engineering &</span>
-            <span className="text-xs text-white/50">MRO Japan | Naha Airport</span>
+            <span className="text-sm font-medium text-white">{ctx?.userRole === 'MRO Admin' ? 'JAL Engineering &' : ctx?.activeCustomer === 'ana' ? 'ANA Group' : ctx?.activeCustomer === 'peach' ? 'Peach Aviation' : ctx?.activeCustomer === 'skymark' ? 'Skymark Airlines' : 'Customer'}</span>
+            <span className="text-xs text-white/50">{ctx?.userRole === 'MRO Admin' ? 'MRO Japan | Naha Airport' : 'Customer Portal'}</span>
           </div>
         </div>
       </div>

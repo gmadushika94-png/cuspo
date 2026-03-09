@@ -53,8 +53,8 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
   };
 
   return (
-    <Link href={`/work-packages/${wp.id}`}>
-      <Card className="hover:border-primary/50 transition-colors cursor-pointer group">
+    <div className="group cursor-default">
+      <Card className="hover:border-primary/50 transition-colors">
         <CardContent className="p-6 flex items-center gap-6">
           <div className="h-12 w-12 rounded bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
             <PackageIcon className="h-6 w-6" />
@@ -88,13 +88,15 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
                 {wp.tasks.nr} NRs
               </Badge>
             )}
-            <Button variant="ghost" size="sm" className="h-7 text-xs px-2" onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/non-routines?wp=${wp.id}`; }}>
-              View NRs
-            </Button>
+            <Link href={`/non-routines?wp=${wp.id}`}>
+              <Button variant="ghost" size="sm" className="h-7 text-xs px-2 z-10 relative">
+                View NRs
+              </Button>
+            </Link>
           </div>
         </CardContent>
       </Card>
-    </Link>
+    </div>
   );
 }
 
