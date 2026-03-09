@@ -210,6 +210,13 @@ export const MOCK_DATA = {
             { id: "CR-001", name: "Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 4500, consumed: 3060 },
             { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 30000000, consumed: 20400000 }
           ]
+        },
+        {
+          id: "Line 3", name: "Mixed Coverage",
+          rules: [
+            { id: "CR-003", name: "Labor", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 0 },
+            { id: "CR-004", name: "Materials", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 30000000, consumed: 0 }
+          ]
         }
       ]
     },

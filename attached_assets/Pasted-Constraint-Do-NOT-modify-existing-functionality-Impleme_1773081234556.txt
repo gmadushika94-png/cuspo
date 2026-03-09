@@ -1,0 +1,167 @@
+Constraint: Do NOT modify existing functionality
+
+Implement the following UI behavior updates and data additions while keeping all existing system logic intact.
+
+⚠️ Important Rules
+
+Do NOT change:
+
+authentication logic
+
+approval backend logic
+
+API endpoints
+
+routing structure
+
+existing database models
+
+Only modify:
+
+UI navigation behavior
+
+popup interactions
+
+visible data
+
+demo records
+
+1. Update "Review" Button Navigation (Non-Routine Approvals)
+
+Currently the Review button navigates to the Non-Routine details page.
+
+Update this behavior.
+
+New Behavior
+
+When the Review button is clicked:
+
+Navigate to the Non-Routines page.
+
+Automatically apply a filter so that only the selected Non-Routine record is shown.
+
+Do not navigate to the details page.
+
+Expected Flow
+
+Example:
+
+User clicks:
+
+Review → NR-204
+
+Portal navigates to:
+
+Non-Routines Page
+
+Filtered table shows:
+
+NR ID	Aircraft	Work Package	Issue	Status
+NR-204	JA804A	WP-1023	Hydraulic Leak	Pending Approval
+
+Other NR records should not be displayed in this view.
+
+2. Approve / Reject Popup With Notes
+
+Enhance the Approve and Reject actions.
+
+When Approve or Reject is clicked
+
+Open a popup modal.
+
+Popup fields:
+
+Action: Approve / Reject
+Add Note: [Text Input Field]
+Buttons: Cancel | Save
+Behavior
+
+User clicks Approve or Reject
+
+Popup appears
+
+User enters a note
+
+User clicks Save
+
+System:
+
+Saves the note to the Note field
+
+Updates the status accordingly
+
+Example result:
+
+NR ID	Status	Note
+NR-204	Approved	Approved after engineering review
+NR-205	Rejected	Requires revised cost estimate
+3. Display Notes in Table
+
+Ensure the Note field is visible in the Non-Routine approvals table.
+
+Example table:
+
+NR ID	Aircraft	Status	Note
+NR-204	JA804A	Approved	Approved after engineering review
+NR-205	JA804P	Rejected	Requires revised estimate
+
+Notes should update immediately after saving from the popup.
+
+4. Contracts Page – Add Additional Contract Line
+
+Add one more contract line to the Contracts page.
+
+The new contract line should include two rules.
+
+Example Record
+Contract ID	Customer	Contract Line	Coverage	Cap
+ANA-Q1-2026	ANA	Line 3	Mixed Coverage	¥80M
+Rules Under Contract Line
+
+When expanded, display the two rules:
+
+Rule 1
+
+Coverage Type: Labor
+Grouping Level: Work Package
+Cap Limit: ¥50M
+
+Rule 2
+
+Coverage Type: Materials
+Grouping Level: Non-Routine
+Cap Limit: ¥30M
+
+Display these rules in the same format as existing contract rules.
+
+5. Data Consistency
+
+Ensure the new contract line:
+
+appears in the Contracts table
+
+follows the same structure as existing lines
+
+does not affect current contract calculations
+
+This is demo data only.
+
+6. Do Not Modify
+
+Do NOT modify:
+
+contract calculation logic
+
+approval workflow logic
+
+database structures
+
+routing system
+
+Only add:
+
+UI navigation behavior
+
+popup note entry
+
+demo contract record

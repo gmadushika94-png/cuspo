@@ -2,6 +2,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { MOCK_DATA } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -15,14 +17,28 @@ export default function NonRoutines() {
   const [location] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
   const wpFilter = searchParams.get('wp');
+  const nrFilter = searchParams.get('nr');
   
   // Use state to allow immediate UI updates for approvals
   const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
+  
+  // Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalAction, setModalAction] = useState<'Approve' | 'Reject'>('Approve');
+  const [selectedNrId, setSelectedNrId] = useState<string | null>(null);
+  const [noteText, setNoteText] = useState("");
 
   useEffect(() => {
     // Filter by customer/WP
     let filtered = MOCK_DATA.nonRoutines;
     
+    // Explicit NR filter from query string (overrides other filters if present)
+    if (nrFilter) {
+      filtered = filtered.filter(nr => nr.id === nrFilter);
+      setNrs(filtered);
+      return;
+    }
+
     // Role-based customer filtering
     if (ctx?.userRole === 'Customer' || (ctx?.userRole === 'MRO Admin' && ctx?.activeCustomer)) {
       const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
@@ -45,16 +61,40 @@ export default function NonRoutines() {
     }
     
     setNrs(filtered);
-  }, [ctx?.activeCustomer, ctx?.userRole, wpFilter]);
+  }, [ctx?.activeCustomer, ctx?.userRole, wpFilter, nrFilter]);
 
-  const handleApprove = (id: string) => {
-    setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));
-    toast({ title: "NR Approved", description: `${id} has been approved.`, variant: "default" });
+  const openModal = (id: string, action: 'Approve' | 'Reject') => {
+    setSelectedNrId(id);
+    setModalAction(action);
+    setNoteText("");
+    setIsModalOpen(true);
   };
 
-  const handleReject = (id: string) => {
-    setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Rejected' } : nr));
-    toast({ title: "NR Rejected", description: `${id} has been rejected.`, variant: "destructive" });
+  const handleModalSave = () => {
+    if (!selectedNrId) return;
+    
+    const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
+    
+    setNrs(prev => prev.map(nr => 
+      nr.id === selectedNrId 
+        ? { ...nr, approvalStatus: newStatus, approvalNote: noteText } 
+        : nr
+    ));
+    
+    // Update MOCK_DATA directly for persistence across navigation in the demo
+    const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === selectedNrId);
+    if(index > -1) {
+      MOCK_DATA.nonRoutines[index].approvalStatus = newStatus;
+      MOCK_DATA.nonRoutines[index].approvalNote = noteText;
+    }
+    
+    toast({ 
+      title: `NR ${newStatus}`, 
+      description: `${selectedNrId} has been ${newStatus.toLowerCase()}.`, 
+      variant: modalAction === 'Approve' ? "default" : "destructive" 
+    });
+    
+    setIsModalOpen(false);
   };
 
   const getApprovalBadge = (status: string) => {
@@ -110,10 +150,10 @@ export default function NonRoutines() {
                       <div className="flex justify-end items-center gap-2">
                         {nr.approvalStatus === 'Pending' && (
                           <>
-                            <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => handleReject(nr.id)}>
+                            <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
                               <XCircle className="w-4 h-4" />
                             </Button>
-                            <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => handleApprove(nr.id)}>
+                            <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => openModal(nr.id, 'Approve')}>
                               <CheckCircle2 className="w-4 h-4" />
                             </Button>
                           </>
@@ -129,6 +169,45 @@ export default function NonRoutines() {
             </table>
           </div>
         </Card>
+        
+        {/* Approval/Rejection Modal */}
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                {modalAction === 'Approve' ? (
+                  <><CheckCircle2 className="w-5 h-5 text-success" /> Approve {selectedNrId}</>
+                ) : (
+                  <><XCircle className="w-5 h-5 text-destructive" /> Reject {selectedNrId}</>
+                )}
+              </DialogTitle>
+              <DialogDescription>
+                Please add a note regarding your decision for this Non-Routine.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              <label htmlFor="note" className="block text-sm font-medium mb-2">Add Note:</label>
+              <Textarea
+                id="note"
+                placeholder="Enter your notes here..."
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                className="resize-none"
+                rows={4}
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+              <Button 
+                className={modalAction === 'Approve' ? 'bg-success hover:bg-success/90 text-white' : 'bg-destructive hover:bg-destructive/90 text-white'}
+                onClick={handleModalSave}
+              >
+                Save
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
       </div>
     </AppShell>
   );
