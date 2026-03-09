@@ -116,7 +116,7 @@ export default function NonRoutines() {
                               <XCircle className="w-4 h-4" />
                             </Button>
                             <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => handleApprove(nr.id)}>
-                              <CheckCircle className="w-4 h-4" />
+                              <CheckCircle2 className="w-4 h-4" />
                             </Button>
                           </>
                         )}
