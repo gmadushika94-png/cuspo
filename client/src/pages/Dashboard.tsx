@@ -166,8 +166,14 @@ export default function Dashboard() {
                              <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''}`}>{getStatusLabel(wp.status)}</Badge>
                            </div>
                            <div className="text-sm font-medium">{wp.id} <span className="text-muted-foreground mx-1">•</span> {wp.title}</div>
-                           <div className="text-sm text-muted-foreground">
-                             <span className="font-medium text-foreground">Location:</span> {wp.location} <span className="mx-2">|</span> <span className="font-medium text-foreground">Est. End:</span> {wp.plannedEndDate}
+                           <div className="text-sm text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
+                             <span><span className="font-medium text-foreground">Location:</span> {wp.location}</span>
+                             <span className="text-border hidden sm:inline">|</span>
+                             <span><span className="font-medium text-foreground">Est. End:</span> {wp.plannedEndDate}</span>
+                             <span className="text-border hidden sm:inline">|</span>
+                             <span><span className="font-medium text-foreground">Tasks:</span> {wp.tasks.completed}/{wp.tasks.total}</span>
+                             <span className="text-border hidden sm:inline">|</span>
+                             <span><span className="font-medium text-foreground">NRs:</span> {MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id && nr.executionStatus === 'Closed').length}/{MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id).length}</span>
                            </div>
                          </div>
                          
@@ -194,25 +200,30 @@ export default function Dashboard() {
                             <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
                               <tr>
                                 <th className="px-4 py-2 font-medium">Approval Type</th>
-                                <th className="px-4 py-2 font-medium">Work Package</th>
                                 <th className="px-4 py-2 font-medium">Description</th>
+                                <th className="px-4 py-2 font-medium">Est. Cost</th>
                                 <th className="px-4 py-2 font-medium text-right">Status</th>
                               </tr>
                             </thead>
                             <tbody>
                               {MOCK_DATA.nonRoutines
-                                .filter(nr => nr.aircraftId === wp.aircraft.id && nr.approvalStatus === 'Pending')
+                                .filter(nr => nr.workPackageId === wp.id && nr.approvalStatus === 'Pending')
                                 .map((nr, idx) => (
                                 <tr key={idx} className="border-b border-border/50 last:border-0 hover:bg-muted/10">
                                   <td className="px-4 py-2 font-medium">{nr.approvalType || 'NR Estimate'}</td>
-                                  <td className="px-4 py-2 font-mono text-xs">{nr.workPackageId}</td>
                                   <td className="px-4 py-2 max-w-[200px] truncate" title={nr.description}>{nr.description}</td>
+                                  <td className="px-4 py-2 font-mono">¥{nr.estimatedCost.toLocaleString()}</td>
                                   <td className="px-4 py-2 text-right">
-                                    <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30 text-[10px]">Pending</Badge>
+                                    <div className="flex items-center justify-end gap-2">
+                                      <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30 text-[10px]">Pending</Badge>
+                                      <Link href={`/non-routines?id=${nr.id}`}>
+                                        <Button size="sm" variant="ghost" className="h-7 px-2 text-xs hover:text-primary">Review</Button>
+                                      </Link>
+                                    </div>
                                   </td>
                                 </tr>
                               ))}
-                              {MOCK_DATA.nonRoutines.filter(nr => nr.aircraftId === wp.aircraft.id && nr.approvalStatus === 'Pending').length === 0 && (
+                              {MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id && nr.approvalStatus === 'Pending').length === 0 && (
                                 <tr><td colSpan={4} className="px-4 py-3 text-center text-muted-foreground text-xs">No pending approvals</td></tr>
                               )}
                             </tbody>
@@ -229,7 +240,6 @@ export default function Dashboard() {
                           <table className="w-full text-sm text-left">
                             <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
                               <tr>
-                                <th className="px-4 py-2 font-medium">Work Package</th>
                                 <th className="px-4 py-2 font-medium">Cap Type</th>
                                 <th className="px-4 py-2 font-medium text-right">Used</th>
                                 <th className="px-4 py-2 font-medium text-right">Cap</th>
@@ -250,7 +260,6 @@ export default function Dashboard() {
 
                                   return (
                                     <tr key={`${line.id}-${rule.id}`} className="border-b border-border/50 last:border-0 hover:bg-muted/10">
-                                      <td className="px-4 py-2 font-mono text-xs">{wp.id}</td>
                                       <td className="px-4 py-2 font-medium">{rule.name} <span className="text-[10px] text-muted-foreground ml-1 font-normal">({rule.groupingLevel})</span></td>
                                       <td className="px-4 py-2 text-right font-mono">{prefix}{(rule.consumed / (isPrice ? 1000000 : 1)).toFixed(isPrice ? 1 : 0)}{isPrice ? 'M' : ''}</td>
                                       <td className="px-4 py-2 text-right font-mono">{prefix}{(rule.total / (isPrice ? 1000000 : 1)).toFixed(isPrice ? 1 : 0)}{isPrice ? 'M' : ''}</td>
@@ -260,7 +269,73 @@ export default function Dashboard() {
                                 })
                               )}
                               {contracts.length === 0 && (
-                                <tr><td colSpan={5} className="px-4 py-3 text-center text-muted-foreground text-xs">No active contract data</td></tr>
+                                <tr><td colSpan={4} className="px-4 py-3 text-center text-muted-foreground text-xs">No active contract data</td></tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      {/* Customer Material Responsibility */}
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
+                          <Package className="w-4 h-4 text-primary" /> Customer Material Responsibility
+                        </h4>
+                        <div className="rounded-md border border-border/50 bg-background overflow-hidden">
+                          <table className="w-full text-sm text-left">
+                            <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                              <tr>
+                                <th className="px-4 py-2 font-medium">Part</th>
+                                <th className="px-4 py-2 font-medium">Part Number</th>
+                                <th className="px-4 py-2 font-medium text-center">Qty Required</th>
+                                <th className="px-4 py-2 font-medium text-center">Customer Supply Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {customerMaterials.filter(mat => mat.workPackageId === wp.id).map((mat, idx) => (
+                                <tr key={idx} className="border-b border-border/50 last:border-0 hover:bg-muted/10">
+                                  <td className="px-4 py-2">{mat.part}</td>
+                                  <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{mat.partNumber}</td>
+                                  <td className="px-4 py-2 text-center">{mat.qty}</td>
+                                  <td className="px-4 py-2 text-center">
+                                    <Badge variant="outline" className={`text-[10px] ${mat.status === 'Pending' ? 'bg-warning/20 text-warning-foreground border-warning/40' : mat.status === 'Received' ? 'bg-success/10 text-success border-success/30' : ''}`}>
+                                      {mat.status}
+                                    </Badge>
+                                  </td>
+                                </tr>
+                              ))}
+                              {customerMaterials.filter(mat => mat.workPackageId === wp.id).length === 0 && (
+                                <tr><td colSpan={4} className="px-4 py-3 text-center text-muted-foreground text-xs">No customer materials required</td></tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      {/* Removed Parts Tracking */}
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
+                          <Settings className="w-4 h-4 text-muted-foreground" /> Removed Parts Tracking
+                        </h4>
+                        <div className="rounded-md border border-border/50 bg-background overflow-hidden">
+                          <table className="w-full text-sm text-left">
+                            <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                              <tr>
+                                <th className="px-4 py-2 font-medium">Part</th>
+                                <th className="px-4 py-2 font-medium">Serial Number</th>
+                                <th className="px-4 py-2 font-medium text-right">Removal Date</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {MOCK_DATA.removedParts?.filter(rp => rp.workPackageId === wp.id).map((rp, idx) => (
+                                <tr key={idx} className="border-b border-border/50 last:border-0 hover:bg-muted/10">
+                                  <td className="px-4 py-2">{rp.part}</td>
+                                  <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{rp.serialNumber}</td>
+                                  <td className="px-4 py-2 text-right text-muted-foreground">{rp.removalDate}</td>
+                                </tr>
+                              ))}
+                              {(!MOCK_DATA.removedParts || MOCK_DATA.removedParts.filter(rp => rp.workPackageId === wp.id).length === 0) && (
+                                <tr><td colSpan={3} className="px-4 py-3 text-center text-muted-foreground text-xs">No removed parts recorded</td></tr>
                               )}
                             </tbody>
                           </table>
@@ -273,133 +348,6 @@ export default function Dashboard() {
               </Card>
             ))}
           </div>
-          
-          {/* Customer Material Responsibility Display */}
-          <div className="pt-2">
-             <h2 className="text-lg font-heading font-semibold flex items-center gap-2 mb-4">
-               <Package className="w-5 h-5 text-primary" />
-               Customer Material Responsibility
-             </h2>
-             <Card className="card-technical">
-               <div className="overflow-x-auto">
-                 <table className="w-full text-sm text-left">
-                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                     <tr>
-                       <th scope="col" className="px-4 py-3 font-medium">Aircraft</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Work Package</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Part</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Part Number</th>
-                       <th scope="col" className="px-4 py-3 font-medium text-center">Qty Required</th>
-                       <th scope="col" className="px-4 py-3 font-medium text-center">Customer Supply Status</th>
-                     </tr>
-                   </thead>
-                   <tbody>
-                     {customerMaterials.map((mat, idx) => (
-                       <tr key={idx} className="border-b border-border/50 hover:bg-muted/10">
-                         <td className="px-4 py-3 font-mono font-medium">{mat.aircraftId}</td>
-                         <td className="px-4 py-3 font-mono text-xs">{mat.workPackageId}</td>
-                         <td className="px-4 py-3">{mat.part}</td>
-                         <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{mat.partNumber}</td>
-                         <td className="px-4 py-3 text-center">{mat.qty}</td>
-                         <td className="px-4 py-3 text-center">
-                           <Badge variant="outline" className={`
-                             ${mat.status === 'Pending' ? 'bg-warning/20 text-warning-foreground border-warning/40' : 
-                               mat.status === 'Received' ? 'bg-success/10 text-success border-success/30' : ''}
-                           `}>
-                             {mat.status}
-                           </Badge>
-                         </td>
-                       </tr>
-                     ))}
-                     {customerMaterials.length === 0 && (
-                       <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No customer materials required for current aircraft.</td></tr>
-                     )}
-                   </tbody>
-                 </table>
-               </div>
-             </Card>
-          </div>
-
-          {/* Approvals Requiring Action */}
-          <div className="pt-4">
-             <h2 className="text-lg font-heading font-semibold flex items-center gap-2 mb-4">
-               <ClipboardCheck className="w-5 h-5 text-warning" />
-               Approvals Requiring Action
-             </h2>
-             <Card className="card-technical">
-               <div className="overflow-x-auto">
-                 <table className="w-full text-sm text-left">
-                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                     <tr>
-                       <th scope="col" className="px-4 py-3 font-medium">Aircraft</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Approval Type</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Work Package</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Description</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Est. Cost</th>
-                       <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
-                     </tr>
-                   </thead>
-                   <tbody>
-                     {pendingNRs.map(nr => (
-                       <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10">
-                         <td className="px-4 py-3 font-mono font-medium">{nr.aircraftId}</td>
-                         <td className="px-4 py-3 font-medium">{nr.approvalType || 'NR Estimate'}</td>
-                         <td className="px-4 py-3 font-mono text-xs">{nr.workPackageId}</td>
-                         <td className="px-4 py-3 max-w-[200px] truncate" title={nr.description}>{nr.description}</td>
-                         <td className="px-4 py-3 font-mono">¥{nr.estimatedCost.toLocaleString()}</td>
-                         <td className="px-4 py-3 text-right">
-                           <Link href={`/non-routines?id=${nr.id}`}>
-                             <Button size="sm" variant="ghost" className="h-8 hover:text-primary transition-colors">Review</Button>
-                           </Link>
-                         </td>
-                       </tr>
-                     ))}
-                     {pendingNRs.length === 0 && (
-                       <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">No pending approvals.</td></tr>
-                     )}
-                   </tbody>
-                 </table>
-               </div>
-             </Card>
-          </div>
-          
-          {/* Removed Parts Tracking */}
-          <div className="pt-4">
-             <h2 className="text-lg font-heading font-semibold flex items-center gap-2 mb-4">
-               <Settings className="w-5 h-5 text-muted-foreground" />
-               Removed Parts Tracking
-             </h2>
-             <Card className="card-technical">
-               <div className="overflow-x-auto">
-                 <table className="w-full text-sm text-left">
-                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                     <tr>
-                       <th scope="col" className="px-4 py-3 font-medium">Aircraft</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Work Package</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Part</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Serial Number</th>
-                       <th scope="col" className="px-4 py-3 font-medium text-right">Removal Date</th>
-                     </tr>
-                   </thead>
-                   <tbody>
-                     {MOCK_DATA.removedParts?.filter(rp => activeWPIds.includes(rp.workPackageId)).map((rp, idx) => (
-                       <tr key={idx} className="border-b border-border/50 hover:bg-muted/10">
-                         <td className="px-4 py-3 font-mono font-medium">{rp.aircraftId}</td>
-                         <td className="px-4 py-3 font-mono text-xs">{rp.workPackageId}</td>
-                         <td className="px-4 py-3">{rp.part}</td>
-                         <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{rp.serialNumber}</td>
-                         <td className="px-4 py-3 text-right text-muted-foreground">{rp.removalDate}</td>
-                       </tr>
-                     ))}
-                     {!MOCK_DATA.removedParts?.filter(rp => activeWPIds.includes(rp.workPackageId)).length && (
-                       <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">No removed parts recorded.</td></tr>
-                     )}
-                   </tbody>
-                 </table>
-               </div>
-             </Card>
-          </div>
-
         </div>
 
         {/* Right Column: Alerts, Activity & Invoicing */}

@@ -116,14 +116,11 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>Export Work Packages</DropdownMenuItem>
-            <DropdownMenuItem>Export Non-Routine Approvals</DropdownMenuItem>
-            <DropdownMenuItem>Export Contracts</DropdownMenuItem>
-            <DropdownMenuItem>Export Aircraft Maintenance Status</DropdownMenuItem>
-            <DropdownMenuItem>Export Inventory Records</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-xs text-muted-foreground justify-center">Export as CSV</DropdownMenuItem>
-            <DropdownMenuItem className="text-xs text-muted-foreground justify-center">Export as Excel (.xlsx)</DropdownMenuItem>
+            <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">📊 EXPORT OPTIONS:</DropdownMenuLabel>
+            <DropdownMenuItem>├─ [PDF] Work Package Summary</DropdownMenuItem>
+            <DropdownMenuItem>├─ [Excel] All WP + Approvals</DropdownMenuItem>
+            <DropdownMenuItem>├─ [PDF] Contract Status Report</DropdownMenuItem>
+            <DropdownMenuItem>└─ [CSV] Removed Parts Tracker</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
