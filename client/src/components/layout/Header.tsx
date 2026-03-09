@@ -109,6 +109,24 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
       </div>
 
       <div className="flex items-center gap-4 ml-auto">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="hidden md:flex gap-2 bg-background border-border/50 hover:text-primary transition-colors h-9">
+              <Download className="h-4 w-4" /> Export Portal Data
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem>Export Work Packages</DropdownMenuItem>
+            <DropdownMenuItem>Export Non-Routine Approvals</DropdownMenuItem>
+            <DropdownMenuItem>Export Contracts</DropdownMenuItem>
+            <DropdownMenuItem>Export Aircraft Maintenance Status</DropdownMenuItem>
+            <DropdownMenuItem>Export Inventory Records</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-xs text-muted-foreground justify-center">Export as CSV</DropdownMenuItem>
+            <DropdownMenuItem className="text-xs text-muted-foreground justify-center">Export as Excel (.xlsx)</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <Button variant="ghost" size="sm" onClick={ctx?.logout} className="text-muted-foreground hover:text-foreground hidden md:flex">
           <LogOut className="w-4 h-4 mr-2" /> Logout
         </Button>

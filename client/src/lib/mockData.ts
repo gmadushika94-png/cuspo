@@ -78,6 +78,12 @@ export interface NonRoutine {
   scheduledEndDate: string;
   executionStatus: 'Open' | 'In Work' | 'Closed';
   approvalStatus: 'Pending' | 'Approved' | 'Rejected';
+  approvalType?: 'NR Estimate' | 'Material Cap Exceedance';
+  partDetails?: {
+    name: string;
+    number: string;
+    qty: number;
+  };
   raisedDate: string;
   aircraftId: string;
 }
@@ -232,20 +238,20 @@ export const MOCK_DATA = {
     }
   ] as Contract[],
   nonRoutines: [
-    { id: "NR-204", workPackageId: "WP-045", foundDuring: "TSK-442-01", description: "Hydraulic leak", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 340000, capExceededAmount: 120000, estimatedLaborImpact: 6, scheduleImpactDays: 1, scheduledEndDate: "2024-10-30", executionStatus: "In Work", approvalStatus: "Pending", raisedDate: "2024-10-27", aircraftId: "JA804A" },
-    { id: "NR-7722", workPackageId: "WP-045", foundDuring: "TSK-442-02", description: "Skin Corrosion Findings", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 150000, capExceededAmount: 45000, estimatedLaborImpact: 3, scheduleImpactDays: 0, scheduledEndDate: "2024-10-30", executionStatus: "In Work", approvalStatus: "Approved", raisedDate: "2024-10-28", aircraftId: "JA804A" },
-    { id: "NR-7723", workPackageId: "WP-049", foundDuring: "TSK-111-01", description: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 50000, capExceededAmount: 12000, estimatedLaborImpact: 2, scheduleImpactDays: 0, scheduledEndDate: "2024-11-01", executionStatus: "Open", approvalStatus: "Pending", raisedDate: "2024-10-29", aircraftId: "JA52AN" },
-    { id: "NR-7724", workPackageId: "WP-049", foundDuring: "TSK-111-02", description: "Panel Crack", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 80000, capExceededAmount: 25000, estimatedLaborImpact: 4, scheduleImpactDays: 0, scheduledEndDate: "2024-11-02", executionStatus: "In Work", approvalStatus: "Approved", raisedDate: "2024-10-29", aircraftId: "JA52AN" },
+    { id: "NR-204", workPackageId: "WP-045", foundDuring: "TSK-442-01", description: "Hydraulic leak", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 340000, capExceededAmount: 120000, estimatedLaborImpact: 6, scheduleImpactDays: 1, scheduledEndDate: "2024-10-30", executionStatus: "In Work", approvalStatus: "Pending", approvalType: "NR Estimate", raisedDate: "2024-10-27", aircraftId: "JA804A" },
+    { id: "NR-7722", workPackageId: "WP-045", foundDuring: "TSK-442-02", description: "Skin Corrosion Findings", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 150000, capExceededAmount: 45000, estimatedLaborImpact: 3, scheduleImpactDays: 0, scheduledEndDate: "2024-10-30", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "NR Estimate", raisedDate: "2024-10-28", aircraftId: "JA804A" },
+    { id: "NR-7723", workPackageId: "WP-049", foundDuring: "TSK-111-01", description: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 50000, capExceededAmount: 12000, estimatedLaborImpact: 2, scheduleImpactDays: 0, scheduledEndDate: "2024-11-01", executionStatus: "Open", approvalStatus: "Pending", approvalType: "Material Cap Exceedance", partDetails: { name: "Wiring Harness", number: "WH-221", qty: 2 }, raisedDate: "2024-10-29", aircraftId: "JA52AN" },
+    { id: "NR-7724", workPackageId: "WP-049", foundDuring: "TSK-111-02", description: "Panel Crack", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 80000, capExceededAmount: 25000, estimatedLaborImpact: 4, scheduleImpactDays: 0, scheduledEndDate: "2024-11-02", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "Material Cap Exceedance", partDetails: { name: "Access Panel", number: "AP-332", qty: 1 }, raisedDate: "2024-10-29", aircraftId: "JA52AN" },
     
-    { id: "NR-7725", workPackageId: "WP-046", foundDuring: "TSK-222-01", description: "Engine Mount Bolt Replacement", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 120000, capExceededAmount: 15000, estimatedLaborImpact: 2, scheduleImpactDays: 0, scheduledEndDate: "2024-10-29", executionStatus: "In Work", approvalStatus: "Approved", raisedDate: "2024-10-26", aircraftId: "JA804P" },
-    { id: "NR-7726", workPackageId: "WP-046", foundDuring: "TSK-222-02", description: "Landing Gear Wear", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 450000, capExceededAmount: 30000, estimatedLaborImpact: 8, scheduleImpactDays: 1, scheduledEndDate: "2024-10-30", executionStatus: "Open", approvalStatus: "Pending", raisedDate: "2024-10-27", aircraftId: "JA804P" },
-    { id: "NR-7727", workPackageId: "WP-050", foundDuring: "TSK-333-01", description: "Avionics Display Fault", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 200000, capExceededAmount: 40000, estimatedLaborImpact: 4, scheduleImpactDays: 0, scheduledEndDate: "2024-11-05", executionStatus: "Open", approvalStatus: "Pending", raisedDate: "2024-10-28", aircraftId: "JA805P" },
-    { id: "NR-7728", workPackageId: "WP-050", foundDuring: "TSK-333-02", description: "Cabin Seat Repair", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 30000, capExceededAmount: 8000, estimatedLaborImpact: 1, scheduleImpactDays: 0, scheduledEndDate: "2024-11-06", executionStatus: "In Work", approvalStatus: "Approved", raisedDate: "2024-10-29", aircraftId: "JA805P" },
+    { id: "NR-7725", workPackageId: "WP-046", foundDuring: "TSK-222-01", description: "Engine Mount Bolt Replacement", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 120000, capExceededAmount: 15000, estimatedLaborImpact: 2, scheduleImpactDays: 0, scheduledEndDate: "2024-10-29", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "Material Cap Exceedance", partDetails: { name: "Engine Mount Bolt", number: "EMB-100", qty: 8 }, raisedDate: "2024-10-26", aircraftId: "JA804P" },
+    { id: "NR-7726", workPackageId: "WP-046", foundDuring: "TSK-222-02", description: "Landing Gear Wear", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 450000, capExceededAmount: 30000, estimatedLaborImpact: 8, scheduleImpactDays: 1, scheduledEndDate: "2024-10-30", executionStatus: "Open", approvalStatus: "Pending", approvalType: "NR Estimate", raisedDate: "2024-10-27", aircraftId: "JA804P" },
+    { id: "NR-7727", workPackageId: "WP-050", foundDuring: "TSK-333-01", description: "Avionics Display Fault", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 200000, capExceededAmount: 40000, estimatedLaborImpact: 4, scheduleImpactDays: 0, scheduledEndDate: "2024-11-05", executionStatus: "Open", approvalStatus: "Pending", approvalType: "Material Cap Exceedance", partDetails: { name: "Avionics Display", number: "AD-554", qty: 1 }, raisedDate: "2024-10-28", aircraftId: "JA805P" },
+    { id: "NR-7728", workPackageId: "WP-050", foundDuring: "TSK-333-02", description: "Cabin Seat Repair", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 30000, capExceededAmount: 8000, estimatedLaborImpact: 1, scheduleImpactDays: 0, scheduledEndDate: "2024-11-06", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "NR Estimate", raisedDate: "2024-10-29", aircraftId: "JA805P" },
 
-    { id: "NR-7729", workPackageId: "WP-047", foundDuring: "TSK-444-01", description: "Overhead bin latch mechanism broken", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 45000, capExceededAmount: 15000, estimatedLaborImpact: 1.5, scheduleImpactDays: 0, scheduledEndDate: "2024-10-31", executionStatus: "Open", approvalStatus: "Pending", raisedDate: "2024-10-28", aircraftId: "JA01S" },
-    { id: "NR-7730", workPackageId: "WP-047", foundDuring: "TSK-444-02", description: "Carpet Replacement", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 15000, capExceededAmount: 5000, estimatedLaborImpact: 2, scheduleImpactDays: 0, scheduledEndDate: "2024-11-01", executionStatus: "In Work", approvalStatus: "Approved", raisedDate: "2024-10-29", aircraftId: "JA01S" },
-    { id: "NR-7731", workPackageId: "WP-051", foundDuring: "TSK-555-01", description: "Winglet Scuff", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 90000, capExceededAmount: 35000, estimatedLaborImpact: 3, scheduleImpactDays: 0, scheduledEndDate: "2024-11-02", executionStatus: "Open", approvalStatus: "Pending", raisedDate: "2024-10-30", aircraftId: "JA02S" },
-    { id: "NR-7732", workPackageId: "WP-051", foundDuring: "TSK-555-02", description: "Cargo Door Seal", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 110000, capExceededAmount: 45000, estimatedLaborImpact: 4, scheduleImpactDays: 0, scheduledEndDate: "2024-11-03", executionStatus: "In Work", approvalStatus: "Approved", raisedDate: "2024-10-31", aircraftId: "JA02S" }
+    { id: "NR-7729", workPackageId: "WP-047", foundDuring: "TSK-444-01", description: "Overhead bin latch mechanism broken", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 45000, capExceededAmount: 15000, estimatedLaborImpact: 1.5, scheduleImpactDays: 0, scheduledEndDate: "2024-10-31", executionStatus: "Open", approvalStatus: "Pending", approvalType: "Material Cap Exceedance", partDetails: { name: "Overhead Bin Latch", number: "OBL-887", qty: 3 }, raisedDate: "2024-10-28", aircraftId: "JA01S" },
+    { id: "NR-7730", workPackageId: "WP-047", foundDuring: "TSK-444-02", description: "Carpet Replacement", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 15000, capExceededAmount: 5000, estimatedLaborImpact: 2, scheduleImpactDays: 0, scheduledEndDate: "2024-11-01", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "NR Estimate", raisedDate: "2024-10-29", aircraftId: "JA01S" },
+    { id: "NR-7731", workPackageId: "WP-051", foundDuring: "TSK-555-01", description: "Winglet Scuff", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 90000, capExceededAmount: 35000, estimatedLaborImpact: 3, scheduleImpactDays: 0, scheduledEndDate: "2024-11-02", executionStatus: "Open", approvalStatus: "Pending", approvalType: "NR Estimate", raisedDate: "2024-10-30", aircraftId: "JA02S" },
+    { id: "NR-7732", workPackageId: "WP-051", foundDuring: "TSK-555-02", description: "Cargo Door Seal", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 110000, capExceededAmount: 45000, estimatedLaborImpact: 4, scheduleImpactDays: 0, scheduledEndDate: "2024-11-03", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "Material Cap Exceedance", partDetails: { name: "Cargo Door Seal", number: "CDS-992", qty: 1 }, raisedDate: "2024-10-31", aircraftId: "JA02S" }
   ] as NonRoutine[],
   actionItems: [
     { id: "ACT-001", type: "NR Approval", aircraftId: "JA804A", workPackageId: "WP-045", dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: "NR-204" },
@@ -268,5 +274,28 @@ export const MOCK_DATA = {
     { id: "INV-PCH-050", aircraftId: "JA805P", title: "C-Check", amount: 60000000, status: "PENDING APPROVAL", dueDate: "2026-04-12", laborAmount: 40000000, materialAmount: 15000000, nrAmount: 5000000 },
     { id: "INV-SKY-047", aircraftId: "JA01S", title: "A-Check", amount: 35000000, status: "PENDING APPROVAL", dueDate: "2026-04-01", laborAmount: 20000000, materialAmount: 10000000, nrAmount: 5000000 },
     { id: "INV-SKY-051", aircraftId: "JA02S", title: "C-Check", amount: 75000000, status: "PENDING APPROVAL", dueDate: "2026-04-10", laborAmount: 45000000, materialAmount: 25000000, nrAmount: 5000000 }
-  ] as Invoice[]
+  ] as Invoice[],
+  customerMaterials: [
+    { aircraftId: "JA804A", workPackageId: "WP-045", part: "Hydraulic Pump", partNumber: "HP-44721", qty: 1, status: "Pending" },
+    { aircraftId: "JA804P", workPackageId: "WP-046", part: "Cabin Air Filter", partNumber: "CAF-2201", qty: 4, status: "Received" },
+    { aircraftId: "JA01S", workPackageId: "WP-047", part: "Brake Wear Indicator", partNumber: "BWI-8821", qty: 2, status: "Pending" },
+    { aircraftId: "JA804A", workPackageId: "WP-045", part: "Landing Gear Actuator", partNumber: "LGA-992", qty: 1, status: "Received" },
+    { aircraftId: "JA804P", workPackageId: "WP-046", part: "Engine Mount Bolt", partNumber: "EMB-100", qty: 8, status: "Pending" }
+  ],
+  customerInventory: [
+    { customer: "ANA Group", warehouse: "Naha", part: "Hydraulic Pump", partNumber: "HP-44721", qty: 2, reservedAircraft: "JA804A" },
+    { customer: "ANA Group", warehouse: "Haneda", part: "Wiring Harness", partNumber: "WH-221", qty: 5, reservedAircraft: "JA52AN" },
+    { customer: "Peach Aviation", warehouse: "Osaka", part: "Cabin Filter", partNumber: "CAF-2201", qty: 10, reservedAircraft: "JA804P" },
+    { customer: "Peach Aviation", warehouse: "Kansai", part: "Avionics Display", partNumber: "AD-554", qty: 1, reservedAircraft: "JA805P" },
+    { customer: "Skymark Airlines", warehouse: "Haneda", part: "Brake Wear Indicator", partNumber: "BWI-8821", qty: 6, reservedAircraft: "JA01S" },
+    { customer: "Skymark Airlines", warehouse: "Naha", part: "Cargo Door Seal", partNumber: "CDS-992", qty: 3, reservedAircraft: "JA02S" }
+  ],
+  removedParts: [
+    { aircraftId: "JA804A", workPackageId: "WP-045", part: "Hydraulic Pump", serialNumber: "SN-88921", removalDate: "2026-03-10" },
+    { aircraftId: "JA52AN", workPackageId: "WP-049", part: "Wiring Harness", serialNumber: "SN-11223", removalDate: "2026-03-11" },
+    { aircraftId: "JA804P", workPackageId: "WP-046", part: "Brake Assembly", serialNumber: "SN-55210", removalDate: "2026-03-09" },
+    { aircraftId: "JA805P", workPackageId: "WP-050", part: "Cabin Seat", serialNumber: "SN-7732", removalDate: "2026-03-12" },
+    { aircraftId: "JA01S", workPackageId: "WP-047", part: "Overhead Bin Latch", serialNumber: "SN-9988", removalDate: "2026-03-10" },
+    { aircraftId: "JA02S", workPackageId: "WP-051", part: "Cargo Door Seal", serialNumber: "SN-4433", removalDate: "2026-03-11" }
+  ]
 };

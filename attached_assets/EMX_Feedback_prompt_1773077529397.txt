@@ -1,0 +1,274 @@
+Constraint: Do NOT modify existing functionality
+
+Enhance the portal by adding UI sections and visibility features requested by stakeholders.
+
+⚠️ Important Rules
+
+Do NOT change:
+
+existing APIs
+
+existing data models
+
+authentication logic
+
+approval workflows
+
+routing or navigation structure
+
+existing calculations
+
+All changes must be additive UI changes only:
+
+expandable sections
+
+new columns
+
+new visibility views
+
+export capability
+
+Use existing data wherever possible.
+
+1. Customer Material Responsibility Display (Dashboard)
+
+Add a new dashboard section titled:
+
+Customer Material Responsibility
+
+Purpose: Show materials and parts that must be supplied by the customer.
+
+Table Layout
+Aircraft	Work Package	Part	Part Number	Qty Required	Customer Supply Status
+JA804A	WP-1023	Hydraulic Pump	HP-44721	1	Pending 
+JA804P	WP-1045	Cabin Air Filter	CAF-2201	4	Received
+JA01S	WP-1009	Brake Wear Indicator	BWI-8821	2	Pending
+Status Types:
+
+Pending (Yellow highlight)
+
+Received
+
+2. Dashboard – Expandable Aircraft Structure
+
+In the Dashboard, aircraft entries should be expandable.
+
+Each aircraft row should act as a parent node.
+
+When expanded, display grouped information under the aircraft.
+
+Structure
+
+Aircraft: JA804A – ANA – B787-9
+▼ Expand
+
+Approvals
+
+Approval Type	Work Package	Description	Status
+NR Estimate	WP-1023	Hydraulic leak repair	Pending
+Material Cap Exceedance	WP-1023	Hydraulic Pump	Pending
+
+Contract Cap Usage (Grouped under Aircraft)
+
+Work Package	Cap Type	Used	Cap
+WP-1023	Work Package Cap	¥120M	¥180M
+WP-1023	Task Cap (Aggregated)	¥35M	¥60M
+WP-1023	Non-Routine Cap (Aggregated)	¥8M	¥20M
+3. Contract Cap Aggregation Rules (Important Constraint)
+
+Contract caps may be configured in the MRO system at different grouping levels:
+
+Work Package
+
+Task
+
+Non-Routine
+
+Because of this, the portal must not merge these caps into a single pool.
+
+Instead:
+
+Display cap usage grouped by Work Package
+
+Within the work package, show separate cap categories
+
+Cap categories:
+
+Work Package Cap
+
+Task Cap (aggregated across tasks within the WP)
+
+Non-Routine Cap (aggregated across NRs within the WP)
+
+Example display:
+
+Aircraft: JA804A
+Work Package: WP-1023
+
+Cap Type	Used	Cap	Status
+Work Package Cap	¥120M	¥180M	OK
+Task Caps	¥35M	¥60M	OK
+NR Caps	¥8M	¥20M	Warning
+
+Important:
+
+These caps must remain separate pools
+
+Do not calculate a combined cap
+
+Only display aggregated visibility per Work Package
+
+4. Approval Workflow Enhancement – Aircraft Level
+
+Enhance approvals visibility by linking them to aircraft.
+
+Add column:
+
+Aircraft
+
+Example approvals table:
+
+Aircraft	Approval Type	Work Package	Description	Status
+JA804A	NR Estimate	WP-1023	Hydraulic leak repair	Pending
+JA804P	Material Cap Exceedance	WP-1045	Landing gear actuator	Pending
+
+Customer users must only see approvals for their aircraft.
+
+Approval logic must remain unchanged.
+
+5. Material Cap Exceedance Details in Approval View
+
+When reviewing Material Cap Exceedance approvals, display part-level information.
+
+Add fields:
+
+Part Name
+
+Part Number
+
+Quantity
+
+Estimated Cost
+
+Cap Exceeded Amount
+
+Example:
+
+Part: Hydraulic Pump
+Part Number: HP-44721
+Qty: 1
+Estimated Cost: ¥6,200,000
+Material Cap Exceeded: ¥1,400,000
+
+6. Export Functionality
+
+Add a button in the top right:
+
+Export Portal Data
+
+Allow exporting:
+
+Work Packages
+
+Non-Routine Approvals
+
+Contracts
+
+Aircraft Maintenance Status
+
+Inventory Records
+
+Export formats:
+
+CSV
+
+Excel (.xlsx)
+
+Export must respect role-based visibility:
+
+Customer → only their airline data
+MRO Admin → all customers
+
+7. Customer Inventory Visibility
+
+Add a page:
+
+Customer Inventory
+
+The layout must change depending on user role.
+
+Customer View
+
+Customers see all of their parts stored across MRO warehouses.
+
+Warehouse	Part	Part Number	Quantity	Reserved Aircraft
+Naha	Hydraulic Pump	HP-44721	2	JA804A
+Osaka	Cabin Filter	CAF-2201	10	JA804P
+Haneda	Brake Wear Indicator	BWI-8821	6	JA01S
+
+Customers should only see their own inventory.
+
+MRO View
+
+MRO Admin users see inventory across all customers.
+
+Customer	Warehouse	Part	Part Number	Quantity	Reserved Aircraft
+ANA	Naha	Hydraulic Pump	HP-44721	2	JA804A
+Peach	Osaka	Cabin Filter	CAF-2201	10	JA804P
+Skymark	Haneda	Brake Wear Indicator	BWI-8821	6	JA01S
+8. Removed Parts Tracking
+
+Add section:
+
+Removed Parts
+
+Purpose: Display parts removed during maintenance.
+
+Table Layout
+Aircraft	Work Package	Part	Serial Number	Removal Date
+JA804A	WP-1023	Hydraulic Pump	SN-88921	2026-03-10
+JA804P	WP-1045	Brake Assembly	SN-55210	2026-03-09
+
+Important:
+
+Remove the Status column because the system does not track the final disposition of removed parts.
+
+9. Data Consistency Rules
+
+Ensure new views:
+
+respect customer filtering
+
+link approvals to aircraft
+
+reference existing work packages
+
+display realistic maintenance data
+
+Minimum data requirement:
+
+At least 2 records per customer for the first three active customers.
+
+10. Do Not Modify Existing Functionality
+
+Do NOT modify:
+
+authentication
+
+approval logic
+
+backend calculations
+
+routing
+
+data structures
+
+Only add:
+
+visibility layers
+
+reporting views
+
+expandable UI structures
+
+export capabilities

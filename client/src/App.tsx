@@ -13,6 +13,7 @@ import NonRoutineDetail from "@/pages/NonRoutineDetail";
 import Contracts from "@/pages/Contracts";
 import CustomersOverview from "@/pages/CustomersOverview";
 import Invoices from "@/pages/Invoices";
+import Inventory from "@/pages/Inventory";
 import Help from "@/pages/Help";
 import Login from "@/pages/Login";
 
@@ -58,6 +59,7 @@ function Router() {
         <Route path="/" component={Dashboard} />
         <Route path="/customers" component={CustomersOverview} />
         <Route path="/invoices" component={Invoices} />
+        <Route path="/inventory" component={Inventory} />
         <Route path="/help" component={Help} />
         <Route path="/work-packages" component={WorkPackages} />
         <Route path="/work-packages/:id" component={WorkPackages} />

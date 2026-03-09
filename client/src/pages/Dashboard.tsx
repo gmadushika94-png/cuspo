@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { MOCK_DATA, WPStatus, Invoice } from "@/lib/mockData";
-import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle } from "lucide-react";
+import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle, Package, Settings } from "lucide-react";
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
@@ -71,6 +71,8 @@ export default function Dashboard() {
     return 'bg-yellow-400';
   };
 
+  const customerMaterials = MOCK_DATA.customerMaterials?.filter(m => activeWPIds.includes(m.workPackageId)) || [];
+
   return (
     <AppShell title="Fleet Maintenance Dashboard">
       
@@ -134,45 +136,188 @@ export default function Dashboard() {
           
           <div className="space-y-4">
             {activeWPs.map((wp) => (
-              <Card key={wp.id} className="card-technical hover:border-primary/40 transition-all duration-300 group">
-                <CardContent className="p-5">
-                  <div className="flex flex-col md:flex-row justify-between gap-4">
-                    <div className="flex gap-5">
-                       {/* Circular Progress */}
-                       <div className="w-16 h-16 shrink-0" role="img" aria-label={`Work package progress ${wp.progress}%`}>
-                          <CircularProgressbar 
-                            value={wp.progress} 
-                            text={`${wp.progress}%`}
-                            styles={{
-                              path: { stroke: '#22c55e' }, // Green color
-                              text: { fill: 'hsl(var(--foreground))', fontSize: '24px', fontWeight: 'bold' }
-                            }}
-                          />
-                       </div>
-                       
-                       <div className="space-y-1.5">
-                         <div className="flex items-center gap-2">
-                           <span className="font-heading font-bold text-xl">{wp.aircraft.id}</span>
-                           <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''}`}>{getStatusLabel(wp.status)}</Badge>
+              <Card key={wp.id} className="card-technical hover:border-primary/40 transition-all duration-300 group overflow-hidden">
+                {/* Aircraft Header (Expandable Trigger Area) */}
+                <CardContent className="p-0">
+                  <details className="group/details">
+                    <summary className="p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden flex flex-col md:flex-row justify-between gap-4 bg-muted/5 hover:bg-muted/10 transition-colors">
+                      <div className="flex gap-5 items-center w-full">
+                         {/* Expand/Collapse Icon */}
+                         <div className="text-muted-foreground group-open/details:rotate-90 transition-transform duration-200">
+                           <ArrowRight className="w-5 h-5" />
                          </div>
-                         <div className="text-sm font-medium">{wp.aircraft.type} <span className="text-muted-foreground mx-1">•</span> {wp.title}</div>
-                         <div className="text-sm text-muted-foreground">
-                           <span className="font-medium text-foreground">Location:</span> {wp.location} <span className="mx-2">|</span> <span className="font-medium text-foreground">Est. End:</span> {wp.plannedEndDate}
+                         
+                         {/* Circular Progress */}
+                         <div className="w-16 h-16 shrink-0" role="img" aria-label={`Work package progress ${wp.progress}%`}>
+                            <CircularProgressbar 
+                              value={wp.progress} 
+                              text={`${wp.progress}%`}
+                              styles={{
+                                path: { stroke: '#22c55e' }, // Green color
+                                text: { fill: 'hsl(var(--foreground))', fontSize: '24px', fontWeight: 'bold' }
+                              }}
+                            />
                          </div>
-                       </div>
-                    </div>
+                         
+                         <div className="space-y-1.5 flex-1">
+                           <div className="flex items-center gap-2">
+                             <span className="font-heading font-bold text-xl">{wp.aircraft.id}</span>
+                             <span className="text-sm font-medium text-muted-foreground">({wp.aircraft.operator} - {wp.aircraft.type})</span>
+                             <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''}`}>{getStatusLabel(wp.status)}</Badge>
+                           </div>
+                           <div className="text-sm font-medium">{wp.id} <span className="text-muted-foreground mx-1">•</span> {wp.title}</div>
+                           <div className="text-sm text-muted-foreground">
+                             <span className="font-medium text-foreground">Location:</span> {wp.location} <span className="mx-2">|</span> <span className="font-medium text-foreground">Est. End:</span> {wp.plannedEndDate}
+                           </div>
+                         </div>
+                         
+                         <div className="flex flex-col items-end justify-center pr-2">
+                           <Link href={`/work-packages/${wp.id}`}>
+                             <Button variant="outline" size="sm" className="group-hover:bg-primary group-hover:text-white transition-colors hover:shadow-[0_0_15px_rgba(200,16,46,0.3)]">
+                               View Work Package
+                             </Button>
+                           </Link>
+                         </div>
+                      </div>
+                    </summary>
 
-                    <div className="flex flex-col items-end justify-end">
-                       <Link href={`/work-packages/${wp.id}`}>
-                         <Button variant="outline" size="sm" className="mt-3 group-hover:bg-primary group-hover:text-white transition-colors hover:shadow-[0_0_15px_rgba(200,16,46,0.3)]">
-                           View Work Package <ArrowRight className="ml-2 w-4 h-4" />
-                         </Button>
-                       </Link>
+                    {/* Expanded Content */}
+                    <div className="p-5 border-t border-border/50 bg-background/50 space-y-6">
+                      
+                      {/* Aircraft Level Approvals */}
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
+                          <ClipboardCheck className="w-4 h-4 text-warning" /> Approvals
+                        </h4>
+                        <div className="rounded-md border border-border/50 bg-background overflow-hidden">
+                          <table className="w-full text-sm text-left">
+                            <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                              <tr>
+                                <th className="px-4 py-2 font-medium">Approval Type</th>
+                                <th className="px-4 py-2 font-medium">Work Package</th>
+                                <th className="px-4 py-2 font-medium">Description</th>
+                                <th className="px-4 py-2 font-medium text-right">Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {MOCK_DATA.nonRoutines
+                                .filter(nr => nr.aircraftId === wp.aircraft.id && nr.approvalStatus === 'Pending')
+                                .map((nr, idx) => (
+                                <tr key={idx} className="border-b border-border/50 last:border-0 hover:bg-muted/10">
+                                  <td className="px-4 py-2 font-medium">{nr.approvalType || 'NR Estimate'}</td>
+                                  <td className="px-4 py-2 font-mono text-xs">{nr.workPackageId}</td>
+                                  <td className="px-4 py-2 max-w-[200px] truncate" title={nr.description}>{nr.description}</td>
+                                  <td className="px-4 py-2 text-right">
+                                    <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30 text-[10px]">Pending</Badge>
+                                  </td>
+                                </tr>
+                              ))}
+                              {MOCK_DATA.nonRoutines.filter(nr => nr.aircraftId === wp.aircraft.id && nr.approvalStatus === 'Pending').length === 0 && (
+                                <tr><td colSpan={4} className="px-4 py-3 text-center text-muted-foreground text-xs">No pending approvals</td></tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      {/* Contract Cap Usage (Grouped under Aircraft/WP) */}
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
+                          <BarChart className="w-4 h-4 text-primary" /> Contract Cap Usage
+                        </h4>
+                        <div className="rounded-md border border-border/50 bg-background overflow-hidden">
+                          <table className="w-full text-sm text-left">
+                            <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                              <tr>
+                                <th className="px-4 py-2 font-medium">Work Package</th>
+                                <th className="px-4 py-2 font-medium">Cap Type</th>
+                                <th className="px-4 py-2 font-medium text-right">Used</th>
+                                <th className="px-4 py-2 font-medium text-right">Cap</th>
+                                <th className="px-4 py-2 font-medium text-center">Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {/* Show aggregated rules for this specific WP from the active contract */}
+                              {contracts.length > 0 && contracts[0].contractLines.map(line => 
+                                line.rules.map(rule => {
+                                  const pct = (rule.consumed / rule.total) * 100;
+                                  const isPrice = rule.capType === 'Free Price Cap';
+                                  const prefix = isPrice ? '¥' : '';
+                                  // Mock status calculation based on pct
+                                  let statusBadge = <Badge variant="outline" className="bg-success/10 text-success border-success/30 text-[10px]">OK</Badge>;
+                                  if (pct > 90) statusBadge = <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-[10px]">Exceeded</Badge>;
+                                  else if (pct > 75) statusBadge = <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30 text-[10px]">Warning</Badge>;
+
+                                  return (
+                                    <tr key={`${line.id}-${rule.id}`} className="border-b border-border/50 last:border-0 hover:bg-muted/10">
+                                      <td className="px-4 py-2 font-mono text-xs">{wp.id}</td>
+                                      <td className="px-4 py-2 font-medium">{rule.name} <span className="text-[10px] text-muted-foreground ml-1 font-normal">({rule.groupingLevel})</span></td>
+                                      <td className="px-4 py-2 text-right font-mono">{prefix}{(rule.consumed / (isPrice ? 1000000 : 1)).toFixed(isPrice ? 1 : 0)}{isPrice ? 'M' : ''}</td>
+                                      <td className="px-4 py-2 text-right font-mono">{prefix}{(rule.total / (isPrice ? 1000000 : 1)).toFixed(isPrice ? 1 : 0)}{isPrice ? 'M' : ''}</td>
+                                      <td className="px-4 py-2 text-center">{statusBadge}</td>
+                                    </tr>
+                                  );
+                                })
+                              )}
+                              {contracts.length === 0 && (
+                                <tr><td colSpan={5} className="px-4 py-3 text-center text-muted-foreground text-xs">No active contract data</td></tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
                     </div>
-                  </div>
+                  </details>
                 </CardContent>
               </Card>
             ))}
+          </div>
+          
+          {/* Customer Material Responsibility Display */}
+          <div className="pt-2">
+             <h2 className="text-lg font-heading font-semibold flex items-center gap-2 mb-4">
+               <Package className="w-5 h-5 text-primary" />
+               Customer Material Responsibility
+             </h2>
+             <Card className="card-technical">
+               <div className="overflow-x-auto">
+                 <table className="w-full text-sm text-left">
+                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
+                     <tr>
+                       <th scope="col" className="px-4 py-3 font-medium">Aircraft</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Work Package</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Part</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Part Number</th>
+                       <th scope="col" className="px-4 py-3 font-medium text-center">Qty Required</th>
+                       <th scope="col" className="px-4 py-3 font-medium text-center">Customer Supply Status</th>
+                     </tr>
+                   </thead>
+                   <tbody>
+                     {customerMaterials.map((mat, idx) => (
+                       <tr key={idx} className="border-b border-border/50 hover:bg-muted/10">
+                         <td className="px-4 py-3 font-mono font-medium">{mat.aircraftId}</td>
+                         <td className="px-4 py-3 font-mono text-xs">{mat.workPackageId}</td>
+                         <td className="px-4 py-3">{mat.part}</td>
+                         <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{mat.partNumber}</td>
+                         <td className="px-4 py-3 text-center">{mat.qty}</td>
+                         <td className="px-4 py-3 text-center">
+                           <Badge variant="outline" className={`
+                             ${mat.status === 'Pending' ? 'bg-warning/20 text-warning-foreground border-warning/40' : 
+                               mat.status === 'Received' ? 'bg-success/10 text-success border-success/30' : ''}
+                           `}>
+                             {mat.status}
+                           </Badge>
+                         </td>
+                       </tr>
+                     ))}
+                     {customerMaterials.length === 0 && (
+                       <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No customer materials required for current aircraft.</td></tr>
+                     )}
+                   </tbody>
+                 </table>
+               </div>
+             </Card>
           </div>
 
           {/* Approvals Requiring Action */}
@@ -186,22 +331,22 @@ export default function Dashboard() {
                  <table className="w-full text-sm text-left">
                    <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
                      <tr>
-                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">NR ID</th>
-                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Aircraft</th>
-                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Description</th>
-                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Contract Line</th>
-                       <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Est. Cost</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Aircraft</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Approval Type</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Work Package</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Description</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Est. Cost</th>
                        <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
                      </tr>
                    </thead>
                    <tbody>
                      {pendingNRs.map(nr => (
                        <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10">
-                         <td className="px-4 py-3 font-mono font-medium text-primary">{nr.id}</td>
-                         <td className="px-4 py-3 font-mono text-xs">{nr.aircraftId}</td>
+                         <td className="px-4 py-3 font-mono font-medium">{nr.aircraftId}</td>
+                         <td className="px-4 py-3 font-medium">{nr.approvalType || 'NR Estimate'}</td>
+                         <td className="px-4 py-3 font-mono text-xs">{nr.workPackageId}</td>
                          <td className="px-4 py-3 max-w-[200px] truncate" title={nr.description}>{nr.description}</td>
-                         <td className="px-4 py-3 text-muted-foreground text-xs">{nr.contractLineId}</td>
-                         <td className="px-4 py-3 font-mono">${nr.estimatedCost.toLocaleString()}</td>
+                         <td className="px-4 py-3 font-mono">¥{nr.estimatedCost.toLocaleString()}</td>
                          <td className="px-4 py-3 text-right">
                            <Link href={`/non-routines?id=${nr.id}`}>
                              <Button size="sm" variant="ghost" className="h-8 hover:text-primary transition-colors">Review</Button>
@@ -209,57 +354,50 @@ export default function Dashboard() {
                          </td>
                        </tr>
                      ))}
+                     {pendingNRs.length === 0 && (
+                       <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">No pending approvals.</td></tr>
+                     )}
                    </tbody>
                  </table>
                </div>
              </Card>
           </div>
           
-          {/* Contract Cap Monitoring - IFS Structure */}
+          {/* Removed Parts Tracking */}
           <div className="pt-4">
              <h2 className="text-lg font-heading font-semibold flex items-center gap-2 mb-4">
-               <BarChart className="w-5 h-5 text-primary" />
-               Contract Cap Monitoring
+               <Settings className="w-5 h-5 text-muted-foreground" />
+               Removed Parts Tracking
              </h2>
-             
-             <div className="space-y-4">
-               {contracts.length > 0 ? contracts[0].contractLines.map(line => (
-                 <Card key={line.id} className="card-technical p-4 border-l-2 border-l-primary/50">
-                    <div className="flex flex-col mb-4 pb-3 border-b border-border/50">
-                      <span className="text-xs text-muted-foreground">Contract Line</span>
-                      <span className="font-semibold">{line.name} <span className="font-mono text-xs ml-2 opacity-60">{line.id}</span></span>
-                    </div>
-
-                    <div className="space-y-6">
-                      {line.rules.map(rule => {
-                        const pct = Math.round((rule.consumed / rule.total) * 100);
-                        const isPrice = rule.capType === 'Free Price Cap';
-                        const prefix = isPrice ? '¥' : '';
-                        
-                        return (
-                          <div key={rule.id}>
-                            <div className="flex justify-between items-end mb-2">
-                              <div>
-                                <div className="flex items-center gap-2 mb-1">
-                                  <Badge variant="outline" className="text-[10px] uppercase">{rule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</Badge>
-                                  <span className="text-xs text-muted-foreground">Grouped by: {rule.groupingLevel}</span>
-                                </div>
-                                <p className="text-sm font-medium">{rule.name}</p>
-                              </div>
-                              <div className="text-right">
-                                <span className="font-mono">{prefix}{rule.consumed.toLocaleString()} / {prefix}{rule.total.toLocaleString()} {!isPrice && rule.unit}</span>
-                              </div>
-                            </div>
-                            <Progress value={pct} className="h-2 bg-muted" indicatorClassName={getCapColor(pct)} />
-                          </div>
-                        )
-                      })}
-                    </div>
-                 </Card>
-               )) : (
-                 <div className="text-sm text-muted-foreground p-4 text-center border border-dashed rounded">No active contracts found for this customer.</div>
-               )}
-             </div>
+             <Card className="card-technical">
+               <div className="overflow-x-auto">
+                 <table className="w-full text-sm text-left">
+                   <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
+                     <tr>
+                       <th scope="col" className="px-4 py-3 font-medium">Aircraft</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Work Package</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Part</th>
+                       <th scope="col" className="px-4 py-3 font-medium">Serial Number</th>
+                       <th scope="col" className="px-4 py-3 font-medium text-right">Removal Date</th>
+                     </tr>
+                   </thead>
+                   <tbody>
+                     {MOCK_DATA.removedParts?.filter(rp => activeWPIds.includes(rp.workPackageId)).map((rp, idx) => (
+                       <tr key={idx} className="border-b border-border/50 hover:bg-muted/10">
+                         <td className="px-4 py-3 font-mono font-medium">{rp.aircraftId}</td>
+                         <td className="px-4 py-3 font-mono text-xs">{rp.workPackageId}</td>
+                         <td className="px-4 py-3">{rp.part}</td>
+                         <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{rp.serialNumber}</td>
+                         <td className="px-4 py-3 text-right text-muted-foreground">{rp.removalDate}</td>
+                       </tr>
+                     ))}
+                     {!MOCK_DATA.removedParts?.filter(rp => activeWPIds.includes(rp.workPackageId)).length && (
+                       <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">No removed parts recorded.</td></tr>
+                     )}
+                   </tbody>
+                 </table>
+               </div>
+             </Card>
           </div>
 
         </div>
