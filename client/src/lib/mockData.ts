@@ -109,6 +109,37 @@ export interface ActivityEvent {
   timestamp: string;
 }
 
+export const ALL_CUSTOMERS = [
+  {
+    id: 'ana', name: 'ANA Group',
+    stats: { wp: 3, aog: 1, invoices: '¥156M', contract: '¥450M', ac: 73 },
+    fleet: [
+      {reg: 'JA804A', type: 'B787-9', check: 'C-Check', status: 'IN WORK', progress: 82, loc: 'Naha'}
+    ]
+  },
+  {
+    id: 'peach', name: 'Peach Aviation',
+    stats: { wp: 2, aog: 0, invoices: '¥89M', contract: '¥180M', ac: 34 },
+    fleet: [
+      {reg: 'JA804P', type: 'A320neo', check: 'D-Check', status: 'IN WORK', progress: 45, loc: 'Osaka'}
+    ]
+  },
+  {
+    id: 'skymark', name: 'Skymark Airlines',
+    stats: { wp: 1, aog: 0, invoices: '¥45M', contract: '¥120M', ac: 15 },
+    fleet: [
+      {reg: 'JA01S', type: 'B737-800', check: 'A-Check', status: 'ON TRACK', progress: 95, loc: 'Haneda'}
+    ]
+  },
+  {
+    id: 'jal_cargo', name: 'JAL Cargo',
+    stats: { wp: 1, aog: 1, invoices: '¥10M', contract: '¥250M', ac: 8 },
+    fleet: [
+      {reg: 'JA861J', type: 'B767-300F', check: 'Cargo C-Check', status: 'DELAYED', progress: 67, loc: 'Narita'}
+    ]
+  }
+];
+
 // Mock Data Store - JAL Specific (IFS Style)
 export const MOCK_DATA = {
   healthSnapshot: {
