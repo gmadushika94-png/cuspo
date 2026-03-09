@@ -9,24 +9,57 @@ import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { AppContext } from "@/App";
+import { useContext } from "react";
 
 export default function Dashboard() {
-  const activeWPs = MOCK_DATA.activeWorkPackages;
-  const criticalAlerts = MOCK_DATA.alerts;
-  const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => nr.approvalStatus === 'Pending');
+  const ctx = useContext(AppContext);
+  
+  const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
+    if (ctx?.userRole === 'MRO Admin') {
+      if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
+      if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
+      if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+      if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+      return false;
+    }
+    return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
+  });
+
+  const activeWPIds = activeWPs.map(wp => wp.id);
+  
+  const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => 
+    nr.approvalStatus === 'Pending' && activeWPIds.includes(nr.workPackageId.replace('JAL-', ''))
+  );
+  const criticalAlerts = MOCK_DATA.alerts.filter(alert => activeWPIds.includes(alert.workPackageId.replace('JAL-', '')));
   const contracts = MOCK_DATA.contracts;
   const activityFeed = MOCK_DATA.activityFeed;
-  const snapshot = MOCK_DATA.healthSnapshot;
+  
+  // Calculate dynamic snapshot based on filtered data
+  const snapshot = {
+    wpsInMaintenance: activeWPs.length,
+    wpsDelayed: activeWPs.filter(wp => wp.status === 'DELAYED' || wp.progress < 50).length, // simple mock logic
+    openNRs: MOCK_DATA.nonRoutines.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')) && nr.executionStatus !== 'Closed').length,
+    pendingApprovals: pendingNRs.length
+  };
 
   const getStatusColor = (status: WPStatus) => {
     const formattedStatus = status.replace(/\s+/g, '_').toUpperCase();
+    if (formattedStatus === 'IN_WORK') return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+    if (formattedStatus === 'ON_TRACK') return 'bg-green-500/10 text-green-500 border-green-500/20';
+    if (formattedStatus === 'DELAYED') return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
+    if (formattedStatus === 'CRITICAL') return 'bg-red-500/10 text-red-500 border-red-500/20';
     return `status-${formattedStatus} border-transparent`;
   };
 
+  const getStatusLabel = (status: WPStatus) => {
+    if (status === 'IN WORK') return 'ON TRACK';
+    return status;
+  };
+
   const getCapColor = (pct: number) => {
-    if (pct >= 90) return 'bg-destructive';
-    if (pct >= 70) return 'bg-warning';
-    return 'bg-primary';
+    // Both labor and material coverage colors changed to Yellow as per rule
+    return 'bg-yellow-400';
   };
 
   return (
@@ -102,7 +135,7 @@ export default function Dashboard() {
                             value={wp.progress} 
                             text={`${wp.progress}%`}
                             styles={{
-                              path: { stroke: 'hsl(var(--primary))' },
+                              path: { stroke: '#22c55e' }, // Green color
                               text: { fill: 'hsl(var(--foreground))', fontSize: '24px', fontWeight: 'bold' }
                             }}
                           />
@@ -111,7 +144,7 @@ export default function Dashboard() {
                        <div className="space-y-1.5">
                          <div className="flex items-center gap-2">
                            <span className="font-heading font-bold text-xl">{wp.aircraft.id}</span>
-                           <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(wp.status)} ${wp.aog ? 'aog-pulse' : ''}`}>{wp.status}</Badge>
+                           <Badge className={`ml-2 shadow-none font-medium border ${getStatusColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''}`}>{getStatusLabel(wp.status)}</Badge>
                          </div>
                          <div className="text-sm font-medium">{wp.aircraft.type} <span className="text-muted-foreground mx-1">•</span> {wp.title}</div>
                          <div className="text-sm text-muted-foreground">
@@ -149,7 +182,7 @@ export default function Dashboard() {
                        <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Description</th>
                        <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Contract Line</th>
                        <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Est. Cost</th>
-                       <th scope="col" className="px-4 py-3 font-medium">Action</th>
+                       <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
                      </tr>
                    </thead>
                    <tbody>
@@ -160,8 +193,8 @@ export default function Dashboard() {
                          <td className="px-4 py-3 max-w-[200px] truncate" title={nr.description}>{nr.description}</td>
                          <td className="px-4 py-3 text-muted-foreground text-xs">{nr.contractLineId}</td>
                          <td className="px-4 py-3 font-mono">${nr.estimatedCost.toLocaleString()}</td>
-                         <td className="px-4 py-3">
-                           <Link href={`/non-routines/${nr.id}`}>
+                         <td className="px-4 py-3 text-right">
+                           <Link href={`/non-routines?id=${nr.id}`}>
                              <Button size="sm" variant="ghost" className="h-8 hover:text-primary transition-colors">Review</Button>
                            </Link>
                          </td>
@@ -277,27 +310,9 @@ export default function Dashboard() {
                             </div>
                           </div>
                           <div className="p-4 bg-background">
-                            <div className="grid grid-cols-3 gap-2 text-sm mb-4">
-                              <div className="flex flex-col">
-                                <span className="text-xs text-muted-foreground uppercase tracking-wider">Labor</span>
-                                <span className="font-mono">¥{(inv.laborAmount / 1000000).toFixed(1)}M</span>
-                              </div>
-                              <div className="flex flex-col">
-                                <span className="text-xs text-muted-foreground uppercase tracking-wider">Materials</span>
-                                <span className="font-mono">¥{(inv.materialAmount / 1000000).toFixed(1)}M</span>
-                              </div>
-                              <div className="flex flex-col">
-                                <span className="text-xs text-muted-foreground uppercase tracking-wider">Non-Routine</span>
-                                <span className="font-mono">¥{(inv.nrAmount / 1000000).toFixed(1)}M</span>
-                              </div>
-                            </div>
-                            
-                            <div className="flex gap-2 justify-end">
+                            <div className="flex gap-2 justify-end mt-4">
                               <Button variant="outline" size="sm" className="gap-1 border-border/50">
                                 <Download className="w-3.5 h-3.5" /> PDF
-                              </Button>
-                              <Button variant="outline" size="sm" className="gap-1 border-border/50">
-                                <ExternalLink className="w-3.5 h-3.5" /> View WP
                               </Button>
                               <Button variant="outline" size="sm" className="gap-1 text-destructive border-destructive/30 hover:bg-destructive/10">
                                 <XCircle className="w-3.5 h-3.5" /> Reject

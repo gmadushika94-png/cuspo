@@ -5,13 +5,47 @@ import { Button } from "@/components/ui/button";
 import { MOCK_DATA } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "wouter";
-import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { useState, useContext, useEffect } from "react";
+import { AppContext } from "@/App";
 
 export default function NonRoutines() {
   const { toast } = useToast();
+  const ctx = useContext(AppContext);
+  const [location] = useLocation();
+  const searchParams = new URLSearchParams(window.location.search);
+  const wpFilter = searchParams.get('wp');
+  
   // Use state to allow immediate UI updates for approvals
   const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
+
+  useEffect(() => {
+    // Filter by customer/WP
+    let filtered = MOCK_DATA.nonRoutines;
+    
+    // Role-based customer filtering
+    if (ctx?.userRole === 'Customer' || (ctx?.userRole === 'MRO Admin' && ctx?.activeCustomer)) {
+      const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
+        if (ctx?.userRole === 'MRO Admin') {
+          if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
+          if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
+          if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+          if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+          return false;
+        }
+        return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
+      });
+      const activeWPIds = activeWPs.map(wp => wp.id);
+      filtered = filtered.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')));
+    }
+
+    // Explicit WP filter from query string
+    if (wpFilter) {
+      filtered = filtered.filter(nr => nr.workPackageId === `JAL-${wpFilter}` || nr.workPackageId === wpFilter);
+    }
+    
+    setNrs(filtered);
+  }, [ctx?.activeCustomer, ctx?.userRole, wpFilter]);
 
   const handleApprove = (id: string) => {
     setNrs(prev => prev.map(nr => nr.id === id ? { ...nr, approvalStatus: 'Approved' } : nr));
@@ -32,7 +66,7 @@ export default function NonRoutines() {
   
   const getExecutionBadge = (status: string) => {
     if (status === 'Open') return <Badge variant="outline" className="text-muted-foreground border-border">Open</Badge>;
-    if (status === 'In Work') return <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">In Work</Badge>;
+    if (status === 'In Work') return <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/30">In Work</Badge>;
     if (status === 'Closed') return <Badge variant="secondary" className="opacity-70">Closed</Badge>;
     return <Badge variant="secondary">{status}</Badge>;
   };
@@ -42,9 +76,7 @@ export default function NonRoutines() {
       <div className="space-y-6">
         
         <div className="flex justify-between items-end">
-          <div>
-            <p className="text-muted-foreground text-sm">Review findings, estimated costs, and approve work.</p>
-          </div>
+          {/* Header description removed per user request */}
         </div>
 
         <Card className="card-technical">
@@ -84,9 +116,7 @@ export default function NonRoutines() {
                             </Button>
                           </>
                         )}
-                        <Link href={`/non-routines/${nr.id}`}>
-                          <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
-                        </Link>
+                        <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
                       </div>
                     </td>
                   </tr>

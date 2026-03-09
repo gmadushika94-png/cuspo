@@ -2,12 +2,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Login({ onLogin }: { onLogin: (role: string, customer?: string) => void }) {
   const [role, setRole] = useState("MRO Admin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("admin@jalmro.com");
+  const [password, setPassword] = useState("demo123");
+
+  useEffect(() => {
+    if (role === 'MRO Admin') {
+      setEmail("admin@jalmro.com");
+    } else {
+      setEmail("customer@airline.com");
+    }
+  }, [role]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,6 +74,7 @@ export default function Login({ onLogin }: { onLogin: (role: string, customer?: 
                   onChange={e => setEmail(e.target.value)}
                   className="bg-background/50 focus-visible:ring-primary"
                   required
+                  placeholder={role === 'MRO Admin' ? "admin@jalmro.com" : "customer@airline.com"}
                 />
               </div>
               <div className="space-y-2">
@@ -76,6 +85,7 @@ export default function Login({ onLogin }: { onLogin: (role: string, customer?: 
                   onChange={e => setPassword(e.target.value)}
                   className="bg-background/50 focus-visible:ring-primary"
                   required
+                  placeholder="••••••••"
                 />
               </div>
             </CardContent>

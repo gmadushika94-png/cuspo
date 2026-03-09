@@ -1,0 +1,226 @@
+Transform the existing prototype so Japan Airlines acts as a 3rd-party MRO provider, supporting multi-customer access control, UI consistency, and status color standardization.
+
+⚠️ Important rule:
+Do NOT change backend logic or break existing functionality. Only update UI structure, role visibility, labels, and displayed data.
+
+1. Login Page Updates
+Branding
+
+At the top of the login page show:
+
+Company Name
+
+JAPAN AIRLINES
+
+Remove this text entirely:
+
+JAL Engineering & MRO JAPAN, servicing Asia Pacific Airlines
+Login Role Selection
+
+Add a role selector before login:
+
+Login As:
+[ MRO Admin ]
+[ Customer ]
+Customer Login
+
+Customer users:
+
+Enter Email (add a default email from the active customer)
+
+Enter Password (add a default)
+
+After login:
+
+They can only see their own airline data
+
+They cannot see other customers
+
+They cannot access the All Customers page
+
+MRO Admin Login
+
+MRO Admin users:
+
+Enter Email (add a default email from JAL)
+
+Enter Password (add a default)
+
+After login:
+
+They can select customers from the dropdown at the top. when the customer is selected, the data should change to show realistic data relevant to that customer.
+
+They can view all airline data
+
+They can access the All Customers page
+
+2. Navigation Changes
+
+After login:
+
+Remove Top Navigation
+
+Remove the top navigation bar items:
+
+Dashboard
+All Customers
+Invoices
+Reports
+
+The portal should use side navigation only.
+
+Side Navigation Order
+
+Update the navigation order to:
+
+1️⃣ All Customers
+2️⃣ Dashboard
+3️⃣ Action Center
+4️⃣ Work Packages
+5️⃣ Non-Routines
+6️⃣ Invoices
+7️⃣ Reports
+
+⚠️ All Customers page should only be visible to MRO Admin users.
+
+3. Dashboard Updates
+Aircraft in Maintenance Section
+
+Update the progress bars:
+
+Change progress chart color to GREEN
+
+Remove "In Work" status. If the work can be completed by the end date it should be ON TRACK. If late, show DELAYED. There's no "IN WORK"
+
+Only show:
+
+On Track
+Delayed
+
+Because progress is already visible via the progress bar.
+
+Apply this rule everywhere similar progress bars appear in the portal.
+
+Contract Cap Monitoring
+
+Change coverage bar indicators colors:
+
+Labor Coverage → Yellow
+
+Material Coverage → Yellow
+
+4. Status Color Standardization (Global Rule)
+
+Across the entire portal use the following status colors:
+
+Status	Color
+In Work	Blue
+On Track	Green
+Delayed	Yellow
+Critical	Red
+
+Apply this rule consistently everywhere statuses appear.
+
+5. All Customers Page
+
+Remove the column: Contracts (¥ value) from All Customer Summary table
+Remove the field and value Contracts: (¥ value) from Customer Fleets in Maintenance card view
+Change progress bar color to GREEN in Customer Fleets in Maintenance card view
+Remove "In Work" status in Customer Fleets in Maintenance card view. If the work can be completed by the end date it should be ON TRACK. If late, show DELAYED. There's no "IN WORK"
+
+
+6. Non-Routine Status Badge Colors
+
+Update status styling:
+
+In Work → Blue
+7. Non-Routines Page
+
+Remove the header description text: Review findings, estimated costs, and approve work.
+
+8. Customer Data Switching
+
+When the customer is changed in the dropdown, the portal must:
+
+Dynamically update all the information to realistic data of the selected customer. This must work without page refresh.
+
+9. Work Packages Page Simplification
+
+Simplify the Work Packages table.
+
+Only show these columns:
+Work Package ID
+Name
+Aircraft
+Start Date
+End Date
+Location
+Overall Progress (%)
+Tasks Completed (Completed / Total)
+Status
+Number of Non-Routines
+View NRs button
+Progress Display
+
+Show:
+
+Progress Bar (Green)
++ percentage value
++ tasks completed format (ex: 42 / 60)
+
+Remove these tabs in Work Package details page completely:
+Workscope
+Materials
+Part Installations
+Part Removals
+Faults
+Labor Summary
+Tools
+10. Non-Routine Navigation
+
+In each Work Package row add:
+
+View NRs
+
+This should navigate to Non-Routines filtered only for that Work Package.
+
+11. Invoices Page Simplification
+
+Remove these fields:
+
+Labor
+Materials
+Non-Routine
+
+Also remove:
+
+WP Details button
+
+Invoices should show only high-level invoice information.
+12. Remove Reports page from the side navigation.
+
+13. Functional Safety Rule
+
+Important constraint:
+
+Do NOT modify or break:
+
+Backend logic
+
+Data structures
+
+Existing APIs
+
+Existing authentication logic
+
+Only modify:
+
+UI layout
+
+Role-based visibility
+
+Labels
+
+Status color styles
+
+Table columns

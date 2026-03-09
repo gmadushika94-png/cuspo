@@ -32,10 +32,20 @@ export default function WorkPackages() {
 }
 
 function WorkPackageRow({ wp }: { wp: WorkPackage }) {
+  const getStatusLabel = (status: WPStatus) => {
+    if (status === 'In Work' || status === 'IN WORK') return 'ON TRACK';
+    return status;
+  };
+
   const getStatusColor = (status: WPStatus) => {
-    switch (status) {
+    const label = getStatusLabel(status);
+    const formattedStatus = label.replace(/\s+/g, '_').toUpperCase();
+    if (formattedStatus === 'IN_WORK') return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+    if (formattedStatus === 'ON_TRACK') return 'bg-green-500/10 text-green-500 border-green-500/20';
+    if (formattedStatus === 'DELAYED') return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
+    if (formattedStatus === 'CRITICAL') return 'bg-red-500/10 text-red-500 border-red-500/20';
+    switch (label) {
       case 'Committed': return 'bg-muted text-muted-foreground border-border';
-      case 'In Work': return 'bg-primary/10 text-primary hover:bg-primary/20 border-primary/20';
       case 'Completed': return 'bg-success/10 text-success hover:bg-success/20 border-success/20';
       case 'Closed': return 'bg-secondary text-secondary-foreground';
       default: return 'bg-muted text-muted-foreground';
@@ -63,15 +73,25 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
 
           <div className="w-48 hidden md:block space-y-2">
             <div className="flex justify-between text-xs">
-              <span>Overall Progress</span>
+              <span>Tasks: {wp.tasks.completed} / {wp.tasks.total}</span>
               <span className="font-mono">{wp.progress}%</span>
             </div>
-            <Progress value={wp.progress} className="h-2" />
+            <Progress value={wp.progress} className="h-2" indicatorClassName="bg-green-500" />
           </div>
 
-          <Badge variant="outline" className={getStatusColor(wp.status)}>
-            {wp.status}
-          </Badge>
+          <div className="flex flex-col gap-2 items-end">
+            <Badge variant="outline" className={getStatusColor(wp.status)}>
+              {getStatusLabel(wp.status)}
+            </Badge>
+            {wp.tasks.nr > 0 && (
+              <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20">
+                {wp.tasks.nr} NRs
+              </Badge>
+            )}
+            <Button variant="ghost" size="sm" className="h-7 text-xs px-2" onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/non-routines?wp=${wp.id}`; }}>
+              View NRs
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </Link>
@@ -82,6 +102,26 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
   const wpNRs = MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id);
   const pendingNRs = wpNRs.filter(nr => nr.approvalStatus === 'Pending').length;
   const openNRs = wpNRs.filter(nr => nr.executionStatus === 'Open' || nr.executionStatus === 'In Work').length;
+
+  const getStatusLabel = (status: WPStatus) => {
+    if (status === 'In Work' || status === 'IN WORK') return 'ON TRACK';
+    return status;
+  };
+
+  const getStatusColor = (status: WPStatus) => {
+    const label = getStatusLabel(status);
+    const formattedStatus = label.replace(/\s+/g, '_').toUpperCase();
+    if (formattedStatus === 'IN_WORK') return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+    if (formattedStatus === 'ON_TRACK') return 'bg-green-500/10 text-green-500 border-green-500/20';
+    if (formattedStatus === 'DELAYED') return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
+    if (formattedStatus === 'CRITICAL') return 'bg-red-500/10 text-red-500 border-red-500/20';
+    switch (label) {
+      case 'Committed': return 'bg-muted text-muted-foreground border-border';
+      case 'Completed': return 'bg-success/10 text-success hover:bg-success/20 border-success/20';
+      case 'Closed': return 'bg-secondary text-secondary-foreground';
+      default: return 'bg-muted text-muted-foreground';
+    }
+  };
 
   return (
     <AppShell title={`Work Package: ${wp.id}`}>
@@ -98,8 +138,8 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h1 className="text-3xl font-heading font-bold text-foreground">{wp.title}</h1>
-              <Badge className="text-sm px-3" variant="outline">
-                {wp.status}
+              <Badge className={`text-sm px-3 ${getStatusColor(wp.status)}`} variant="outline">
+                {getStatusLabel(wp.status)}
               </Badge>
             </div>
             <div className="flex items-center gap-4 mt-2 text-muted-foreground">
@@ -121,7 +161,7 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 <div className="text-2xl font-heading font-bold">{wp.progress}%</div>
                 <div className="text-sm text-muted-foreground mb-1">{wp.tasks.completed} / {wp.tasks.total} Tasks Complete</div>
               </div>
-              <Progress value={wp.progress} className="h-1.5 mt-3" />
+              <Progress value={wp.progress} className="h-1.5 mt-3" indicatorClassName="bg-green-500" />
             </CardContent>
           </Card>
           
@@ -136,296 +176,14 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                   <div className="text-sm font-medium text-warning">{pendingNRs} Pending Approval</div>
                 </div>
               </div>
-              <Link href="/non-routines">
+              <Link href={`/non-routines?wp=${wp.id}`}>
                 <Button variant="link" className="px-0 h-auto text-xs mt-2">Go to NR List →</Button>
               </Link>
             </CardContent>
           </Card>
         </div>
 
-        {/* Operational Tabs */}
-        <Tabs defaultValue="workscope" className="w-full">
-          <TabsList className="flex w-full overflow-x-auto bg-muted/20 border-b border-border/50 h-auto p-0 rounded-none justify-start">
-            <TabsTrigger value="workscope" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3">Workscope</TabsTrigger>
-            <TabsTrigger value="materials" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3">Materials</TabsTrigger>
-            <TabsTrigger value="installations" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3">Part Installations</TabsTrigger>
-            <TabsTrigger value="removals" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3">Part Removals</TabsTrigger>
-            <TabsTrigger value="faults" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3">Faults</TabsTrigger>
-            <TabsTrigger value="labor" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3">Labor Summary</TabsTrigger>
-            <TabsTrigger value="tools" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3">Tools</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="workscope" className="mt-6">
-            <Card className="card-technical overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Priority</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Scheduled Start</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Scheduled End</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(wp.workscope || []).map((item, idx) => (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                        <td className="px-4 py-3 font-mono text-primary font-medium">{item.barcode}</td>
-                        <td className="px-4 py-3 font-medium">{item.name}</td>
-                        <td className="px-4 py-3"><Badge variant="outline">{item.status}</Badge></td>
-                        <td className="px-4 py-3"><Badge variant="secondary" className="opacity-80">{item.priority}</Badge></td>
-                        <td className="px-4 py-3 text-muted-foreground">{item.start}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{item.end}</td>
-                      </tr>
-                    ))}
-                    {(!wp.workscope || wp.workscope.length === 0) && (
-                      <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No workscope tasks populated.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="materials" className="mt-6">
-            <Card className="card-technical overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Quantity</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Serial Number</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Batch Number</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Required Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(wp.materials || []).map((item, idx) => (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                        <td className="px-4 py-3 font-mono text-primary font-medium">{item.barcode}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{item.taskName}</td>
-                        <td className="px-4 py-3 font-mono">{item.qty}</td>
-                        <td className="px-4 py-3 font-medium">{item.part}</td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.serial || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.batch || '-'}</td>
-                        <td className="px-4 py-3">{item.reqDate}</td>
-                      </tr>
-                    ))}
-                    {(!wp.materials || wp.materials.length === 0) && (
-                      <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">No materials populated.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="installations" className="mt-6">
-            <Card className="card-technical overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Sched Action</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Group Code</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Number</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Serial / Batch</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(wp.partInstallations || []).map((item, idx) => (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                        <td className="px-4 py-3 font-mono text-primary font-medium">{item.barcode}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{item.taskName}</td>
-                        <td className="px-4 py-3"><Badge variant="outline">{item.status}</Badge></td>
-                        <td className="px-4 py-3"><Badge variant="secondary" className="opacity-80">{item.sched}</Badge></td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.group}</td>
-                        <td className="px-4 py-3 font-medium">{item.partName}</td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.partNo}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{item.serial || item.batch}</td>
-                      </tr>
-                    ))}
-                    {(!wp.partInstallations || wp.partInstallations.length === 0) && (
-                      <tr>
-                        <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">No installations populated.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </TabsContent>
-
-           <TabsContent value="removals" className="mt-6">
-            <Card className="card-technical overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Group Code</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part Number</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Serial / Batch</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(wp.partRemovals || []).map((item, idx) => (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                        <td className="px-4 py-3 font-mono text-primary font-medium">{item.barcode}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{item.taskName}</td>
-                        <td className="px-4 py-3"><Badge variant="outline">{item.status}</Badge></td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.group}</td>
-                        <td className="px-4 py-3 font-medium">{item.partName}</td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.partNo}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{item.serial || item.batch}</td>
-                      </tr>
-                    ))}
-                    {(!wp.partRemovals || wp.partRemovals.length === 0) && (
-                      <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">No removals populated.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="faults" className="mt-6">
-            <Card className="card-technical overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Barcode</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Failed System (ATA)</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found During</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found On</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(wp.faults || []).map((item, idx) => (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                        <td className="px-4 py-3 font-mono text-primary font-medium">{item.barcode}</td>
-                        <td className="px-4 py-3 font-medium">{item.name}</td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.system}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{item.foundDuring}</td>
-                        <td className="px-4 py-3">{item.foundOn}</td>
-                        <td className="px-4 py-3"><Badge variant="outline">{item.status}</Badge></td>
-                      </tr>
-                    ))}
-                    {(!wp.faults || wp.faults.length === 0) && (
-                      <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No faults populated.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="labor" className="mt-6">
-            <Card className="card-technical overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Skill</th>
-                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Scheduled Hours</th>
-                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Actual Hours</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(wp.laborSummary || []).map((item, idx) => (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                        <td className="px-4 py-3 font-medium">{item.skill}</td>
-                        <td className="px-4 py-3 text-right font-mono">{item.sched.toLocaleString()}</td>
-                        <td className="px-4 py-3 text-right font-mono">{item.actual.toLocaleString()}</td>
-                      </tr>
-                    ))}
-                    {wp.laborSummary && wp.laborSummary.length > 0 && (
-                      <tr className="bg-muted/10 font-bold">
-                        <td className="px-4 py-4 uppercase text-xs tracking-wider">Σ Totals</td>
-                        <td className="px-4 py-4 text-right font-mono">
-                          {wp.laborSummary.reduce((acc, curr) => acc + curr.sched, 0).toLocaleString()}
-                        </td>
-                        <td className="px-4 py-4 text-right font-mono">
-                          {wp.laborSummary.reduce((acc, curr) => acc + curr.actual, 0).toLocaleString()}
-                        </td>
-                      </tr>
-                    )}
-                    {(!wp.laborSummary || wp.laborSummary.length === 0) && (
-                      <tr>
-                        <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">No labor summary populated.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="tools" className="mt-6">
-            <Card className="card-technical overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task ID</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Task Name</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Group</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Tool / Equipment</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Part No</th>
-                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Allocated Hrs</th>
-                      <th scope="col" className="px-4 py-3 font-medium text-right" tabIndex={0} aria-sort="none">Actual Hrs</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Checkout Status</th>
-                      <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Checked Out To</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(wp.tools || []).map((item, idx) => (
-                      <tr key={idx} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                        <td className="px-4 py-3 font-mono text-primary text-xs">{item.taskId}</td>
-                        <td className="px-4 py-3 text-muted-foreground text-xs" title={item.taskName}>{item.taskName.substring(0, 20)}...</td>
-                        <td className="px-4 py-3 text-xs" title={item.desc}>{item.group}</td>
-                        <td className="px-4 py-3 font-medium">{item.tool}</td>
-                        <td className="px-4 py-3 font-mono text-xs">{item.partNo}</td>
-                        <td className="px-4 py-3 font-mono text-right">{item.alloc}</td>
-                        <td className="px-4 py-3 font-mono text-right">{item.act}</td>
-                        <td className="px-4 py-3"><Badge variant="outline" className={item.checkout === 'CHECKED OUT' ? 'bg-primary/10 text-primary border-primary/20' : ''}>{item.checkout}</Badge></td>
-                        <td className="px-4 py-3 text-muted-foreground">{item.user}</td>
-                      </tr>
-                    ))}
-                    {(!wp.tools || wp.tools.length === 0) && (
-                      <tr>
-                        <td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">No tools populated.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        {/* Operational Tabs removed per request */}
       </div>
     </AppShell>
   );

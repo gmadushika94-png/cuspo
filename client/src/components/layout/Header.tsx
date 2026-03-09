@@ -62,7 +62,6 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
         <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight hidden lg:block">{title}</h1>
       </div>
       
-      {/* Top Header Navigation per user prompt */}
       <div className="hidden lg:flex items-center gap-1 mx-4">
         {ctx?.userRole === 'MRO Admin' && (
           <DropdownMenu>

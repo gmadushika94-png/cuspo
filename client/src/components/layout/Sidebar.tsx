@@ -11,7 +11,7 @@ const navigation = [
   { name: 'Work Packages', href: '/work-packages', icon: Plane },
   { name: 'Non-Routines', href: '/non-routines', icon: ClipboardList },
   { name: 'Invoices', href: '/invoices', icon: DollarSign },
-  { name: 'Reports', href: '/reports', icon: FileText },
+  { name: 'Reports', href: '/reports', icon: FileText, hidden: true },
   { name: 'Help', href: '/help', icon: HelpCircle },
 ];
 
@@ -40,6 +40,7 @@ export function Sidebar() {
           <div className="text-[10px] font-mono uppercase tracking-wider text-white/50 mb-2 px-2">Operational Portal</div>
           <nav className="space-y-1">
             {navigation.map((item) => {
+              if (item.hidden) return null;
               if (item.role && item.role !== ctx?.userRole) return null;
               const isActive = location === item.href || (item.href !== '/' && location.startsWith(item.href));
               return (

@@ -10,7 +10,16 @@ export default function CustomersOverview() {
 
   const getStatusBadgeColor = (status: string) => {
     const formattedStatus = status.replace(/\s+/g, '_').toUpperCase();
+    if (formattedStatus === 'IN_WORK') return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+    if (formattedStatus === 'ON_TRACK') return 'bg-green-500/10 text-green-500 border-green-500/20';
+    if (formattedStatus === 'DELAYED') return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
+    if (formattedStatus === 'CRITICAL') return 'bg-red-500/10 text-red-500 border-red-500/20';
     return `status-${formattedStatus} border-transparent`;
+  };
+
+  const getStatusLabel = (status: string) => {
+    if (status === 'IN WORK') return 'ON TRACK';
+    return status;
   };
 
   const getCustomerLogo = (id: string) => {
@@ -69,7 +78,6 @@ export default function CustomersOverview() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Customer</th>
                   <th className="px-4 py-3 font-medium">Work Packages</th>
-                  <th className="px-4 py-3 font-medium">Contracts</th>
                   <th className="px-4 py-3 font-medium">Invoices</th>
                   <th className="px-4 py-3 font-medium">Aircraft</th>
                 </tr>
@@ -98,7 +106,6 @@ export default function CustomersOverview() {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-4 font-mono text-primary">{cust.stats.contract}</td>
                     <td className="px-4 py-4 font-mono text-warning">{cust.stats.invoices}</td>
                     <td className="px-4 py-4 font-mono">{cust.stats.ac} AC</td>
                   </tr>
@@ -106,7 +113,6 @@ export default function CustomersOverview() {
                 <tr className="bg-muted/20 font-bold border-t-2 border-border">
                   <td className="px-4 py-3 pl-12">TOTAL</td>
                   <td className="px-4 py-3 font-mono">{getTotal('wp')} WP</td>
-                  <td className="px-4 py-3 font-mono text-primary">¥950M</td>
                   <td className="px-4 py-3 font-mono text-warning">¥300M</td>
                   <td className="px-4 py-3 font-mono">{getTotal('ac')} AC</td>
                 </tr>
@@ -126,7 +132,6 @@ export default function CustomersOverview() {
                   <div>
                     <CardTitle className="text-xl">{cust.name}</CardTitle>
                     <div className="flex gap-4 text-xs text-muted-foreground mt-2 font-mono">
-                      <span>Contracts: {cust.stats.contract}</span>
                       <span>Invoices: {cust.stats.invoices}</span>
                     </div>
                   </div>
@@ -146,8 +151,8 @@ export default function CustomersOverview() {
                           <span className="font-heading font-bold text-lg">{ac.reg}</span>
                           <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded">{ac.type}</span>
                         </div>
-                        <Badge className={`${getStatusBadgeColor(ac.status)} ${ac.status === 'AOG' ? 'aog-pulse' : ''} shadow-none`}>
-                          {ac.status}
+                        <Badge className={`${getStatusBadgeColor(getStatusLabel(ac.status))} ${ac.status === 'AOG' ? 'aog-pulse' : ''} shadow-none`}>
+                          {getStatusLabel(ac.status)}
                         </Badge>
                       </div>
                       
@@ -160,7 +165,7 @@ export default function CustomersOverview() {
                         <div className="flex items-center gap-2">
                           <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden">
                             <div 
-                              className="h-full bg-primary" 
+                              className="h-full bg-green-500" 
                               style={{ width: `${ac.progress}%` }}
                             />
                           </div>

@@ -4,8 +4,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MOCK_DATA } from "@/lib/mockData";
 import { DollarSign, CheckCircle2, Download, ExternalLink, XCircle, Clock } from "lucide-react";
+import { useContext } from "react";
+import { AppContext } from "@/App";
 
 export default function Invoices() {
+  const ctx = useContext(AppContext);
+  
+  const invoices = MOCK_DATA.invoices.filter(inv => {
+    if (ctx?.userRole === 'MRO Admin') {
+      if (ctx?.activeCustomer === 'ana') return inv.id.includes('ANA');
+      if (ctx?.activeCustomer === 'peach') return inv.id.includes('PEACH') || false; // Mocking others as empty if no match
+      return false; // Assuming MOCK_DATA only has ANA for now based on current mock
+    }
+    return inv.id.includes('ANA'); // Default for Customer role
+  });
+
   return (
     <AppShell title="Invoicing Workflow">
       <div className="space-y-6">
@@ -47,7 +60,7 @@ export default function Invoices() {
 
         <h2 className="text-xl font-heading font-semibold mt-8 mb-4">Pending Invoices</h2>
         <div className="space-y-4">
-          {MOCK_DATA.invoices.map((inv) => (
+          {invoices.map((inv) => (
             <Card key={inv.id} className="card-technical overflow-hidden border-l-4 border-l-destructive">
               <CardContent className="p-0">
                 <div className="p-4 border-b border-border/50 bg-muted/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -66,27 +79,10 @@ export default function Invoices() {
                   </div>
                 </div>
                 <div className="p-4 bg-background flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                  <div className="grid grid-cols-3 gap-6 text-sm flex-1 w-full">
-                    <div className="flex flex-col">
-                      <span className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Labor</span>
-                      <span className="font-mono font-semibold text-base">¥{(inv.laborAmount / 1000000).toFixed(1)}M</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Materials</span>
-                      <span className="font-mono font-semibold text-base">¥{(inv.materialAmount / 1000000).toFixed(1)}M</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Non-Routine</span>
-                      <span className="font-mono font-semibold text-base">¥{(inv.nrAmount / 1000000).toFixed(1)}M</span>
-                    </div>
-                  </div>
-                  
-                  <div className="flex flex-wrap gap-3 justify-end w-full md:w-auto">
+                  {/* Simplified Invoice Fields */}
+                  <div className="flex flex-wrap gap-3 justify-end w-full md:w-auto ml-auto">
                     <Button variant="outline" className="gap-2 border-border/50">
                       <Download className="w-4 h-4" /> PDF
-                    </Button>
-                    <Button variant="outline" className="gap-2 border-border/50">
-                      <ExternalLink className="w-4 h-4" /> WP Details
                     </Button>
                     <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10">
                       <XCircle className="w-4 h-4" /> Reject
