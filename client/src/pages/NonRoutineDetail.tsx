@@ -134,7 +134,7 @@ export default function NonRoutineDetail() {
                      </div>
                      <div className="flex justify-between font-medium">
                        <span className="text-foreground">Cap Exceedance:</span> 
-                       <span className="text-destructive font-mono text-base">{appliedRule.capType === 'Free Price Cap' ? `¥${(nr.capExceededAmount || Math.round(nr.estimatedCost * 0.15)).toLocaleString()}` : `${Math.round(nr.estimatedLaborImpact * 0.15)} ${appliedRule.unit}`}</span>
+                       <span className="text-destructive font-mono text-base">{appliedRule.capType === 'Free Price Cap' ? `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}` : `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} ${appliedRule.unit}`}</span>
                      </div>
                      <div className="flex justify-between mt-2 border-t border-border pt-2"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
                    </div>
