@@ -114,28 +114,6 @@ export default function NonRoutineDetail() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-               <div className="flex items-center gap-4 p-4 rounded-md border border-border bg-muted/10">
-                 <div className="p-3 rounded-full bg-primary/10 text-primary">
-                   <DollarSign className="w-6 h-6" />
-                 </div>
-                 <div>
-                   <p className="text-sm text-muted-foreground font-medium">Estimated Cost</p>
-                   <p className="text-2xl font-mono font-bold">${nr.estimatedCost.toLocaleString()}</p>
-                 </div>
-               </div>
-
-               {nr.capExceededAmount !== undefined && nr.capExceededAmount > 0 && (
-                 <div className="flex items-center gap-4 p-4 mt-4 rounded-md border border-destructive/20 bg-destructive/5">
-                   <div className="p-3 rounded-full bg-destructive/10 text-destructive">
-                     <Activity className="w-6 h-6" />
-                   </div>
-                   <div>
-                     <p className="text-sm text-muted-foreground font-medium">Cap Exceeded Amount</p>
-                     <p className="text-xl font-mono font-bold text-destructive">¥{nr.capExceededAmount.toLocaleString()}</p>
-                   </div>
-                 </div>
-               )}
-
                {appliedRule && (
                  <div className="p-4 border border-border rounded-md bg-background">
                    <p className="text-sm font-medium mb-3">Contract Cap Application</p>
@@ -150,23 +128,20 @@ export default function NonRoutineDetail() {
                        <span>Cap Value:</span> 
                        <span className="text-foreground font-mono">{appliedRule.capType === 'Free Price Cap' ? `¥${appliedRule.total.toLocaleString()}` : `${appliedRule.total.toLocaleString()} ${appliedRule.unit}`}</span>
                      </div>
-                     <div className="flex justify-between">
-                       <span>Cap Exceedance:</span> 
-                       <span className="text-foreground font-mono">{appliedRule.capType === 'Free Price Cap' ? `¥${(appliedRule.total * 0.15).toLocaleString()}` : `${Math.round(appliedRule.total * 0.15).toLocaleString()} ${appliedRule.unit}`}</span>
+                     <div className="flex justify-between font-medium">
+                       <span className="text-foreground">{appliedRule.capType === 'Free Price Cap' ? 'Estimated Price:' : 'Estimated Hours:'}</span> 
+                       <span className="text-primary font-mono text-base">{appliedRule.capType === 'Free Price Cap' ? `¥${nr.estimatedCost.toLocaleString()}` : `${nr.estimatedLaborImpact} Hours`}</span>
                      </div>
-                     <div className="flex justify-between"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
-                     
-                     <div className="mt-3 pt-3 border-t border-border">
-                       <div className="flex justify-between font-medium">
-                         <span className="text-foreground">Estimated Labor:</span> 
-                         <span className="text-primary">{nr.estimatedLaborImpact} Hours</span>
-                       </div>
+                     <div className="flex justify-between font-medium">
+                       <span className="text-foreground">Cap Exceedance:</span> 
+                       <span className="text-destructive font-mono text-base">{appliedRule.capType === 'Free Price Cap' ? `¥${(nr.capExceededAmount || Math.round(nr.estimatedCost * 0.15)).toLocaleString()}` : `${Math.round(nr.estimatedLaborImpact * 0.15)} ${appliedRule.unit}`}</span>
                      </div>
+                     <div className="flex justify-between mt-2 border-t border-border pt-2"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
                    </div>
                  </div>
                )}
 
-               <div className="pt-4 border-t border-border">
+               <div className="pt-2 border-t border-border">
                  <p className="text-sm font-medium flex items-center gap-2 mb-1">
                    <Calendar className="w-4 h-4 text-muted-foreground" /> Schedule Constraint
                  </p>
