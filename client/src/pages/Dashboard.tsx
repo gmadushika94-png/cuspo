@@ -199,31 +199,44 @@ export default function Dashboard() {
                           <table className="w-full text-sm text-left">
                             <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
                               <tr>
-                                <th className="px-4 py-2 font-medium">Approval Type</th>
-                                <th className="px-4 py-2 font-medium">Description</th>
-                                <th className="px-4 py-2 font-medium">Est. Cost</th>
-                                <th className="px-4 py-2 font-medium text-right">Status</th>
+                                <th className="px-4 py-2 font-medium">Action Type</th>
+                                <th className="px-4 py-2 font-medium">Priority</th>
+                                <th className="px-4 py-2 font-medium text-center">Status</th>
+                                <th className="px-4 py-2 font-medium text-right">Action</th>
                               </tr>
                             </thead>
                             <tbody>
-                              {MOCK_DATA.nonRoutines
-                                .filter(nr => nr.workPackageId === wp.id && nr.approvalStatus === 'Pending')
-                                .map((nr, idx) => (
+                              {MOCK_DATA.actionItems
+                                .filter(act => act.workPackageId === wp.id && act.status === 'Pending')
+                                .map((act, idx) => (
                                 <tr key={idx} className="border-b border-border/50 last:border-0 hover:bg-muted/10">
-                                  <td className="px-4 py-2 font-medium">{nr.approvalType || 'NR Estimate'}</td>
-                                  <td className="px-4 py-2 max-w-[200px] truncate" title={nr.description}>{nr.description}</td>
-                                  <td className="px-4 py-2 font-mono">¥{nr.estimatedCost.toLocaleString()}</td>
+                                  <td className="px-4 py-2 font-medium">{act.type}</td>
+                                  <td className="px-4 py-2">
+                                    <Badge variant="outline" className={`text-[10px] ${
+                                      act.priority === 'High' ? 'bg-destructive/10 text-destructive border-destructive/30' : 
+                                      act.priority === 'Medium' ? 'bg-warning/10 text-warning-foreground border-warning/30' : 
+                                      'bg-muted text-muted-foreground'
+                                    }`}>
+                                      {act.priority}
+                                    </Badge>
+                                  </td>
+                                  <td className="px-4 py-2 text-center">
+                                    <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30 text-[10px]">Pending</Badge>
+                                  </td>
                                   <td className="px-4 py-2 text-right">
                                     <div className="flex items-center justify-end gap-2">
-                                      <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30 text-[10px]">Pending</Badge>
-                                      <Link href={`/non-routines?id=${nr.id}`}>
+                                      {act.type === 'NR Approval' && act.relatedItemId ? (
+                                        <Link href={`/non-routines/${act.relatedItemId}`}>
+                                          <Button size="sm" variant="ghost" className="h-7 px-2 text-xs hover:text-primary">Review</Button>
+                                        </Link>
+                                      ) : (
                                         <Button size="sm" variant="ghost" className="h-7 px-2 text-xs hover:text-primary">Review</Button>
-                                      </Link>
+                                      )}
                                     </div>
                                   </td>
                                 </tr>
                               ))}
-                              {MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id && nr.approvalStatus === 'Pending').length === 0 && (
+                              {MOCK_DATA.actionItems.filter(act => act.workPackageId === wp.id && act.status === 'Pending').length === 0 && (
                                 <tr><td colSpan={4} className="px-4 py-3 text-center text-muted-foreground text-xs">No pending approvals</td></tr>
                               )}
                             </tbody>

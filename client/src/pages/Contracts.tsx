@@ -92,18 +92,9 @@ export default function Contracts() {
                                <div className="flex-1 md:max-w-md w-full">
                                  <div className="flex justify-between items-end mb-2">
                                    <div>
-                                     <p className="text-xs text-muted-foreground">Consumed Value</p>
-                                     <p className="font-mono text-lg font-bold">{prefix}{rule.consumed.toLocaleString()}</p>
-                                   </div>
-                                   <div className="text-right">
                                      <p className="text-xs text-muted-foreground">Total Cap</p>
-                                     <span className="text-sm text-muted-foreground font-mono"> {prefix}{rule.total.toLocaleString()} {!isPrice && rule.unit}</span>
+                                     <p className="font-mono text-lg font-bold">{prefix}{rule.total.toLocaleString()} {!isPrice && rule.unit}</p>
                                    </div>
-                                 </div>
-                                 <Progress value={pct} className="h-2.5 bg-muted" indicatorClassName={getCapColor(pct)} />
-                                 <div className="flex justify-between mt-1.5">
-                                   <p className="text-xs font-mono text-muted-foreground">{pct}% utilized</p>
-                                   <p className="text-xs font-mono text-muted-foreground">Remaining: {prefix}{(rule.total - rule.consumed).toLocaleString()}</p>
                                  </div>
                                </div>
                              </div>

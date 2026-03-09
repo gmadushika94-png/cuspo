@@ -78,7 +78,8 @@ export interface NonRoutine {
   scheduledEndDate: string;
   executionStatus: 'Open' | 'In Work' | 'Closed';
   approvalStatus: 'Pending' | 'Approved' | 'Rejected';
-  approvalType?: 'NR Estimate' | 'Material Cap Exceedance';
+  approvalType?: 'NR Estimate' | 'Material Cap Exceedance' | 'Quantity Cap Exceeded';
+  approvalNote?: string;
   partDetails?: {
     name: string;
     number: string;

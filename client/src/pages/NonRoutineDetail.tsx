@@ -2,6 +2,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { MOCK_DATA } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +16,7 @@ export default function NonRoutineDetail() {
 
   const originalNr = MOCK_DATA.nonRoutines.find(n => n.id === id);
   const [nr, setNr] = useState(originalNr);
+  const [note, setNote] = useState("");
   
   if (!nr) {
     return (
@@ -40,12 +42,23 @@ export default function NonRoutineDetail() {
   }
 
   const handleApprove = () => {
-    setNr({...nr, approvalStatus: 'Approved'});
+    setNr({...nr, approvalStatus: 'Approved', approvalNote: note});
+    // In a real app we would update the global store here too
+    const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === nr.id);
+    if(index > -1) {
+      MOCK_DATA.nonRoutines[index].approvalStatus = 'Approved';
+      MOCK_DATA.nonRoutines[index].approvalNote = note;
+    }
     toast({ title: "NR Approved", description: `${nr.id} has been approved.`, variant: "default" });
   };
 
   const handleReject = () => {
-    setNr({...nr, approvalStatus: 'Rejected'});
+    setNr({...nr, approvalStatus: 'Rejected', approvalNote: note});
+    const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === nr.id);
+    if(index > -1) {
+      MOCK_DATA.nonRoutines[index].approvalStatus = 'Rejected';
+      MOCK_DATA.nonRoutines[index].approvalNote = note;
+    }
     toast({ title: "NR Rejected", description: `${nr.id} has been rejected.`, variant: "destructive" });
   };
 
@@ -184,13 +197,26 @@ export default function NonRoutineDetail() {
         </div>
 
         {nr.approvalStatus === 'Pending' && (
-          <div className="flex justify-end gap-4 pt-4 border-t border-border/50">
-            <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={handleReject}>
-              <XCircle className="w-5 h-5 mr-2" /> Reject
-            </Button>
-            <Button size="lg" className="bg-success hover:bg-success/90 text-white" onClick={handleApprove}>
-              <CheckCircle2 className="w-5 h-5 mr-2" /> Approve
-            </Button>
+          <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
+            <div className="space-y-2">
+              <label htmlFor="approval-note" className="text-sm font-medium">Approval/Rejection Note</label>
+              <Textarea 
+                id="approval-note"
+                placeholder="Enter any notes or conditions for approval/rejection..."
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className="resize-none"
+                rows={3}
+              />
+            </div>
+            <div className="flex justify-end gap-4">
+              <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={handleReject}>
+                <XCircle className="w-5 h-5 mr-2" /> Reject
+              </Button>
+              <Button size="lg" className="bg-success hover:bg-success/90 text-white" onClick={handleApprove}>
+                <CheckCircle2 className="w-5 h-5 mr-2" /> Approve
+              </Button>
+            </div>
           </div>
         )}
       </div>
