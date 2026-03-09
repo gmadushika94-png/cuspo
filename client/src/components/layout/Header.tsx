@@ -1,4 +1,4 @@
-import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown, BarChart3, Users, FileText, DollarSign, HelpCircle, LogOut } from "lucide-react";
+import { Bell, Search, Menu, Globe, Settings as SettingsIcon, Sun, Moon, Contrast, Type, Activity, RefreshCcw, ChevronDown, BarChart3, Users, FileText, DollarSign, HelpCircle, LogOut, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useContext } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
