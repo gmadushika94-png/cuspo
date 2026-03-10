@@ -10,7 +10,7 @@ import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import { AppContext } from "@/App";
-import { useContext } from "react";
+import React, { useContext } from "react";
 
 export default function Dashboard() {
   const ctx = useContext(AppContext);
