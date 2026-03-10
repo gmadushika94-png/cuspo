@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ALL_CUSTOMERS } from "@/lib/mockData";
+import { ALL_CUSTOMERS, MOCK_DATA } from "@/lib/mockData";
 import { Plane, Users, DollarSign, Activity, AlertTriangle, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
@@ -20,6 +20,31 @@ export default function CustomersOverview() {
   const getStatusLabel = (status: string) => {
     if (status === 'IN WORK') return 'ON TRACK';
     return status;
+  };
+
+  const getMostUrgentWPsPerAircraft = (customerId: string) => {
+    const customerName = ALL_CUSTOMERS.find(c => c.id === customerId)?.name;
+    const wps = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === customerName);
+    
+    const byReg = wps.reduce((acc, wp) => {
+      const reg = wp.aircraft.registration;
+      if (!acc[reg]) acc[reg] = [];
+      acc[reg].push(wp);
+      return acc;
+    }, {} as Record<string, typeof wps>);
+    
+    return Object.values(byReg).map(aircraftWPs => {
+      return aircraftWPs.sort((a, b) => {
+        const aDelayed = a.status === 'DELAYED';
+        const bDelayed = b.status === 'DELAYED';
+        if (aDelayed && !bDelayed) return -1;
+        if (!aDelayed && bDelayed) return 1;
+        if (aDelayed && bDelayed) {
+          return (b.delayDays || 0) - (a.delayDays || 0);
+        }
+        return (a.daysRemaining || 0) - (b.daysRemaining || 0);
+      })[0];
+    });
   };
 
   const getCustomerLogo = (id: string) => {
@@ -144,42 +169,42 @@ export default function CustomersOverview() {
               </CardHeader>
               <CardContent className="p-0 flex-1">
                 <div className="divide-y divide-border/50">
-                  {cust.fleet.map((ac, idx) => (
+                  {getMostUrgentWPsPerAircraft(cust.id).map((wp, idx) => (
                     <div key={idx} className="p-4 hover:bg-muted/5 flex flex-col gap-2">
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
-                          <span className="font-heading font-bold text-lg">{ac.reg}</span>
-                          <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded">{ac.type}</span>
+                          <span className="font-heading font-bold text-lg">{wp.aircraft.registration}</span>
+                          <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded">{wp.aircraft.type}</span>
                         </div>
-                        <Badge className={`${getStatusBadgeColor(getStatusLabel(ac.status))} ${ac.status === 'AOG' ? 'aog-pulse' : ''} shadow-none`}>
-                          {getStatusLabel(ac.status)}
+                        <Badge className={`${getStatusBadgeColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''} shadow-none`}>
+                          {getStatusLabel(wp.status)}
                         </Badge>
                       </div>
                       
                       <div className="flex flex-col gap-2 mt-2">
                         <div className="flex justify-between text-sm items-center">
                           <div>
-                            <span className="font-medium text-foreground">{ac.wpId}</span>
+                            <span className="font-medium text-foreground">{wp.id}</span>
                             <span className="text-muted-foreground mx-2">•</span>
-                            <span className="font-medium">{ac.check}</span>
+                            <span className="font-medium">{wp.title}</span>
                             <span className="text-muted-foreground mx-2">•</span>
-                            <span className="text-muted-foreground">{ac.loc}</span>
+                            <span className="text-muted-foreground">{wp.location}</span>
                           </div>
                         </div>
 
-                        {ac.status === 'DELAYED' ? (
+                        {wp.status === 'DELAYED' ? (
                           <div className="mt-1 flex flex-col gap-1">
                             <div className="text-lg font-bold text-destructive uppercase tracking-wide">
-                              {ac.delayDays} DAYS DELAYED
+                              {wp.delayDays} DAYS DELAYED
                             </div>
                             <div className="text-sm font-medium text-destructive/80">
-                              Cause: {ac.delayCause}
+                              Cause: {wp.delayCause}
                             </div>
                           </div>
                         ) : (
                           <div className="mt-1">
                             <div className="text-xl font-bold text-success uppercase tracking-wide">
-                              {ac.daysRemaining} DAYS REMAINING
+                              {wp.daysRemaining} DAYS REMAINING
                             </div>
                           </div>
                         )}
