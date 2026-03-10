@@ -22,29 +22,32 @@ export default function CustomersOverview() {
     return status;
   };
 
-  const getMostUrgentWPsPerAircraft = (customerId: string) => {
+  const getMostUrgentWPForCustomer = (customerId: string) => {
     const customerName = ALL_CUSTOMERS.find(c => c.id === customerId)?.name;
     const wps = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === customerName);
     
-    const byReg = wps.reduce((acc, wp) => {
-      const reg = wp.aircraft.registration;
-      if (!acc[reg]) acc[reg] = [];
-      acc[reg].push(wp);
-      return acc;
-    }, {} as Record<string, typeof wps>);
-    
-    return Object.values(byReg).map(aircraftWPs => {
-      return aircraftWPs.sort((a, b) => {
-        const aDelayed = a.status === 'DELAYED';
-        const bDelayed = b.status === 'DELAYED';
-        if (aDelayed && !bDelayed) return -1;
-        if (!aDelayed && bDelayed) return 1;
-        if (aDelayed && bDelayed) {
-          return (b.delayDays || 0) - (a.delayDays || 0);
-        }
-        return (a.daysRemaining || 0) - (b.daysRemaining || 0);
-      })[0];
+    if (wps.length === 0) return [];
+
+    const sorted = [...wps].sort((a, b) => {
+      const aDelayed = a.status === 'DELAYED';
+      const bDelayed = b.status === 'DELAYED';
+      
+      // Delayed WPs always bubble up to the top
+      if (aDelayed && !bDelayed) return -1;
+      if (!aDelayed && bDelayed) return 1;
+      
+      // If both are delayed, sort by highest delay days
+      if (aDelayed && bDelayed) {
+        return (b.delayDays || 0) - (a.delayDays || 0);
+      }
+      
+      // Otherwise, sort by closest end date
+      const aDays = a.daysRemaining ?? Infinity;
+      const bDays = b.daysRemaining ?? Infinity;
+      return aDays - bDays;
     });
+    
+    return [sorted[0]];
   };
 
   const getCustomerLogo = (id: string) => {
@@ -168,8 +171,11 @@ export default function CustomersOverview() {
                 </Link>
               </CardHeader>
               <CardContent className="p-0 flex-1">
+                <div className="bg-muted/30 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border/50">
+                  Most Urgent Upcoming Release
+                </div>
                 <div className="divide-y divide-border/50">
-                  {getMostUrgentWPsPerAircraft(cust.id).map((wp, idx) => (
+                  {getMostUrgentWPForCustomer(cust.id).map((wp, idx) => (
                     <div key={idx} className="p-4 hover:bg-muted/5 flex flex-col gap-2">
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
