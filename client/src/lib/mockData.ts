@@ -20,6 +20,8 @@ export interface WorkPackage {
   location: string;
   type: string; 
   aog?: boolean;
+  delayDays?: number;
+  delayCause?: string;
   tasks: {
     total: number;
     completed: number;
@@ -164,21 +166,22 @@ export const MOCK_DATA = {
       tasks: { total: 1240, completed: 1016, open: 224, nr: 2 }
     },
     {
-      id: "WP-049", title: "A-Check",
-      aircraft: { id: "JA52AN", registration: "JA52AN", type: "B737-800", operator: "ANA Group" },
-      status: "ON TRACK", progress: 30, startDate: "2024-03-05", plannedEndDate: "Mar 15", location: "Haneda", type: "A-Check", aog: false,
+      id: "WP-048", title: "Cabin Upgrade",
+      aircraft: { id: "JA804A", registration: "JA804A", type: "B787-9", operator: "ANA Group" },
+      status: "ON TRACK", progress: 30, startDate: "2024-03-05", plannedEndDate: "Mar 15", location: "Naha", type: "Modification", aog: false,
       tasks: { total: 200, completed: 60, open: 140, nr: 2 }
     },
     {
       id: "WP-046", title: "D-Check",
       aircraft: { id: "JA804P", registration: "JA804P", type: "A320neo", operator: "Peach Aviation" },
-      status: "IN WORK", progress: 45, startDate: "2024-02-25", plannedEndDate: "Mar 15", location: "Osaka", type: "D-Check", aog: false,
+      status: "DELAYED", progress: 45, startDate: "2024-02-25", plannedEndDate: "Mar 15", location: "Osaka", type: "D-Check", aog: false,
+      delayDays: 6, delayCause: "Parts shortage",
       tasks: { total: 180, completed: 81, open: 99, nr: 2 }
     },
     {
       id: "WP-050", title: "C-Check",
-      aircraft: { id: "JA805P", registration: "JA805P", type: "A320neo", operator: "Peach Aviation" },
-      status: "ON TRACK", progress: 10, startDate: "2024-03-08", plannedEndDate: "Mar 25", location: "Kansai", type: "C-Check", aog: false,
+      aircraft: { id: "JA804P", registration: "JA804P", type: "A320neo", operator: "Peach Aviation" },
+      status: "ON TRACK", progress: 10, startDate: "2024-03-08", plannedEndDate: "Mar 25", location: "Osaka", type: "C-Check", aog: false,
       tasks: { total: 400, completed: 40, open: 360, nr: 2 }
     },
     {
@@ -197,6 +200,7 @@ export const MOCK_DATA = {
       id: "WP-052", title: "Cargo C-Check",
       aircraft: { id: "JA861J", registration: "JA861J", type: "B767-300F", operator: "JAL Cargo" },
       status: "DELAYED", progress: 67, startDate: "2024-02-15", plannedEndDate: "Mar 20", location: "Narita", type: "C-Check", aog: true,
+      delayDays: 2, delayCause: "Cargo door repair",
       tasks: { total: 800, completed: 536, open: 264, nr: 4 }
     }
   ] as WorkPackage[],

@@ -1,0 +1,223 @@
+Objective
+
+Improve the portal so that customers can easily monitor aircraft maintenance by restructuring the dashboard to an aircraft-centric view, improving visibility for approvals, contract caps, materials, and delays, and ensuring the system correctly represents aircraft status when multiple work packages exist.
+
+Critical Constraint
+
+Do NOT modify:
+
+backend APIs
+
+approval workflow logic
+
+contract calculation logic
+
+authentication
+
+data models
+
+database structure
+
+routing logic
+
+Only implement:
+
+UI restructuring
+
+grouping and filtering logic
+
+additional display fields
+
+demo data adjustments
+
+visual indicators
+
+1. Change “Aircraft in Maintenance” Section to Aircraft-Level
+
+Currently the highest level displayed is Work Package.
+
+Update this section so that the highest level is Aircraft.
+
+New Structure
+Aircraft	Customer	Work Packages	Status
+JA804A	ANA	2	On Track
+JA804P	ANA	2	Delayed
+
+Each aircraft row/card should be expandable.
+
+When expanded, show the Work Packages belonging to that aircraft.
+
+Example expanded view:
+
+Aircraft: JA804P
+
+Work Package	Type	Status	Delay
+WP-1045	C-Check	Delayed	6 days
+WP-1078	Cabin Upgrade	On Track	—
+2. Aircraft Status Logic When Multiple Work Packages Exist
+
+When an aircraft has multiple work packages, the aircraft status must be derived from the work packages affecting aircraft redelivery.
+
+Aircraft Status Rules
+
+Aircraft Status =
+
+Delayed if any critical Work Package affecting aircraft redelivery is delayed
+
+On Track if all critical Work Packages are on schedule
+
+Do not modify backend logic.
+This is a display rule using existing WP status data.
+
+Aircraft Delay Display
+
+If delayed, show:
+
+delayed days
+
+delay cause
+
+source work package
+
+Example:
+
+Aircraft: JA804P
+Status: DELAYED
+6 DAYS DELAYED
+Cause: Parts shortage (C-Check WP)
+On Track Aircraft Display
+
+Show Days Remaining prominently.
+
+Example:
+
+Aircraft: JA804A
+Status: ON TRACK
+12 DAYS REMAINING
+
+Style:
+
+large number
+
+green color
+
+3. Ensure Portal Aircraft Data Consistency
+
+Ensure the same aircraft appear consistently across all sections.
+
+If two ANA aircraft appear in maintenance, they must appear in:
+
+Aircraft in Maintenance
+
+Customer Portal
+
+Non-Routine approvals
+
+Materials sections
+
+Example dataset:
+
+Aircraft	Work Package	Status
+JA804A	WP-1023	On Track
+JA804P	WP-1045	Delayed
+4. Customer Material Responsibility Section
+
+Add a new dashboard section:
+
+Customer Material Responsibility
+
+This shows parts that must be supplied by the customer.
+
+Example table:
+
+Aircraft	Work Package	Part	Part Number	Qty	Status
+JA804A	WP-1023	Hydraulic Pump	HP-44721	1	Pending from Customer
+JA804P	WP-1045	Cabin Filter	CAF-2201	4	Received
+
+Highlight:
+
+Pending from Customer
+
+Purpose: show parts delaying work due to customer supply responsibility.
+
+5. Contract Cap Aggregation (Work Package Level)
+
+Ensure contract cap usage is displayed per Work Package.This should be a section under the expanded aircract.
+
+Do not aggregate caps across individual contract line items.
+
+Caps must remain separated by type.
+
+Example:
+
+Aircraft: JA804A
+Work Package: WP-1023
+
+Cap Type	Used	Cap	Status
+Labor Cap	¥120M	¥180M	OK
+Material Cap	¥70M	¥60M	Exceeded
+
+Important:
+
+caps displayed per Work Package
+
+labor and material caps remain separate.
+Remove View Work Package button on the Aircraft card in Aircraft in Maintenance section.
+
+6. Approvals section under the expanded Aircraft in Aircraft in Maintenance section of the dashboard, that should only show NR approvals.
+
+7. Customer Inventory Visibility
+
+Add a page:
+
+Customer Inventory
+
+Customers must see their parts stored at MRO warehouses.
+
+Example table:
+
+Warehouse	Part	Part Number	Quantity	Reserved Aircraft
+Naha	Hydraulic Pump	HP-44721	2	JA804A
+Osaka	Cabin Filter	CAF-2201	10	JA804P
+
+Purpose: allow customers to track inventory stored by the MRO.
+
+8. Removed Parts Tracking
+
+Add section under the expanded aircraft since we want to view it by each aircraft:
+
+Removed Parts
+
+Example table:
+
+Aircraft	Work Package	Part	Serial Number	Removal Date	Status
+JA804A	WP-1023	Hydraulic Pump	SN-88921	10-Mar	Shipped to Customer
+JA804P	WP-1045	Brake Assembly	SN-55210	9-Mar	Awaiting Shipment
+
+Purpose: allow customers to track removed parts and return status.
+
+10. Data Realism
+
+Ensure:
+
+each section contains minimum two records
+
+aircraft and WP numbers remain consistent across the portal
+
+delay cause examples appear realistic
+
+Expected Result
+
+After implementing these updates:
+
+Dashboard becomes aircraft-centric
+
+Aircraft status reflects multi-WP situations correctly
+
+Customers see materials they must provide
+
+Contract caps remain clear at WP level
+
+NR approvals show cost and contract impact
+
+Customers see inventory and removed parts
