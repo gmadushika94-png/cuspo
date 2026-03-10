@@ -1,0 +1,229 @@
+Objective
+
+Improve the Customer Fleets in Maintenance, Aircraft in Maintenance, and Work Packages pages to reduce visual clutter, correct contract cap display, and add NR progress visibility.
+
+Critical Constraint
+
+Do NOT modify:
+
+backend APIs
+
+contract calculation logic
+
+approval workflow logic
+
+database models
+
+routing
+
+authentication
+
+Only modify:
+
+UI layout
+
+demo data
+
+display logic
+
+progress indicators
+
+All existing functionality must remain unchanged.
+
+1. Fix “Customer Fleets in Maintenance” Section (Reduce Clutter)
+
+Currently this section shows all Work Packages, which makes the board too long and difficult to read.
+
+New Display Rule
+
+Show only the Work Package with the closest Estimated End Date for each aircraft.
+
+Meaning:
+
+For each aircraft:
+
+identify all WPs belonging to that aircraft
+
+display only the WP with the earliest upcoming Estimated End Date
+
+This ensures one record per aircraft in this board.
+
+Example:
+
+If aircraft JA804A has:
+
+WP	Est End Date
+WP-1023	Mar 18
+WP-1078	Apr 10
+
+Only show:
+
+Aircraft	WP	Est End Date
+JA804A	WP-1023	Mar 18
+
+Purpose:
+
+keep dashboard concise
+
+show most urgent visit information
+
+detailed information remains accessible via View Portal
+
+2. Limit Aircraft Per Customer
+
+Currently too many aircraft appear per customer.
+
+Update demo data so that each customer has exactly 5 aircraft visible in maintenance views.
+
+Example:
+
+Customer	Aircraft Count
+ANA	5
+Peach	5
+Skymark	5
+
+This reduces visual clutter across all dashboard sections.
+
+3. Fix Contract Cap Usage Display (Aircraft in Maintenance)
+
+The Contract Cap Usage section currently shows incorrect records.
+
+Correct Data Structure
+
+Each Work Package must have exactly TWO contract cap records:
+
+Free Quantity Cap
+
+Free Price Cap
+
+No other cap types should appear.
+
+Correct Table Format
+
+Display exactly this structure:
+
+Cap Type	Used	Cap	Status
+Free Quantity Cap	3050H	3000H	Exceeded
+Free Price Cap	¥36M	¥40M	OK
+
+Rules:
+
+Cap Type values must only be:
+
+Free Quantity Cap
+
+Free Price Cap
+
+Status logic:
+
+Exceeded when Used > Cap
+
+OK when Used ≤ Cap
+
+Critical Display Rules
+
+Each Work Package must show only one Quantity Cap record and one Price Cap record.
+
+Do not display multiple cap records for the same WP.
+
+These records represent the aggregated cap values for the WP, not individual contract line items.
+
+Status Coverage Requirement
+
+Across the displayed records:
+
+At least one record must show Status = Exceeded
+
+At least one record must show Status = OK
+
+This ensures both scenarios appear in the UI.
+
+4. Ensure All Work Packages Have Data in All Sections
+
+Every Work Package must appear with data in:
+
+Contract Cap Usage
+
+Approvals
+
+Customer Material Responsibility
+
+Removed Parts
+
+Non-Routines
+
+No section should appear empty for a WP.
+
+Ensure minimum two records per section where applicable.
+
+5. Improve Work Packages Page – Add NR Progress
+
+On the Work Packages page, enhance the existing progress bar visualization.
+
+Currently:
+
+Tasks progress is shown
+
+Add similar progress tracking for Non-Routines.
+
+Updated WP Progress Display
+
+Each Work Package should display:
+
+Tasks Progress
+
+NR Progress
+
+Example:
+
+Tasks Progress
+
+Tasks: 120 / 150 completed
+[██████████░░░░] 80%
+
+NR Progress
+
+NRs: 18 / 25 completed
+[████████░░░░░░] 72%
+
+Both progress bars should appear within the Work Package row/card. use realistic numbers.
+
+6. Maintain Data Consistency
+
+Ensure the following:
+
+aircraft shown in dashboard match portal records
+
+WP numbers remain consistent across sections
+
+contract cap records appear only once per WP
+
+all WPs have NR data
+
+Expected Result
+
+After implementing these changes:
+
+Customer Fleets in Maintenance:
+
+one WP per aircraft (closest end date)
+
+shorter, clearer dashboard
+
+Aircraft in Maintenance:
+
+correct contract cap display
+
+only two cap lines per WP
+
+Work Packages page:
+
+shows both task progress and NR progress
+
+Portal overall:
+
+reduced clutter
+
+improved visibility
+
+consistent and realistic maintenance data
