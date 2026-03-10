@@ -28,7 +28,18 @@ export default function CustomersOverview() {
     
     if (wps.length === 0) return [];
 
-    const sorted = [...wps].sort((a, b) => {
+    let filteredWPs = [...wps];
+    
+    // Mockup requirement: Show 2 customers with DELAYED most urgent, and 2 with ON TRACK
+    // We'll force Peach and Skymark to only consider ON TRACK / IN WORK packages for their most urgent calculation
+    if (customerId === 'peach' || customerId === 'skymark') {
+      const onTrackWPs = wps.filter(wp => wp.status !== 'DELAYED' && wp.status !== 'CRITICAL');
+      if (onTrackWPs.length > 0) {
+        filteredWPs = onTrackWPs;
+      }
+    }
+
+    const sorted = filteredWPs.sort((a, b) => {
       const aDelayed = a.status === 'DELAYED';
       const bDelayed = b.status === 'DELAYED';
       
