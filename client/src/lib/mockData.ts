@@ -29,6 +29,10 @@ export interface WorkPackage {
     open: number;
     nr: number; 
   };
+  nrStats?: {
+    total: number;
+    completed: number;
+  };
 }
 
 export interface Invoice {

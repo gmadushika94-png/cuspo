@@ -82,12 +82,30 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
             </div>
           </div>
 
-          <div className="w-48 hidden md:block space-y-2">
-            <div className="flex justify-between text-xs">
-              <span>Tasks: {wp.tasks.completed} / {wp.tasks.total}</span>
-              <span className="font-mono">{wp.progress}%</span>
+          <div className="w-64 hidden md:flex flex-col gap-3">
+            <div className="space-y-1">
+              <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+                <span>Tasks Progress</span>
+                <span className="font-mono">{wp.progress}%</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span>Tasks: {wp.tasks.completed} / {wp.tasks.total} completed</span>
+              </div>
+              <Progress value={wp.progress} className="h-1.5" indicatorClassName="bg-green-500" />
             </div>
-            <Progress value={wp.progress} className="h-2" indicatorClassName="bg-green-500" />
+            
+            {wp.nrStats && (
+              <div className="space-y-1">
+                <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+                  <span>NR Progress</span>
+                  <span className="font-mono">{Math.round((wp.nrStats.completed / wp.nrStats.total) * 100)}%</span>
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span>NRs: {wp.nrStats.completed} / {wp.nrStats.total} completed</span>
+                </div>
+                <Progress value={(wp.nrStats.completed / wp.nrStats.total) * 100} className="h-1.5" indicatorClassName="bg-blue-500" />
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-2 items-end">
