@@ -64,18 +64,6 @@ export default function Dashboard() {
     const hasDelayed = aircraftWPs.some(wp => wp.status === 'DELAYED');
     if (hasDelayed) {
       const delayedWP = aircraftWPs.find(wp => wp.status === 'DELAYED');
-      
-      // Let's check if there's also an on track WP to show mixed info
-      const hasOnTrack = aircraftWPs.some(wp => wp.status !== 'DELAYED');
-      if (hasOnTrack) {
-        return {
-          status: 'MIXED',
-          days: delayedWP?.delayDays || 0,
-          cause: delayedWP?.delayCause || 'Unknown',
-          sourceWpId: delayedWP?.id || ''
-        };
-      }
-
       return {
         status: 'DELAYED',
         days: delayedWP?.delayDays || 0,

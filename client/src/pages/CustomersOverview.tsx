@@ -28,20 +28,26 @@ export default function CustomersOverview() {
     
     if (wps.length === 0) return [];
 
-    // Separate into delayed and on-track
-    const delayed = wps.filter(wp => wp.status === 'DELAYED').sort((a, b) => (b.delayDays || 0) - (a.delayDays || 0));
-    const onTrack = wps.filter(wp => wp.status !== 'DELAYED').sort((a, b) => (a.daysRemaining ?? Infinity) - (b.daysRemaining ?? Infinity));
+    const sorted = [...wps].sort((a, b) => {
+      const aDelayed = a.status === 'DELAYED';
+      const bDelayed = b.status === 'DELAYED';
+      
+      // Delayed WPs always bubble up to the top
+      if (aDelayed && !bDelayed) return -1;
+      if (!aDelayed && bDelayed) return 1;
+      
+      // If both are delayed, sort by highest delay days
+      if (aDelayed && bDelayed) {
+        return (b.delayDays || 0) - (a.delayDays || 0);
+      }
+      
+      // Otherwise, sort by closest end date
+      const aDays = a.daysRemaining ?? Infinity;
+      const bDays = b.daysRemaining ?? Infinity;
+      return aDays - bDays;
+    });
     
-    // Return up to 2 items: ideally one delayed and one on-track to show both statuses
-    const result = [];
-    if (delayed.length > 0) result.push(delayed[0]);
-    if (onTrack.length > 0) result.push(onTrack[0]);
-    
-    // If we don't have both types, just fill with whatever we have to show at most 2
-    if (result.length < 2 && delayed.length > 1) result.push(delayed[1]);
-    if (result.length < 2 && onTrack.length > 1) result.push(onTrack[1]);
-    
-    return result;
+    return [sorted[0]];
   };
 
   const getCustomerLogo = (id: string) => {
@@ -166,7 +172,7 @@ export default function CustomersOverview() {
               </CardHeader>
               <CardContent className="p-0 flex-1">
                 <div className="bg-muted/30 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border/50">
-                  Key Work Packages
+                  Most Urgent Upcoming Release
                 </div>
                 <div className="divide-y divide-border/50">
                   {getMostUrgentWPForCustomer(cust.id).map((wp, idx) => (
