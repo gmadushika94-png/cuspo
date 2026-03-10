@@ -71,9 +71,16 @@ export default function Dashboard() {
         sourceWpId: delayedWP?.id || ''
       };
     }
+    // Find WP with least remaining days for On Track aircraft
+    const earliestWP = aircraftWPs.reduce((prev, current) => {
+        const prevDays = prev.daysRemaining ?? Infinity;
+        const currDays = current.daysRemaining ?? Infinity;
+        return prevDays < currDays ? prev : current;
+    }, aircraftWPs[0]);
+    
     return {
       status: 'ON TRACK',
-      days: 12, // Mock remaining days
+      days: earliestWP?.daysRemaining || 0,
       cause: null,
       sourceWpId: null
     };

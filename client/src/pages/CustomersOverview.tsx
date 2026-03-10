@@ -156,21 +156,33 @@ export default function CustomersOverview() {
                         </Badge>
                       </div>
                       
-                      <div className="flex justify-between text-sm items-center mt-1">
-                        <div>
-                          <span className="font-medium">{ac.check}</span>
-                          <span className="text-muted-foreground mx-2">•</span>
-                          <span className="text-muted-foreground">{ac.loc}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-green-500" 
-                              style={{ width: `${ac.progress}%` }}
-                            />
+                      <div className="flex flex-col gap-2 mt-2">
+                        <div className="flex justify-between text-sm items-center">
+                          <div>
+                            <span className="font-medium text-foreground">{ac.wpId}</span>
+                            <span className="text-muted-foreground mx-2">•</span>
+                            <span className="font-medium">{ac.check}</span>
+                            <span className="text-muted-foreground mx-2">•</span>
+                            <span className="text-muted-foreground">{ac.loc}</span>
                           </div>
-                          <span className="text-xs font-mono font-medium">{ac.progress}%</span>
                         </div>
+
+                        {ac.status === 'DELAYED' ? (
+                          <div className="mt-1 flex flex-col gap-1">
+                            <div className="text-lg font-bold text-destructive uppercase tracking-wide">
+                              {ac.delayDays} DAYS DELAYED
+                            </div>
+                            <div className="text-sm font-medium text-destructive/80">
+                              Cause: {ac.delayCause}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="mt-1">
+                            <div className="text-xl font-bold text-success uppercase tracking-wide">
+                              {ac.daysRemaining} DAYS REMAINING
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

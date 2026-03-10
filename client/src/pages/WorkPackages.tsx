@@ -14,18 +14,29 @@ export default function WorkPackages() {
   const [match, params] = useRoute("/work-packages/:id");
   const id = match ? params.id : null;
 
-  if (id) {
-    const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === id);
-    if (!wp) return <div className="p-8">Work Package not found</div>;
-    return <WorkPackageDetail wp={wp} />;
-  }
+  const wpsToDisplay = id 
+    ? MOCK_DATA.activeWorkPackages.filter(w => w.id === id)
+    : MOCK_DATA.activeWorkPackages;
 
   return (
-    <AppShell title="Work Packages">
+    <AppShell title={id ? `Work Package: ${id}` : "Work Packages"}>
       <div className="grid gap-4">
-        {MOCK_DATA.activeWorkPackages.map((wp) => (
-          <WorkPackageRow key={wp.id} wp={wp} />
-        ))}
+        {id && (
+          <div className="mb-2">
+            <Link href="/work-packages">
+              <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back to All Work Packages
+              </Button>
+            </Link>
+          </div>
+        )}
+        {wpsToDisplay.length > 0 ? (
+          wpsToDisplay.map((wp) => (
+            <WorkPackageRow key={wp.id} wp={wp} />
+          ))
+        ) : (
+          <div className="p-8 text-center text-muted-foreground">Work Package not found</div>
+        )}
       </div>
     </AppShell>
   );

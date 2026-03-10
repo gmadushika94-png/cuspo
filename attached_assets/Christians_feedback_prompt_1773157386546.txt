@@ -1,0 +1,215 @@
+Constraint: Do NOT change existing functionalities
+
+Update the portal to address user feedback by improving data consistency, visibility, and contextual information while keeping all backend logic, calculations, APIs, and workflows unchanged.
+
+⚠️ Important rules:
+
+Do NOT modify:
+
+existing APIs
+
+backend logic
+
+approval workflow logic
+
+database structure
+
+contract calculation logic
+
+authentication
+
+Only adjust:
+
+UI display
+
+demo data consistency
+
+additional visibility fields
+
+visual emphasis elements
+
+1. Fix Data Consistency on All Customers Page
+
+The numbers currently shown for:
+
+Work Packages (WP)
+
+Aircraft (AC)
+
+do not appear logically connected (example: 7 WP vs 130 AC).
+
+Update the demo data values only so that the numbers look realistic and related.
+
+Example improvement
+
+Instead of:
+
+Customer	Aircraft	Work Packages
+ANA	6 AC	7 WP
+
+Adjust to something more realistic like:
+
+Customer	Aircraft	Work Packages
+ANA	7 AC	8 WP
+Peach	3 AC	3 WP
+Skymark	2 AC	2 WP
+
+The idea is:
+
+Aircraft fleet size should logically align with number of WPs in maintenance
+
+Numbers must appear connected and believable
+
+Do not change any system logic — this is visual demo data alignment only.
+
+2. Improve Customer Fleets in Maintenance section in All Customers page.
+
+Enhance the board by adding timeline visibility.
+
+Add two new fields:
+
+Days Remaining (for On Track work packages)
+
+Delayed Days (Projected) (for delayed work packages)
+
+Example Display
+
+Aircraft: JA804A
+Work Package: WP-1023
+Status: On Track
+
+Large visual indicator:
+
+12 DAYS REMAINING (Adjust the estimated end date accordingly)
+
+Display this number large and green.
+
+For delayed WPs:
+
+Aircraft: JA804P
+Work Package: WP-1045
+Status: Delayed
+
+Display:
+
+5 DAYS DELAYED
+
+Highlight in red.
+
+Also display delay cause.
+
+Example causes:
+
+Parts shortage
+
+Awaiting customer decision
+
+Resource constraints
+
+Engineering review
+
+This section should visually encourage users to click "View Portal" to investigate details.
+
+3. Fix Customer Portal Aircraft Consistency
+
+Currently:
+
+Main page shows 1 ANA aircraft (this is because the main page only shows the work package with has the earliest Est.End date)
+
+Portal shows 2 ANA aircraft
+
+Ensure:
+
+One aircraft is On Track
+One aircraft is Delayed
+
+Example:
+
+Aircraft	Work Package	Status
+JA804A	WP-1023	On Track
+JA804P	WP-1045	Delayed
+
+This keeps information consistent throughout portal.
+Also, the aircraft IDs should be realistic data of the customer aircrafts.
+in all All customers page it shows ANA group has 3 WPs and View Portal is clicked it shows there are 2 WPs. add one more WP to keep the number consistent and make that a Delayed one.showing both On Track and Delayed is a must.
+keep the number of work packages consistent throughout portal.
+
+4. Improve Dashboard Status Visibility
+For On Track aircraft
+
+Display Days Remaining prominently.
+
+Design guideline:
+
+Large number
+Green color
+
+Example:
+
+10 DAYS REMAINING
+For Delayed aircraft
+
+Display:
+
+Days delayed
+
+Main delay cause
+
+Example:
+
+6 DAYS DELAYED
+Cause: Parts shortage
+
+Highlight delay visually (red or warning style).
+
+4. Contract Cap Aggregation (Work Package Level)
+
+Ensure contract cap usage is displayed per Work Package.This should be a section under the expanded aircract.
+
+Do not aggregate caps across individual contract line items.
+
+Caps must remain separated by type.
+
+Example:
+
+Aircraft: JA804A
+Work Package: WP-1023
+
+Cap Type	Used	Cap	Status
+Quantity Cap	3050H	3000H	Exceeded
+Price Cap	¥36M	¥40M	OK
+
+Important:
+
+caps displayed per Work Package. show records in both statuses is a must.
+
+link to View Work Package should navigate to the Work PAckages page showing only the selected work package. do not navigate to the work package details page remove that page.
+
+5. Approvals section under the expanded Aircraft in Aircraft in Maintenance section of the dashboard, that should only show NR approvals.
+
+
+6. Data Realism
+
+Ensure:
+
+each section contains minimum two records
+
+aircraft and WP numbers remain consistent across the portal
+
+delay cause examples appear realistic
+
+Expected Result
+
+After implementing these updates:
+
+Dashboard becomes aircraft-centric
+
+Aircraft status reflects multi-WP situations correctly
+
+Customers see materials they must provide
+
+Contract caps remain clear at WP level
+
+NR approvals show cost and contract impact
+
+Customers see inventory and removed parts
