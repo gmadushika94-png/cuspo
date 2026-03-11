@@ -163,6 +163,7 @@ export default function NonRoutineDetail() {
                    <div className="space-y-2 text-sm text-muted-foreground">
                      <div className="flex justify-between"><span>Contract Line:</span> <span className="text-foreground">{appliedRule.lineName}</span></div>
                      <div className="flex justify-between"><span>Contract Rule:</span> <span className="text-foreground">{appliedRule.name}</span></div>
+                     <div className="flex justify-between"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
                      <div className="flex justify-between">
                        <span>Cap Type:</span> 
                        <span className="text-foreground text-right">{appliedRule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</span>
@@ -179,7 +180,6 @@ export default function NonRoutineDetail() {
                        <span className="text-foreground">Cap Exceedance:</span> 
                        <span className="text-destructive font-mono text-base">{appliedRule.capType === 'Free Price Cap' ? `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}` : `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} ${appliedRule.unit}`}</span>
                      </div>
-                     <div className="flex justify-between mt-2 border-t border-border pt-2"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
                    </div>
                  </div>
                )}
