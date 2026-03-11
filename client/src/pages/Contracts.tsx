@@ -92,7 +92,7 @@ export default function Contracts() {
                                <div className="flex-1 md:max-w-md w-full">
                                  <div className="flex justify-between items-end mb-2">
                                    <div>
-                                     <p className="text-xs text-muted-foreground">Total Cap</p>
+                                     <p className="text-xs text-muted-foreground">Free Cap</p>
                                      <p className="font-mono text-lg font-bold">{prefix}{rule.total.toLocaleString()} {!isPrice && rule.unit}</p>
                                    </div>
                                  </div>

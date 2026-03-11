@@ -224,7 +224,7 @@ export const MOCK_DATA = {
           id: "CL-AIRFRAME", name: "Airframe Structural Work",
           rules: [
             { id: "CR-001", name: "Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 4500, consumed: 3060 },
-            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 30000000, consumed: 20400000 }
+            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 20400000 }
           ]
         },
         {
@@ -243,7 +243,7 @@ export const MOCK_DATA = {
           id: "CL-AIRFRAME", name: "Airframe Structural Work",
           rules: [
             { id: "CR-001", name: "Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 1800, consumed: 756 },
-            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 12000000, consumed: 5040000 }
+            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 5040000 }
           ]
         }
       ]
@@ -255,7 +255,7 @@ export const MOCK_DATA = {
           id: "CL-AIRFRAME", name: "Airframe Structural Work",
           rules: [
             { id: "CR-001", name: "Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 950, consumed: 522 },
-            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 6000000, consumed: 3300000 }
+            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 3300000 }
           ]
         }
       ]
