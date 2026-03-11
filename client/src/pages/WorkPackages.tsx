@@ -112,11 +112,6 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
             <Badge variant="outline" className={getStatusColor(wp.status)}>
               {getStatusLabel(wp.status)}
             </Badge>
-            {wp.tasks.nr > 0 && (
-              <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20">
-                {wp.tasks.nr} NRs
-              </Badge>
-            )}
             <Link href={`/non-routines?wp=${wp.id}`}>
               <Button variant="ghost" size="sm" className="h-7 text-xs px-2 z-10 relative">
                 View NRs

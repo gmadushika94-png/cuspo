@@ -169,7 +169,7 @@ const generateWP = (id: string, operator: string, reg: string, type: string, sta
   id, title, aircraft: { id: reg, registration: reg, type, operator },
   status, progress, startDate: "2024-02-10", plannedEndDate: "Mar " + (10 + daysRemaining), location: ["Naha", "Haneda", "Narita", "Osaka"][Math.floor(Math.random() * 4)],
   type: title, aog: status === 'DELAYED', delayDays: status === 'DELAYED' ? delayDays : undefined, delayCause: status === 'DELAYED' ? delayCause : undefined, daysRemaining,
-  tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: 5 },
+  tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: 20 + (progress % 10) },
   nrStats: { total: 20 + (progress % 10), completed: Math.floor((20 + (progress % 10)) * (progress/100)) }
 });
 
@@ -261,10 +261,33 @@ export const MOCK_DATA = {
       ]
     }
   ] as Contract[],
-  nonRoutines: generatedWPs.flatMap(wp => [
-    { id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: "Skin Corrosion", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2024-10-30", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "Quantity Cap Exceeded", raisedDate: "2024-10-28", aircraftId: wp.aircraft.id, estimatedLaborImpact: 2 },
-    { id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2024-10-30", executionStatus: "Open", approvalStatus: "Pending", approvalType: "Material Cap Exceedance", raisedDate: "2024-10-29", aircraftId: wp.aircraft.id, estimatedLaborImpact: 3 }
-  ]) as NonRoutine[],
+  nonRoutines: generatedWPs.flatMap(wp => {
+    const total = wp.nrStats?.total || 2;
+    const completed = wp.nrStats?.completed || 0;
+    
+    return Array.from({ length: total }).map((_, i) => {
+      const isCompleted = i < completed;
+      const isPending = !isCompleted && i % 3 === 0;
+      
+      return {
+        id: `NR-${wp.id}-${i + 1}`,
+        workPackageId: wp.id,
+        foundDuring: `TSK-${String((i % 9) + 1).padStart(2, '0')}`,
+        description: i % 2 === 0 ? "Skin Corrosion" : "Wiring Damage",
+        contractLineId: "CL-AIRFRAME",
+        contractRuleId: i % 2 === 0 ? "CR-001" : "CR-002",
+        estimatedCost: 50000 + (i * 10000),
+        scheduleImpactDays: 0,
+        scheduledEndDate: wp.plannedEndDate,
+        executionStatus: isCompleted ? "Closed" : (isPending ? "Open" : "In Work"),
+        approvalStatus: isCompleted ? "Approved" : (isPending ? "Pending" : "Approved"),
+        approvalType: i % 2 === 0 ? "Quantity Cap Exceeded" : "Material Cap Exceedance",
+        raisedDate: "2024-10-28",
+        aircraftId: wp.aircraft.id,
+        estimatedLaborImpact: 2 + (i % 3)
+      };
+    });
+  }) as NonRoutine[],
   actionItems: generatedWPs.flatMap(wp => [
     { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },
     { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
