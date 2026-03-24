@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane, Users, DollarSign, HelpCircle, Truck } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardCheck, ClipboardList, FileText, Plane, Users, DollarSign, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppContext } from "@/App";
 import { useContext } from "react";
@@ -13,7 +13,6 @@ const navigation = [
   { name: 'Invoices', href: '/invoices', icon: DollarSign },
   { name: 'Contracts', href: '/contracts', icon: FileText },
   { name: 'Inventory', href: '/inventory', icon: Package },
-  { name: 'Shipments', href: '/shipments', icon: Truck, role: 'Customer' },
   { name: 'Reports', href: '/reports', icon: FileText, hidden: true },
   { name: 'Help', href: '/help', icon: HelpCircle },
 ];
