@@ -110,7 +110,8 @@ export default function NonRoutineDetail() {
             )}
             <div className="flex gap-2">
               {getApprovalBadge(nr.approvalStatus)}
-            {getExecutionBadge(nr.executionStatus)}
+              {getExecutionBadge(nr.executionStatus)}
+            </div>
           </div>
         </div>
 

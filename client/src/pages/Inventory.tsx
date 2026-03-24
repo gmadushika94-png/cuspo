@@ -131,7 +131,7 @@ export default function Inventory() {
                             <div className="text-xs text-muted-foreground font-mono">{item.partNumber}</div>
                           </td>
                           <td className="px-6 py-4 text-center">
-                            <span className={\`font-bold text-lg \${item.qty < 3 ? 'text-destructive' : ''}\`}>{item.qty}</span>
+                            <span className={`font-bold text-lg ${item.qty < 3 ? 'text-destructive' : ''}`}>{item.qty}</span>
                           </td>
                           <td className="px-6 py-4">
                             {item.qty < 3 ? (
