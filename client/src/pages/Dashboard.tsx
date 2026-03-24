@@ -439,9 +439,11 @@ export default function Dashboard() {
                     <tr>
                       <th className="px-4 py-3 font-medium">Aircraft</th>
                       <th className="px-4 py-3 font-medium">Work Package</th>
-                      <th className="px-4 py-3 font-medium">Part</th>
+                      <th className="px-4 py-3 font-medium">Part Name</th>
                       <th className="px-4 py-3 font-medium">Part Number</th>
                       <th className="px-4 py-3 font-medium text-center">Qty</th>
+                      <th className="px-4 py-3 font-medium text-center">Fulfillment Method</th>
+                      <th className="px-4 py-3 font-medium text-center">ETA</th>
                       <th className="px-4 py-3 font-medium text-center">Status</th>
                     </tr>
                   </thead>
@@ -454,6 +456,12 @@ export default function Dashboard() {
                         <td className="px-4 py-3 font-mono text-xs">{mat.partNumber}</td>
                         <td className="px-4 py-3 text-center">{mat.qty}</td>
                         <td className="px-4 py-3 text-center">
+                          <input type="text" className="w-full text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.fulfillmentMethod || "On Aircraft"} />
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <input type="date" className="w-full text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.eta || ""} />
+                        </td>
+                        <td className="px-4 py-3 text-center">
                           <Badge variant="outline" className={`text-[10px] ${mat.status === 'Pending' ? 'bg-warning/20 text-warning-foreground border-warning/40' : mat.status === 'Received' ? 'bg-success/10 text-success border-success/30' : ''}`}>
                             {mat.status === 'Pending' ? 'Pending from Customer' : 'Received'}
                           </Badge>
@@ -461,7 +469,7 @@ export default function Dashboard() {
                       </tr>
                     ))}
                     {customerMaterials.length === 0 && (
-                      <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">No customer materials required</td></tr>
+                      <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">No customer materials required</td></tr>
                     )}
                   </tbody>
                 </table>

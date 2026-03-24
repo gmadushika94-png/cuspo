@@ -295,8 +295,8 @@ export const MOCK_DATA = {
     { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
   ]) as any[],
   customerMaterials: generatedWPs.flatMap(wp => [
-    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Hydraulic Pump", partNumber: "HP-447", qty: 1, status: "Pending" },
-    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Cabin Air Filter", partNumber: "CAF-220", qty: 4, status: "Received" }
+    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Hydraulic Pump", partNumber: "HP-447", qty: 1, fulfillmentMethod: "Drop Ship", eta: "2026-03-15" },
+    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Cabin Air Filter", partNumber: "CAF-220", qty: 4, fulfillmentMethod: "Send from Customer", eta: "2026-03-12" }
   ]),
   removedParts: generatedWPs.flatMap(wp => [
     { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Brake Assembly", serialNumber: "SN-55210", removalDate: "2026-03-09" },
@@ -318,11 +318,11 @@ export const MOCK_DATA = {
     { id: "INV-SKY-051", aircraftId: "JA02S", title: "C-Check", amount: 75000000, status: "PENDING APPROVAL", dueDate: "2026-04-10", laborAmount: 45000000, materialAmount: 25000000, nrAmount: 5000000 }
   ] as Invoice[],
   customerInventory: [
-    { customer: "ANA Group", warehouse: "Naha", part: "Hydraulic Pump", partNumber: "HP-44721", qty: 2, reservedAircraft: "JA804A" },
-    { customer: "ANA Group", warehouse: "Haneda", part: "Wiring Harness", partNumber: "WH-221", qty: 5, reservedAircraft: "JA52AN" },
-    { customer: "Peach Aviation", warehouse: "Osaka", part: "Cabin Filter", partNumber: "CAF-2201", qty: 10, reservedAircraft: "JA804P" },
-    { customer: "Peach Aviation", warehouse: "Kansai", part: "Avionics Display", partNumber: "AD-554", qty: 1, reservedAircraft: "JA805P" },
-    { customer: "Skymark Airlines", warehouse: "Haneda", part: "Brake Wear Indicator", partNumber: "BWI-8821", qty: 6, reservedAircraft: "JA01S" },
-    { customer: "Skymark Airlines", warehouse: "Naha", part: "Cargo Door Seal", partNumber: "CDS-992", qty: 3, reservedAircraft: "JA02S" }
+    { customer: "ANA Group", warehouse: "Naha", part: "Hydraulic Pump", partNumber: "HP-44721", stockLevel: 2, threshold: 3, expiryDate: "2026-05-15", reservedAircraft: "JA804A" },
+    { customer: "ANA Group", warehouse: "Haneda", part: "Wiring Harness", partNumber: "WH-221", stockLevel: 5, threshold: 5, expiryDate: "2028-11-20", reservedAircraft: "JA52AN" },
+    { customer: "Peach Aviation", warehouse: "Osaka", part: "Cabin Filter", partNumber: "CAF-2201", stockLevel: 10, threshold: 15, expiryDate: "2026-04-01", reservedAircraft: "JA804P" },
+    { customer: "Peach Aviation", warehouse: "Kansai", part: "Avionics Display", partNumber: "AD-554", stockLevel: 1, threshold: 2, expiryDate: "2027-08-10", reservedAircraft: "JA805P" },
+    { customer: "Skymark Airlines", warehouse: "Haneda", part: "Brake Wear Indicator", partNumber: "BWI-8821", stockLevel: 6, threshold: 4, expiryDate: "2026-03-30", reservedAircraft: "JA01S" },
+    { customer: "Skymark Airlines", warehouse: "Naha", part: "Cargo Door Seal", partNumber: "CDS-992", stockLevel: 3, threshold: 2, expiryDate: "2029-01-15", reservedAircraft: "JA02S" }
   ]
 };

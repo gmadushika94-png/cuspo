@@ -149,6 +149,8 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
     }
   };
 
+  const customerMaterials = MOCK_DATA.customerMaterials.filter(m => m.workPackageId === wp.id);
+
   return (
     <AppShell title={`Work Package: ${wp.id}`}>
       <div className="space-y-6">
@@ -209,7 +211,57 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
           </Card>
         </div>
 
-        {/* Operational Tabs removed per request */}
+        {/* Customer Material Responsibility */}
+        <Card className="card-technical overflow-hidden border-t-4 border-t-primary">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <PackageIcon className="w-5 h-5 text-primary" />
+              Required Customer Parts
+            </CardTitle>
+          </CardHeader>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                <tr>
+                  <th className="px-6 py-3 font-medium">Part Name</th>
+                  <th className="px-6 py-3 font-medium">Part Number</th>
+                  <th className="px-6 py-3 font-medium text-center">Quantity</th>
+                  <th className="px-6 py-3 font-medium text-center">Fulfillment Method</th>
+                  <th className="px-6 py-3 font-medium text-center">ETA</th>
+                </tr>
+              </thead>
+              <tbody>
+                {customerMaterials.map((mat, idx) => (
+                  <tr key={idx} className="border-b border-border/50 hover:bg-muted/10">
+                    <td className="px-6 py-4">{mat.part}</td>
+                    <td className="px-6 py-4 font-mono text-xs">{mat.partNumber}</td>
+                    <td className="px-6 py-4 text-center">
+                      <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">{mat.qty}</Badge>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <select className="w-full max-w-[150px] text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.fulfillmentMethod || "On Aircraft"}>
+                        <option value="On Aircraft">On Aircraft</option>
+                        <option value="Drop Ship">Drop Ship</option>
+                        <option value="Send from Customer">Send from Customer</option>
+                      </select>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <input type="date" className="w-full max-w-[130px] text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.eta || ""} />
+                    </td>
+                  </tr>
+                ))}
+                {customerMaterials.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
+                      No customer materials required for this work package.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
       </div>
     </AppShell>
   );
