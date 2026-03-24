@@ -15,6 +15,13 @@ import React, { useContext } from "react";
 export default function Dashboard() {
   const ctx = useContext(AppContext);
   
+  const [visibleWidgets, setVisibleWidgets] = React.useState({
+    kpis: true,
+    mainFeed: true,
+    alerts: true
+  });
+  const [isConfigOpen, setIsConfigOpen] = React.useState(false);
+  
   const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
     if (ctx?.userRole === 'MRO Admin') {
       if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
@@ -113,13 +120,46 @@ export default function Dashboard() {
       {/* Customer Context Banner */}
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
-        <div className="z-10">
+        <div className="z-10 flex-1">
           <h3 className="font-heading font-bold text-lg text-white">{activeWPs.length} Aircraft in Maintenance | {criticalAlerts.length} Critical Alerts</h3>
           <p className="text-sm text-white/70">JAL MRO Facilities: Naha, Haneda, Narita, Osaka</p>
+        </div>
+        <div className="z-10 ml-auto">
+          <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white">
+                <Settings className="w-4 h-4 mr-2" /> Configure Dashboard
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Dashboard Configuration</DialogTitle>
+                <DialogDescription>Show or hide specific widgets on your dashboard.</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="show-kpis" className="text-sm font-medium">KPIs Summary</label>
+                  <input type="checkbox" id="show-kpis" checked={visibleWidgets.kpis} onChange={(e) => setVisibleWidgets(prev => ({...prev, kpis: e.target.checked}))} className="rounded text-primary h-4 w-4" />
+                </div>
+                <div className="flex items-center justify-between">
+                  <label htmlFor="show-mainFeed" className="text-sm font-medium">Aircraft in Maintenance</label>
+                  <input type="checkbox" id="show-mainFeed" checked={visibleWidgets.mainFeed} onChange={(e) => setVisibleWidgets(prev => ({...prev, mainFeed: e.target.checked}))} className="rounded text-primary h-4 w-4" />
+                </div>
+                <div className="flex items-center justify-between">
+                  <label htmlFor="show-alerts" className="text-sm font-medium">Operational Alerts</label>
+                  <input type="checkbox" id="show-alerts" checked={visibleWidgets.alerts} onChange={(e) => setVisibleWidgets(prev => ({...prev, alerts: e.target.checked}))} className="rounded text-primary h-4 w-4" />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button onClick={() => setIsConfigOpen(false)}>Save Changes</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
       {/* Measurable KPIs Snapshot */}
+      {visibleWidgets.kpis && (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <Card className="card-technical border-l-4 border-l-primary">
           <CardContent className="p-4 flex items-center justify-between">
@@ -148,20 +188,24 @@ export default function Dashboard() {
             <ClipboardList className="h-6 w-6 text-warning opacity-80" />
           </CardContent>
         </Card>
-        <Card className="card-technical border-l-4 border-l-success">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Pending Approvals</p>
-              <div className="text-xl font-heading font-bold">{snapshot.pendingApprovals}</div>
-            </div>
-            <ClipboardCheck className="h-6 w-6 text-success opacity-80" />
-          </CardContent>
-        </Card>
+        <Link href="/non-routines?status=Pending" className="block transition-transform hover:scale-[1.02]">
+          <Card className="card-technical border-l-4 border-l-success h-full cursor-pointer hover:border-success/50 transition-colors">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Pending Approvals</p>
+                <div className="text-xl font-heading font-bold">{snapshot.pendingApprovals}</div>
+              </div>
+              <ClipboardCheck className="h-6 w-6 text-success opacity-80" />
+            </CardContent>
+          </Card>
+        </Link>
       </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Main Feed: Aircraft in Maintenance & Customer Materials */}
+        {visibleWidgets.mainFeed ? (
         <div className="lg:col-span-2 space-y-6">
           <h2 className="text-lg font-heading font-semibold flex items-center gap-2">
             <Plane className="w-5 h-5 text-primary" />
@@ -553,6 +597,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Alerts */}
+          {visibleWidgets.alerts && (
           <Card className="card-technical">
              <CardHeader className="pb-3">
               <CardTitle className="text-base font-heading flex items-center gap-2">
@@ -577,6 +622,7 @@ export default function Dashboard() {
                ))}
             </CardContent>
           </Card>
+          )}
 
         </div>
       </div>

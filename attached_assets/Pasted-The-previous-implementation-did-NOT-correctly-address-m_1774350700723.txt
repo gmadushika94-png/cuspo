@@ -1,0 +1,215 @@
+The previous implementation did NOT correctly address most of the requested enhancements.
+
+You MUST now:
+1. Perform a GAP ANALYSIS
+2. Explicitly implement ALL missing items
+3. Show WHERE each requirement is implemented in the UI
+
+DO NOT skip any item.
+DO NOT summarize.
+DO NOT partially implement.
+
+--------------------------------------------------
+STEP 1 – GAP ANALYSIS (MANDATORY)
+--------------------------------------------------
+For EACH requirement from the previous prompt:
+
+- Mark status:
+  [ ] Not implemented
+  [ ] Partially implemented
+  [ ] Incorrect implementation
+
+- For each item, explain:
+  - What is missing
+  - What is incorrect
+  - What will be fixed
+
+OUTPUT FORMAT:
+
+Requirement:
+Current State:
+Issue:
+Fix Plan:
+
+DO THIS FOR ALL SECTIONS:
+- Invoice Challenge Flow
+- Customer Material Responsibility
+- NR Enhancements
+- Cost Summary
+- NR Page Filtering
+- Action Center
+- MRO View
+- Customer View (Shipments, Permissions, Configurability)
+- Work Package Improvements
+- Dashboard Fixes
+- Contract Visibility
+
+DO NOT SKIP ANY.
+
+--------------------------------------------------
+STEP 2 – STRICT IMPLEMENTATION
+--------------------------------------------------
+
+After gap analysis, implement ALL fixes with the following rules:
+
+-------------------------------------
+A. INVOICE CHALLENGE FLOW (CRITICAL)
+-------------------------------------
+- Must replace Reject → Challenge
+- Must include:
+  - Excel upload
+  - Comment field
+  - Status = Challenged
+  - Attachment stored & visible
+- MUST be testable in UI
+
+-------------------------------------
+B. CUSTOMER MATERIAL RESPONSIBILITY (FULL REBUILD)
+-------------------------------------
+Must include ALL THREE sections:
+1. Required Parts (with fulfillment + ETA editable)
+2. Customer Stock (with low stock detection)
+3. Shelf Life Alerts
+
+If ANY section is missing → implementation is INVALID
+
+-------------------------------------
+C. NR DETAILS (MUST BE DECISION-READY)
+-------------------------------------
+Must include ALL:
+- Part Cost
+- Labour Cost
+- Contract reference
+- Contract summary
+- Images
+- Schedule impact
+- Parts provisioning
+
+If even one is missing → FAIL
+
+-------------------------------------
+D. COST SUMMARY TABLE (MANDATORY)
+-------------------------------------
+- Must replace confusing wording visually
+- Must show:
+  - Parts
+  - Labour
+  - Warranty
+  - Total
+
+-------------------------------------
+E. NR PAGE – SCALABILITY
+-------------------------------------
+Must include:
+- Filters
+- Sorting
+- “Hide Approved” toggle
+- Must work with large dataset (simulate if needed)
+
+-------------------------------------
+F. MRO VIEW (STRICT REQUIREMENT)
+-------------------------------------
+You MUST implement a clear MRO View mode:
+
+MUST include:
+- View customer actions (NR approval, invoice challenge, waybill)
+- Show Sync Status:
+    Synced / Not Synced with IFS Cloud
+- Show visibility status:
+    “Visible to Customer” / “Not Yet Sent”
+
+MUST NOT show:
+- Approve / Challenge buttons for invoices
+
+-------------------------------------
+G. CUSTOMER VIEW – CRITICAL FEATURES
+-------------------------------------
+
+1. SHIPMENTS (MANDATORY)
+- Create shipment
+- Update shipment
+- Show:
+  - Waybill
+  - Status
+  - Linked WP/NR
+
+2. USER PERMISSIONS
+- Role-based:
+  - Read-only
+  - Approver
+  - Admin
+
+3. CONFIGURABILITY
+- Show/hide widgets
+- Reorder sections
+
+-------------------------------------
+H. WORK PACKAGE PAGE (CRITICAL UX)
+-------------------------------------
+
+1. ACTION INDICATOR (MANDATORY)
+Must show:
+  “X Actions Required”
+
+Must include:
+- Missing parts
+- NR approvals
+- Invoice issues
+- Schedule changes
+
+MUST be clickable and filter data
+
+2. STRIP REPORT
+- MUST include:
+  - Removed parts
+  - Installed parts
+  - Relationship between them
+
+-------------------------------------
+I. DASHBOARD FIX
+-------------------------------------
+- “Pending Approvals” MUST:
+  - Be clickable
+  - Navigate to filtered actionable items
+
+-------------------------------------
+J. CONTRACT VISIBILITY (MANDATORY)
+-------------------------------------
+- Must show:
+  - Contract reference at:
+      - Work Package level
+      - NR level
+
+--------------------------------------------------
+STEP 3 – VALIDATION CHECKLIST (MANDATORY OUTPUT)
+--------------------------------------------------
+
+At the end, output:
+
+[✓] Invoice Challenge implemented
+[✓] Customer Material Responsibility complete
+[✓] NR Details enhanced
+[✓] Cost Summary added
+[✓] NR filtering works
+[✓] MRO View complete
+[✓] Shipments implemented
+[✓] Permissions working
+[✓] Configurability working
+[✓] Work Package actions indicator working
+[✓] Strip Report added
+[✓] Dashboard navigation fixed
+[✓] Contract visibility added
+
+If ANY item cannot be checked → explain why.
+
+--------------------------------------------------
+STRICT RULES
+--------------------------------------------------
+- DO NOT redesign existing system
+- DO NOT remove features
+- DO NOT skip sections
+- ALL features must be visible in UI
+- ALL must be testable
+
+FAILURE TO FOLLOW = INVALID IMPLEMENTATION
+

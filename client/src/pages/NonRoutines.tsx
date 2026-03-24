@@ -18,6 +18,7 @@ export default function NonRoutines() {
   const searchParams = new URLSearchParams(window.location.search);
   const wpFilter = searchParams.get('wp');
   const nrFilter = searchParams.get('nr');
+  const statusFilter = searchParams.get('status');
   
   // Use state to allow immediate UI updates for approvals
   const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
@@ -27,6 +28,10 @@ export default function NonRoutines() {
   const [modalAction, setModalAction] = useState<'Approve' | 'Reject'>('Approve');
   const [selectedNrId, setSelectedNrId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
+  const [hideApproved, setHideApproved] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("date_desc");
+  const isMroAdmin = ctx?.userRole === 'MRO Admin';
 
   useEffect(() => {
     // Filter by customer/WP
@@ -60,8 +65,13 @@ export default function NonRoutines() {
       filtered = filtered.filter(nr => nr.workPackageId === `JAL-${wpFilter}` || nr.workPackageId === wpFilter);
     }
     
+    // Explicit Status filter from query string
+    if (statusFilter) {
+      filtered = filtered.filter(nr => nr.approvalStatus === statusFilter);
+    }
+    
     setNrs(filtered);
-  }, [ctx?.activeCustomer, ctx?.userRole, wpFilter, nrFilter]);
+  }, [ctx?.activeCustomer, ctx?.userRole, wpFilter, nrFilter, statusFilter]);
 
   const openModal = (id: string, action: 'Approve' | 'Reject') => {
     setSelectedNrId(id);
@@ -111,6 +121,15 @@ export default function NonRoutines() {
     return <Badge variant="secondary">{status}</Badge>;
   };
 
+    let displayedNrs = nrs.filter(nr => {
+    if (hideApproved && nr.approvalStatus === 'Approved') return false;
+    if (searchQuery && !nr.id.toLowerCase().includes(searchQuery.toLowerCase()) && !nr.description.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    return true;
+  });
+
+  if (sortBy === 'cost_desc') displayedNrs.sort((a,b) => b.estimatedCost - a.estimatedCost);
+  if (sortBy === 'cost_asc') displayedNrs.sort((a,b) => a.estimatedCost - b.estimatedCost);
+
   return (
     <AppShell title="Non-Routines">
       <div className="space-y-6">
@@ -119,6 +138,36 @@ export default function NonRoutines() {
           {/* Header description removed per user request */}
         </div>
 
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+          <div className="flex gap-4 items-center w-full md:w-auto">
+            <input 
+              type="text" 
+              placeholder="Search NRs..." 
+              className="bg-background border border-border rounded-md px-3 py-1.5 text-sm w-full md:w-64"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+            />
+            <select 
+              className="bg-background border border-border rounded-md px-3 py-1.5 text-sm"
+              value={sortBy}
+              onChange={e => setSortBy(e.target.value)}
+            >
+              <option value="date_desc">Newest First</option>
+              <option value="cost_desc">Highest Cost</option>
+              <option value="cost_asc">Lowest Cost</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2 bg-muted/20 px-3 py-1.5 rounded-md border border-border/50">
+            <input 
+              type="checkbox" 
+              id="hide-approved" 
+              checked={hideApproved} 
+              onChange={e => setHideApproved(e.target.checked)} 
+              className="rounded text-primary focus:ring-primary h-4 w-4"
+            />
+            <label htmlFor="hide-approved" className="text-sm font-medium cursor-pointer">Hide Approved</label>
+          </div>
+        </div>
         <Card className="card-technical">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
@@ -132,11 +181,12 @@ export default function NonRoutines() {
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Approval Status</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Notes</th>
                   <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
+                  {isMroAdmin && <th scope="col" className="px-4 py-3 font-medium" tabIndex={0}>IFS Sync</th>}
                   <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {nrs.map(nr => (
+                {displayedNrs.map(nr => (
                   <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
                     <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
                     <td className="px-4 py-4 font-mono text-xs">{nr.aircraftId}</td>
@@ -146,6 +196,11 @@ export default function NonRoutines() {
                     <td className="px-4 py-4">{getApprovalBadge(nr.approvalStatus)}</td>
                     <td className="px-4 py-4 text-xs text-muted-foreground max-w-[150px] truncate" title={nr.approvalNote}>{nr.approvalNote || '-'}</td>
                     <td className="px-4 py-4">{getExecutionBadge(nr.executionStatus)}</td>
+                    {isMroAdmin && (
+                      <td className="px-4 py-4">
+                        <Badge variant="outline" className="text-[10px] bg-blue-500/10 text-blue-500 border-blue-500/20 whitespace-nowrap">Synced</Badge>
+                      </td>
+                    )}
                     <td className="px-4 py-4 text-right">
                       <div className="flex justify-end items-center gap-2">
                         {nr.approvalStatus === 'Pending' && (
