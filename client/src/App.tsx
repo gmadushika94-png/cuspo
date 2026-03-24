@@ -14,11 +14,14 @@ import Contracts from "@/pages/Contracts";
 import CustomersOverview from "@/pages/CustomersOverview";
 import Invoices from "@/pages/Invoices";
 import Inventory from "@/pages/Inventory";
+import Shipments from "@/pages/customer/Shipments";
 import Help from "@/pages/Help";
 import Login from "@/pages/Login";
 
 export const AppContext = createContext<{
   userRole: string;
+  userPermission: string;
+  setUserPermission: (p: string) => void;
   activeCustomer: string;
   setActiveCustomer: (c: string) => void;
   logout: () => void;
@@ -26,6 +29,7 @@ export const AppContext = createContext<{
 
 function Router() {
   const [userRole, setUserRole] = useState(localStorage.getItem('userRole'));
+  const [userPermission, setUserPermission] = useState(localStorage.getItem('userPermission') || 'Admin');
   const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('activeCustomer') || 'ana');
 
   const login = (role: string, customer?: string) => {
@@ -47,19 +51,21 @@ function Router() {
 
   useEffect(() => {
     localStorage.setItem('activeCustomer', activeCustomer);
-  }, [activeCustomer]);
+    localStorage.setItem('userPermission', userPermission);
+  }, [activeCustomer, userPermission]);
 
   if (!userRole) {
     return <Login onLogin={login} />;
   }
 
   return (
-    <AppContext.Provider value={{ userRole, activeCustomer, setActiveCustomer, logout }}>
+    <AppContext.Provider value={{ userRole, userPermission, setUserPermission, activeCustomer, setActiveCustomer, logout }}>
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/customers" component={CustomersOverview} />
         <Route path="/invoices" component={Invoices} />
         <Route path="/inventory" component={Inventory} />
+        <Route path="/shipments" component={Shipments} />
         <Route path="/help" component={Help} />
         <Route path="/work-packages" component={WorkPackages} />
         <Route path="/work-packages/:id" component={WorkPackages} />
