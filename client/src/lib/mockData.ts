@@ -40,11 +40,13 @@ export interface Invoice {
   aircraftId: string;
   title: string;
   amount: number;
-  status: 'PENDING APPROVAL' | 'PAID' | 'OVERDUE';
+  status: 'PENDING APPROVAL' | 'PAID' | 'OVERDUE' | 'CHALLENGED';
   dueDate: string;
   laborAmount: number;
   materialAmount: number;
   nrAmount: number;
+  customerNote?: string;
+  uploadedFile?: string;
 }
 
 export interface ContractRule {

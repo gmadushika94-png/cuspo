@@ -53,10 +53,10 @@ export default function NonRoutineDetail() {
   };
 
   const handleReject = () => {
-    setNr({...nr, approvalStatus: 'Rejected', approvalNote: note});
+    setNr({...nr, approvalStatus: 'Rejected' as any, approvalNote: note});
     const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === nr.id);
     if(index > -1) {
-      MOCK_DATA.nonRoutines[index].approvalStatus = 'Rejected';
+      MOCK_DATA.nonRoutines[index].approvalStatus = 'Rejected' as any;
       MOCK_DATA.nonRoutines[index].approvalNote = note;
     }
     toast({ title: "NR Rejected", description: `${nr.id} has been rejected.`, variant: "destructive" });

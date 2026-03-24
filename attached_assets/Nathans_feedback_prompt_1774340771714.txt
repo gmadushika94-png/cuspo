@@ -1,0 +1,233 @@
+Enhance the existing MRO Customer Portal to address the following feedback.
+STRICT RULE: Do NOT change existing functionality, data models, or navigation flows. Only extend UI, add fields, and enhance behavior as described.
+
+--------------------------------------------------
+1. INVOICES – “CHALLENGE” FLOW (Replace Reject)
+--------------------------------------------------
+- Replace “Reject” button with “Challenge”
+- On click:
+  - Open modal:
+    - File upload (Excel only)
+    - Comment field
+    - Submit button
+- On submit:
+  - Attach file to invoice record
+  - Save comment under “Customer Note”
+  - Update status to “Challenged”
+- Add:
+  - “Download Full Invoice” (mock Excel download)
+- IMPORTANT:
+  - In MRO View → DO NOT show Approve/Challenge buttons
+
+--------------------------------------------------
+2. CUSTOMER MATERIAL RESPONSIBILITY – REWORK
+--------------------------------------------------
+At Work Package level:
+
+A. Required Customer Parts:
+  - Part Number
+  - Part Name
+  - Quantity
+  - Fulfillment Method (Drop Ship / On Aircraft / Send from Customer)
+  - ETA (editable)
+
+B. Customer Stock at MRO:
+  - Part Number
+  - Part Name
+  - Stock Level
+  - Threshold
+  - Status (OK / Low Stock)
+
+C. Shelf Life / Maintenance:
+  - Part Number
+  - Expiry / Due Date
+  - Status (Expiring Soon / OK)
+
+- Allow customer input for fulfillment + ETA
+- Keep existing data unchanged
+
+--------------------------------------------------
+3. NON-ROUTINE DETAILS – ENHANCED VIEW
+--------------------------------------------------
+Add fields:
+- Part Cost
+- Labour Cost
+- Contract T&Cs summary
+- Images (mock)
+- Schedule Impact
+- Parts Provisioning (Customer/MRO)
+
+- ALSO ADD:
+  - Contract Reference (which contract covers this NR)
+- Apply same for Work Package level
+
+--------------------------------------------------
+4. COST SUMMARY TABLE (Replace confusing wording)
+--------------------------------------------------
+- Remove “Free Quantity Cap” label from UI only
+- Add “Cost Breakdown Summary”:
+
+  Part (XXXX), Qty → Cost
+  Labour (Skill), Hours → Cost
+  Warranty → Deduction
+  -------------------------
+  Total Cost
+
+- Ensure realistic values
+
+--------------------------------------------------
+5. NON-ROUTINES PAGE – SCALABILITY & USABILITY
+--------------------------------------------------
+Add:
+- Filters:
+  - Status
+  - Aircraft
+  - Work Package
+  - Cost range
+- Sorting:
+  - Cost
+  - Date
+  - Aircraft
+- Toggle:
+  - “Hide Approved NRs”
+
+- Ensure usability for 1000+ NRs
+
+--------------------------------------------------
+6. ACTION CENTER
+--------------------------------------------------
+- Add column:
+  - Scheduled Departure Time
+
+--------------------------------------------------
+7. GLOBAL FILTERING (HIGH VOLUME SUPPORT)
+--------------------------------------------------
+Across all NR-related pages:
+- Add:
+  - “Hide Approved Items” toggle
+- Ensure fast filtering
+
+--------------------------------------------------
+8. MRO VIEW – ADD NEW CAPABILITIES
+--------------------------------------------------
+Introduce a toggle or role-based view: “MRO View”
+
+MRO users should be able to:
+
+A. Verify Customer Actions:
+  - NR approvals
+  - Invoice challenges
+  - Waybill numbers
+- Show status: Synced / Not Synced with IFS Cloud
+
+B. Verify Data Sent to Portal:
+  - Show if NR is visible to customer
+  - Show readiness stage (e.g., Evaluated → Sent to Portal)
+
+C. Verify Customer Communications:
+  - Uploaded workscope
+  - Shipment creation
+  - Attachments
+
+D. Customer Account Management:
+  - Create new customer account:
+      - Name
+      - Access scope
+  - Update accounts:
+      - Add/remove users
+      - Modify permissions
+      - Configure visible widgets
+
+E. IMPORTANT:
+  - No Approve/Challenge buttons in Invoice page for MRO
+
+--------------------------------------------------
+9. CUSTOMER VIEW – ADD REQUIRED FEATURES
+--------------------------------------------------
+
+A. SHIPMENTS
+- Add new section:
+  - Shipments TO MRO
+  - Shipments FROM MRO
+- Allow:
+  - Create shipment
+  - Update shipment
+- Fields:
+  - Waybill number
+  - Status
+  - Linked WP/NR
+
+B. CONFIGURABILITY
+- Allow:
+  - Show/hide sections
+  - Reorder widgets
+- Per customer customization
+
+C. USER-LEVEL PERMISSIONS
+- Role-based:
+  - Read-only
+  - Approver
+  - Admin
+- Control:
+  - approvals
+  - actions (e.g., scrap parts)
+
+D. E-SIGNATURES
+- Add e-signature capability for:
+  - NR approvals
+  - other approvals
+
+--------------------------------------------------
+10. WORK PACKAGE PAGE IMPROVEMENTS
+--------------------------------------------------
+
+A. Decision Indicator (VERY IMPORTANT)
+- Add prominent indicator:
+  - “X Actions Required”
+
+Include:
+  - Missing customer parts
+  - Pending NR approvals
+  - Pending invoices
+  - Schedule changes
+  - Other approvals
+
+- Make this CLICKABLE → navigate to filtered views
+
+B. EXPORT / IMPORT
+- Keep existing “Export Portal Data”
+- Add:
+  - Upload option (Customer only)
+
+C. STRIP REPORT
+- Add export option:
+  - “Strip Report”
+Includes:
+  - Removed parts
+  - Installed parts
+  - Relationship between them
+
+--------------------------------------------------
+11. DASHBOARD IMPROVEMENT
+--------------------------------------------------
+- “Pending Approvals” must:
+  - Be clickable
+  - Navigate to all pending actions (NRs, invoices, materials, etc.)
+
+--------------------------------------------------
+12. CONTRACT VISIBILITY
+--------------------------------------------------
+- Show contract reference:
+  - At Work Package level
+  - At NR level
+
+--------------------------------------------------
+GENERAL RULES
+--------------------------------------------------
+- DO NOT break existing functionality
+- DO NOT remove existing features
+- Maintain UI consistency
+- Use realistic, consistent data
+- All new features should feel like extensions, not redesigns
+
+END

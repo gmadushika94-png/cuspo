@@ -77,14 +77,14 @@ export default function NonRoutines() {
     
     setNrs(prev => prev.map(nr => 
       nr.id === selectedNrId 
-        ? { ...nr, approvalStatus: newStatus, approvalNote: noteText } 
+        ? { ...nr, approvalStatus: newStatus as any, approvalNote: noteText } 
         : nr
     ));
     
     // Update MOCK_DATA directly for persistence across navigation in the demo
     const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === selectedNrId);
     if(index > -1) {
-      MOCK_DATA.nonRoutines[index].approvalStatus = newStatus;
+      MOCK_DATA.nonRoutines[index].approvalStatus = newStatus as any;
       MOCK_DATA.nonRoutines[index].approvalNote = noteText;
     }
     
