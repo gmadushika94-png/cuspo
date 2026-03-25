@@ -294,9 +294,9 @@ export const MOCK_DATA = {
     { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },
     { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
   ]) as any[],
-  customerMaterials: generatedWPs.flatMap(wp => [
-    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Hydraulic Pump", partNumber: "HP-447", qty: 1, fulfillmentMethod: "Drop Ship", eta: "2026-03-15" },
-    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Cabin Air Filter", partNumber: "CAF-220", qty: 4, fulfillmentMethod: "Send from Customer", eta: "2026-03-12" }
+  customerMaterials: generatedWPs.flatMap((wp, i) => [
+    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: i % 2 === 0 ? "Hydraulic Pump" : "Landing Gear Actuator", partNumber: i % 2 === 0 ? "HP-447" : "LGA-902", qty: 1, fulfillmentMethod: "Drop Ship", eta: "2026-03-15", status: "Pending" },
+    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: i % 3 === 0 ? "Cabin Air Filter" : "Window Assembly", partNumber: i % 3 === 0 ? "CAF-220" : "WA-114", qty: 4, fulfillmentMethod: "Send from Customer", eta: "2026-03-12", status: "Received" }
   ]),
   removedParts: generatedWPs.flatMap(wp => [
     { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Brake Assembly", serialNumber: "SN-55210", removalDate: "2026-03-09" },

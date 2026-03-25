@@ -9,6 +9,8 @@ import { Link, useRoute } from "wouter";
 import { ArrowLeft, Calendar, MapPin, Package as PackageIcon, Activity, ListChecks, Wrench, Settings } from "lucide-react";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { useContext } from "react";
+import { AppContext } from "@/App";
 
 export default function WorkPackages() {
   const [match, params] = useRoute("/work-packages/:id");
@@ -125,6 +127,7 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
 }
 
 function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
+  const ctx = useContext(AppContext);
   const wpNRs = MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id);
   const pendingNRs = wpNRs.filter(nr => nr.approvalStatus === 'Pending').length;
   const openNRs = wpNRs.filter(nr => nr.executionStatus === 'Open' || nr.executionStatus === 'In Work').length;
@@ -239,14 +242,22 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                       <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">{mat.qty}</Badge>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <select className="w-full max-w-[150px] text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.fulfillmentMethod || "On Aircraft"}>
-                        <option value="On Aircraft">On Aircraft</option>
-                        <option value="Drop Ship">Drop Ship</option>
-                        <option value="Send from Customer">Send from Customer</option>
-                      </select>
+                      {ctx?.userRole === 'Customer' ? (
+                        <select className="w-full max-w-[150px] text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.fulfillmentMethod || "On Aircraft"}>
+                          <option value="On Aircraft">On Aircraft</option>
+                          <option value="Drop Ship">Drop Ship</option>
+                          <option value="Send from Customer">Send from Customer</option>
+                        </select>
+                      ) : (
+                        <span className="text-xs">{mat.fulfillmentMethod || "On Aircraft"}</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <input type="date" className="w-full max-w-[130px] text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.eta || ""} />
+                      {ctx?.userRole === 'Customer' ? (
+                        <input type="date" className="w-full max-w-[130px] text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.eta || ""} />
+                      ) : (
+                        <span className="text-xs">{mat.eta || "-"}</span>
+                      )}
                     </td>
                   </tr>
                 ))}

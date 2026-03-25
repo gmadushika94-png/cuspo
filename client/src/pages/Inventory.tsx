@@ -21,7 +21,7 @@ export default function Inventory() {
   });
 
   const getStockStatus = (stockLevel: number, threshold: number) => {
-    if (stockLevel <= threshold) return { label: 'Low Stock', color: 'bg-destructive/10 text-destructive border-destructive/20', icon: AlertTriangle };
+    if (stockLevel < threshold) return { label: 'Low Stock', color: 'bg-destructive/10 text-destructive border-destructive/20', icon: AlertTriangle };
     return { label: 'OK', color: 'bg-success/10 text-success border-success/20', icon: CheckCircle2 };
   };
 

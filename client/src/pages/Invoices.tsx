@@ -18,6 +18,7 @@ export default function Invoices() {
   const [isChallengeModalOpen, setIsChallengeModalOpen] = useState(false);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [challengeNote, setChallengeNote] = useState("");
+  const [challengeFile, setChallengeFile] = useState<File | null>(null);
   
   const invoices = invoicesState.filter(inv => {
     if (ctx?.userRole === 'MRO Admin') {
@@ -37,12 +38,13 @@ export default function Invoices() {
   const openChallengeModal = (id: string) => {
     setSelectedInvoiceId(id);
     setChallengeNote("");
+    setChallengeFile(null);
     setIsChallengeModalOpen(true);
   };
 
   const submitChallenge = () => {
     if (selectedInvoiceId) {
-      setInvoicesState(prev => prev.map(inv => inv.id === selectedInvoiceId ? { ...inv, status: 'CHALLENGED' as any, customerNote: challengeNote } : inv));
+      setInvoicesState(prev => prev.map(inv => inv.id === selectedInvoiceId ? { ...inv, status: 'CHALLENGED' as any, customerNote: challengeNote, uploadedFile: challengeFile?.name || null } : inv));
       setIsChallengeModalOpen(false);
     }
   };
@@ -116,13 +118,22 @@ export default function Invoices() {
                 </div>
                 
                 {inv.customerNote && (
-                  <div className="px-4 py-3 bg-muted/30 border-b border-border/50 text-sm">
+                  <div className="px-4 py-3 bg-muted/30 border-b border-border/50 text-sm flex flex-col gap-2">
                     <div className="flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 text-warning mt-0.5" />
                       <div>
                         <span className="font-semibold">Challenge Note:</span> {inv.customerNote}
                       </div>
                     </div>
+                    {inv.uploadedFile && (
+                      <div className="flex items-start gap-2 text-primary">
+                        <ExternalLink className="w-4 h-4 mt-0.5" />
+                        <div>
+                          <span className="font-semibold text-foreground">Attached Document:</span> 
+                          <a href="#" className="hover:underline ml-1" onClick={(e) => e.preventDefault()}>{inv.uploadedFile}</a>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
                 
@@ -165,7 +176,7 @@ export default function Invoices() {
             <div className="py-4 space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="upload-excel">Supporting Document (Excel only)</Label>
-                <Input id="upload-excel" type="file" accept=".xlsx, .xls" />
+                <Input id="upload-excel" type="file" accept=".xlsx, .xls" onChange={(e) => setChallengeFile(e.target.files?.[0] || null)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="challenge-note">Challenge Comment / Note</Label>

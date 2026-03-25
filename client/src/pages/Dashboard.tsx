@@ -432,49 +432,35 @@ export default function Dashboard() {
               <Package className="w-5 h-5 text-primary" />
               Customer Material Responsibility
             </h2>
-            <Card className="card-technical overflow-hidden border-t-4 border-t-warning">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">Aircraft</th>
-                      <th className="px-4 py-3 font-medium">Work Package</th>
-                      <th className="px-4 py-3 font-medium">Part Name</th>
-                      <th className="px-4 py-3 font-medium">Part Number</th>
-                      <th className="px-4 py-3 font-medium text-center">Qty</th>
-                      <th className="px-4 py-3 font-medium text-center">Fulfillment Method</th>
-                      <th className="px-4 py-3 font-medium text-center">ETA</th>
-                      <th className="px-4 py-3 font-medium text-center">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {customerMaterials.map((mat, idx) => (
-                      <tr key={idx} className={`border-b border-border/50 last:border-0 hover:bg-muted/10 ${mat.status === 'Pending' ? 'bg-warning/5' : ''}`}>
-                        <td className="px-4 py-3 font-mono font-medium">{mat.aircraftId}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{mat.workPackageId}</td>
-                        <td className="px-4 py-3">{mat.part}</td>
-                        <td className="px-4 py-3 font-mono text-xs">{mat.partNumber}</td>
-                        <td className="px-4 py-3 text-center">{mat.qty}</td>
-                        <td className="px-4 py-3 text-center">
-                          <input type="text" className="w-full text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.fulfillmentMethod || "On Aircraft"} />
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <input type="date" className="w-full text-xs px-2 py-1 rounded bg-background border border-border" defaultValue={mat.eta || ""} />
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <Badge variant="outline" className={`text-[10px] ${mat.status === 'Pending' ? 'bg-warning/20 text-warning-foreground border-warning/40' : mat.status === 'Received' ? 'bg-success/10 text-success border-success/30' : ''}`}>
-                            {mat.status === 'Pending' ? 'Pending from Customer' : 'Received'}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                    {customerMaterials.length === 0 && (
-                      <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">No customer materials required</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <Link href="/customer-materials?status=Received">
+                 <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-success">
+                   <CardContent className="p-6 flex items-center justify-between">
+                     <div className="flex flex-col">
+                       <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Received</span>
+                       <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Received').length}</span>
+                     </div>
+                     <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success">
+                       <Package className="w-6 h-6" />
+                     </div>
+                   </CardContent>
+                 </Card>
+               </Link>
+               
+               <Link href="/customer-materials?status=Pending">
+                 <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-warning">
+                   <CardContent className="p-6 flex items-center justify-between">
+                     <div className="flex flex-col">
+                       <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Awaiting</span>
+                       <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Pending').length}</span>
+                     </div>
+                     <div className="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning">
+                       <Clock className="w-6 h-6" />
+                     </div>
+                   </CardContent>
+                 </Card>
+               </Link>
+            </div>
           </div>
         </div>
 
