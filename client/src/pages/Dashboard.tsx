@@ -447,12 +447,12 @@ export default function Dashboard() {
                  </Card>
                </Link>
                
-               <Link href="/customer-materials/pending">
+               <Link href="/customer-materials/awaiting">
                  <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-warning">
                    <CardContent className="p-6 flex items-center justify-between">
                      <div className="flex flex-col">
                        <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Awaiting</span>
-                       <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Pending').length}</span>
+                       <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Awaiting').length}</span>
                      </div>
                      <div className="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning">
                        <Clock className="w-6 h-6" />

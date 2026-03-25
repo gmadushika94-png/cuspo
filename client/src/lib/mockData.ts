@@ -294,10 +294,17 @@ export const MOCK_DATA = {
     { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },
     { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
   ]) as any[],
-  customerMaterials: generatedWPs.flatMap((wp, i) => [
-    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: i % 2 === 0 ? "Hydraulic Pump" : "Landing Gear Actuator", partNumber: i % 2 === 0 ? "HP-447" : "LGA-902", qty: 1, fulfillmentMethod: "Drop Ship", eta: "2026-03-15", status: "Pending" },
-    { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: i % 3 === 0 ? "Cabin Air Filter" : "Window Assembly", partNumber: i % 3 === 0 ? "CAF-220" : "WA-114", qty: 4, fulfillmentMethod: "Send from Customer", eta: "2026-03-12", status: "Received" }
-  ]),
+  customerMaterials: generatedWPs.flatMap((wp, i) => {
+    const partsA = ["Hydraulic Pump", "Landing Gear Actuator", "Brake Assembly", "Avionics Display", "Cabin Air Filter", "Engine Cowling", "APU Component", "Winglet", "Cargo Door Seal", "Radar Radome"];
+    const numbersA = ["HP-447", "LGA-902", "BA-331", "AD-554", "CAF-220", "EC-119", "APU-88", "WL-42", "CDS-992", "RR-101"];
+    const partsB = ["Window Assembly", "Seat Cushion", "Oxygen Mask", "Galley Equipment", "Lavatory Unit", "Flight Deck Door", "Overhead Bin", "Carpet Roll", "Life Vest", "Fire Extinguisher"];
+    const numbersB = ["WA-114", "SC-55", "OM-99", "GE-22", "LU-44", "FDD-11", "OB-77", "CR-33", "LV-22", "FE-11"];
+    
+    return [
+      { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: `${partsA[i % 10]} (Primary)`, partNumber: `${numbersA[i % 10]}-${wp.id.split('-')[1]}`, qty: (i % 3) + 1, fulfillmentMethod: "Drop Ship", eta: "2026-03-15", status: "Awaiting" },
+      { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: `${partsB[i % 10]} (Secondary)`, partNumber: `${numbersB[i % 10]}-${wp.id.split('-')[1]}`, qty: (i % 4) + 1, fulfillmentMethod: "Send from Customer", eta: "2026-03-12", status: "Received" }
+    ];
+  }),
   removedParts: generatedWPs.flatMap(wp => [
     { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Brake Assembly", serialNumber: "SN-55210", removalDate: "2026-03-09" },
     { aircraftId: wp.aircraft.id, workPackageId: wp.id, part: "Wiring Harness", serialNumber: "SN-11223", removalDate: "2026-03-11" }

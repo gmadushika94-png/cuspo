@@ -13,7 +13,7 @@ export default function CustomerMaterialResponsibility() {
   const ctx = useContext(AppContext);
   
   const statusParam = match ? params.status : null;
-  const statusFilter = statusParam === 'pending' ? 'Pending' : statusParam === 'received' ? 'Received' : null;
+  const statusFilter = statusParam === 'awaiting' ? 'Awaiting' : statusParam === 'received' ? 'Received' : null;
 
   // Filter based on active customer for Admin, or show all (mock logic) for Customer
   let activeWPs = MOCK_DATA.activeWorkPackages;
@@ -71,7 +71,7 @@ export default function CustomerMaterialResponsibility() {
               </thead>
               <tbody>
                 {customerMaterials.map((mat, idx) => (
-                  <tr key={idx} className={`border-b border-border/50 last:border-0 hover:bg-muted/10 ${mat.status === 'Pending' ? 'bg-warning/5' : ''}`}>
+                  <tr key={idx} className={`border-b border-border/50 last:border-0 hover:bg-muted/10 ${mat.status === 'Awaiting' ? 'bg-warning/5' : ''}`}>
                     <td className="px-4 py-3 font-mono font-medium">{mat.aircraftId}</td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{mat.workPackageId}</td>
                     <td className="px-4 py-3">{mat.part}</td>
@@ -98,8 +98,8 @@ export default function CustomerMaterialResponsibility() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <Badge variant="outline" className={`text-[10px] ${mat.status === 'Pending' ? 'bg-warning/20 text-warning-foreground border-warning/40' : 'bg-success/10 text-success border-success/30'}`}>
-                        {mat.status === 'Pending' ? 'Pending from Customer' : 'Received'}
+                      <Badge variant="outline" className={`text-[10px] ${mat.status === 'Awaiting' ? 'bg-warning/20 text-warning-foreground border-warning/40' : 'bg-success/10 text-success border-success/30'}`}>
+                        {mat.status === 'Awaiting' ? 'Awaiting' : 'Received'}
                       </Badge>
                     </td>
                   </tr>
