@@ -3,18 +3,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MOCK_DATA } from "@/lib/mockData";
 import { Badge } from "@/components/ui/badge";
 import { Package, ArrowLeft } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { Link, useRoute } from "wouter";
 import { useContext } from "react";
 import { AppContext } from "@/App";
 import { Button } from "@/components/ui/button";
 
 export default function CustomerMaterialResponsibility() {
-  const [location] = useLocation();
+  const [match, params] = useRoute("/customer-materials/:status");
   const ctx = useContext(AppContext);
   
-  // Parse status from query params (e.g., ?status=Pending)
-  const searchParams = new URLSearchParams(window.location.search);
-  const statusFilter = searchParams.get('status');
+  const statusParam = match ? params.status : null;
+  const statusFilter = statusParam === 'pending' ? 'Pending' : statusParam === 'received' ? 'Received' : null;
 
   // Filter based on active customer for Admin, or show all (mock logic) for Customer
   let activeWPs = MOCK_DATA.activeWorkPackages;
@@ -25,9 +24,9 @@ export default function CustomerMaterialResponsibility() {
       'skymark': 'Skymark Airlines'
     };
     const cName = customerMap[ctx.activeCustomer || 'ana'];
-    activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.contract?.customer === cName);
+    activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === cName);
   } else if (ctx?.userRole === 'MRO Admin' && ctx.activeCustomer === 'jal_cargo') {
-    activeWPs = [];
+    activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'JAL Cargo');
   }
 
   let customerMaterials = MOCK_DATA.customerMaterials.filter(mat => 
@@ -36,7 +35,7 @@ export default function CustomerMaterialResponsibility() {
 
   // Apply status filter if present
   if (statusFilter) {
-    customerMaterials = customerMaterials.filter(mat => mat.status === statusFilter);
+    customerMaterials = customerMaterials.filter(mat => mat.status?.toLowerCase() === statusFilter.toLowerCase());
   }
 
   const isCustomer = ctx?.userRole === 'Customer';

@@ -433,7 +433,7 @@ export default function Dashboard() {
               Customer Material Responsibility
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-               <Link href="/customer-materials?status=Received">
+               <Link href="/customer-materials/received">
                  <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-success">
                    <CardContent className="p-6 flex items-center justify-between">
                      <div className="flex flex-col">
@@ -447,7 +447,7 @@ export default function Dashboard() {
                  </Card>
                </Link>
                
-               <Link href="/customer-materials?status=Pending">
+               <Link href="/customer-materials/pending">
                  <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-warning">
                    <CardContent className="p-6 flex items-center justify-between">
                      <div className="flex flex-col">
