@@ -25,7 +25,7 @@ export default function CustomerMaterialResponsibility() {
       'skymark': 'Skymark Airlines'
     };
     const cName = customerMap[ctx.activeCustomer || 'ana'];
-    activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.contract.customer === cName);
+    activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.contract?.customer === cName);
   } else if (ctx?.userRole === 'MRO Admin' && ctx.activeCustomer === 'jal_cargo') {
     activeWPs = [];
   }
