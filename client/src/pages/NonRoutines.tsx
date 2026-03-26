@@ -27,6 +27,7 @@ export default function NonRoutines() {
   
   // Filters & sorting
   const [hideApproved, setHideApproved] = useState(true);
+  const [showAll, setShowAll] = useState(false);
   
   // Column filters
   const [filters, setFilters] = useState({
@@ -100,10 +101,14 @@ export default function NonRoutines() {
   const processedNrs = useMemo(() => {
     let result = [...nrs];
     
+    if (!showAll) {
+      result = result.filter(nr => nr.mroApprovalStatus !== 'Not Required' && nr.customerApprovalStatus !== 'Not Required');
+    }
+
     // Hide approved
     if (hideApproved) {
       if (ctx?.userRole === 'MRO Admin') {
-        result = result.filter(nr => nr.mroApprovalStatus !== 'Approved');
+        result = result.filter(nr => !(nr.mroApprovalStatus === 'Approved' && nr.customerApprovalStatus === 'Approved'));
       } else {
         result = result.filter(nr => nr.customerApprovalStatus !== 'Approved');
       }
@@ -128,6 +133,12 @@ export default function NonRoutines() {
     
     // Sort
     result.sort((a, b) => {
+      const aNotReq = a.mroApprovalStatus === 'Not Required' || a.customerApprovalStatus === 'Not Required';
+      const bNotReq = b.mroApprovalStatus === 'Not Required' || b.customerApprovalStatus === 'Not Required';
+      
+      if (aNotReq && !bNotReq) return 1;
+      if (!aNotReq && bNotReq) return -1;
+
       let valA: any = a[sortField as keyof typeof a] || '';
       let valB: any = b[sortField as keyof typeof b] || '';
       
@@ -261,6 +272,14 @@ export default function NonRoutines() {
           <div className="flex items-center gap-6">
             <div className="flex items-center space-x-2">
               <Switch 
+                id="show-all" 
+                checked={showAll}
+                onCheckedChange={setShowAll}
+              />
+              <Label htmlFor="show-all" className="cursor-pointer">Show All NRs</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch 
                 id="hide-approved" 
                 checked={hideApproved}
                 onCheckedChange={setHideApproved}
@@ -274,63 +293,59 @@ export default function NonRoutines() {
           </div>
         </div>
 
+        <Card className="mb-6 border-border/50 bg-muted/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
+              <Filter className="w-4 h-4" /> Filters
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">NR ID</Label><Input placeholder="Filter NR ID..." value={filters.id} onChange={e => setFilters({...filters, id: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Aircraft</Label><Input placeholder="Filter Aircraft..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Work Package</Label><Input placeholder="Filter WP..." value={filters.workPackageId} onChange={e => setFilters({...filters, workPackageId: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Found During</Label><Input placeholder="Filter Found During..." value={filters.foundDuring} onChange={e => setFilters({...filters, foundDuring: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Description</Label><Input placeholder="Filter Description..." value={filters.description} onChange={e => setFilters({...filters, description: e.target.value})} className="h-8 text-xs" /></div>
+              {ctx?.userRole === 'MRO Admin' && (
+                 <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">MRO Status</Label><Input placeholder="Filter MRO Status..." value={filters.mroApprovalStatus} onChange={e => setFilters({...filters, mroApprovalStatus: e.target.value})} className="h-8 text-xs" /></div>
+              )}
+              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Customer Status</Label><Input placeholder="Filter Customer Status..." value={filters.customerApprovalStatus} onChange={e => setFilters({...filters, customerApprovalStatus: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Execution</Label><Input placeholder="Filter Execution..." value={filters.executionStatus} onChange={e => setFilters({...filters, executionStatus: e.target.value})} className="h-8 text-xs" /></div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="card-technical">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border sticky top-0 z-10">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('id')}>NR ID <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.id} onChange={e => setFilters({...filters, id: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('id')}>NR ID <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('aircraftId')}>Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('aircraftId')}>Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('workPackageId')}>Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.workPackageId} onChange={e => setFilters({...filters, workPackageId: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('workPackageId')}>Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                     <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('foundDuring')}>Found During <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.foundDuring} onChange={e => setFilters({...filters, foundDuring: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                     <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('foundDuring')}>Found During <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                     <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('description')}>Description <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.description} onChange={e => setFilters({...filters, description: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                     <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('description')}>Description <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   
                   {ctx?.userRole === 'MRO Admin' && (
                     <th scope="col" className="px-4 py-3 font-medium">
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('mroApprovalStatus')}>MRO Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                        <Input placeholder="Filter..." value={filters.mroApprovalStatus} onChange={e => setFilters({...filters, mroApprovalStatus: e.target.value})} className="h-7 text-xs font-normal" />
-                      </div>
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('mroApprovalStatus')}>MRO APPROVAL STATUS <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                     </th>
                   )}
                   
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('customerApprovalStatus')}>Customer Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.customerApprovalStatus} onChange={e => setFilters({...filters, customerApprovalStatus: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('customerApprovalStatus')}>CUSTOMER APPROVAL STATUS <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('executionStatus')}>Execution <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.executionStatus} onChange={e => setFilters({...filters, executionStatus: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('executionStatus')}>Execution <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium text-right bg-muted/30">Actions</th>
                 </tr>

@@ -13,6 +13,15 @@ export default function ActionItems() {
   const ctx = useContext(AppContext);
 
   const baseItems = (MOCK_DATA.actionItems || []).filter(item => {
+    if (doneItems.includes(item.id)) return false;
+    
+    if (item.type.includes('NR Approval') && item.relatedItemId) {
+      const nr = MOCK_DATA.nonRoutines.find(n => n.id === item.relatedItemId);
+      if (nr) {
+        if (ctx?.userRole === 'MRO Admin' && nr.mroApprovalStatus === 'Approved') return false;
+        if (ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Approved') return false;
+      }
+    }
     if (ctx?.userRole === 'MRO Admin') {
       if (ctx?.activeCustomer === 'ana') return item.aircraftId.includes('804A') || item.aircraftId.includes('52AN');
       if (ctx?.activeCustomer === 'peach') return item.aircraftId.includes('804P') || item.aircraftId.includes('805P');
@@ -23,6 +32,7 @@ export default function ActionItems() {
     return item.aircraftId.includes('804A') || item.aircraftId.includes('52AN'); // Default for Customer role (ANA)
   });
 
+  const [doneItems, setDoneItems] = useState<string[]>([]);
   const [filters, setFilters] = useState({
     type: "",
     priority: "",
@@ -83,34 +93,36 @@ export default function ActionItems() {
           <p className="text-muted-foreground text-sm">Centralized view of pending items requiring your approval.</p>
         </div>
 
+        <Card className="mb-6 border-border/50 bg-muted/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
+              <Search className="w-4 h-4" /> Filters
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Action Type</label><Input placeholder="Filter Type..." value={filters.type} onChange={e => setFilters({...filters, type: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Priority</label><Input placeholder="Filter Priority..." value={filters.priority} onChange={e => setFilters({...filters, priority: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Aircraft</label><Input placeholder="Filter Aircraft..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Sch. Departure</label><Input placeholder="Filter Date..." value={filters.dueDate} onChange={e => setFilters({...filters, dueDate: e.target.value})} className="h-8 text-xs" /></div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="card-technical">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border sticky top-0 z-10">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('type')}>Action Type <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.type} onChange={e => setFilters({...filters, type: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('type')}>Action Type <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('priority')}>Priority <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.priority} onChange={e => setFilters({...filters, priority: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('priority')}>Priority <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('aircraftId')}>Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('aircraftId')}>Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('dueDate')}>Sch. Departure <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.dueDate} onChange={e => setFilters({...filters, dueDate: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('dueDate')}>Sch. Departure <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium text-right bg-muted/30">Action</th>
                 </tr>
@@ -145,7 +157,7 @@ export default function ActionItems() {
                             <Button size="sm" variant="outline">Validate</Button>
                           </Link>
                         ) : (
-                          <Button size="sm" variant="outline">Review</Button>
+                          <div className="flex justify-end gap-2"><Button size="sm" variant="outline">Review</Button><Button size="sm" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>
                         )}
                       </td>
                     </tr>

@@ -96,47 +96,45 @@ export default function Inventory() {
           </div>
         </div>
 
+        <Card className="mb-6 border-border/50 bg-muted/10">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
+              <Search className="w-4 h-4" /> Filters
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Warehouse</label><Input placeholder="Filter..." value={filters.warehouse} onChange={e => setFilters({...filters, warehouse: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Part Number</label><Input placeholder="Filter..." value={filters.partNumber} onChange={e => setFilters({...filters, partNumber: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Part Name</label><Input placeholder="Filter..." value={filters.part} onChange={e => setFilters({...filters, part: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Stock Level</label><Input placeholder="Filter..." value={filters.stockLevel} onChange={e => setFilters({...filters, stockLevel: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Threshold</label><Input placeholder="Filter..." value={filters.threshold} onChange={e => setFilters({...filters, threshold: e.target.value})} className="h-8 text-xs" /></div>
+              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Expiry / Due Date</label><Input placeholder="Filter..." value={filters.expiryDate} onChange={e => setFilters({...filters, expiryDate: e.target.value})} className="h-8 text-xs" /></div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="card-technical overflow-hidden border-t-4 border-t-primary">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border sticky top-0 z-10">
                 <tr>
                   <th scope="col" className="px-6 py-4 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('warehouse')}>Warehouse <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.warehouse} onChange={e => setFilters({...filters, warehouse: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('warehouse')}>Warehouse <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('partNumber')}>Part Number <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.partNumber} onChange={e => setFilters({...filters, partNumber: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('partNumber')}>Part Number <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('part')}>Part Name <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.part} onChange={e => setFilters({...filters, part: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('part')}>Part Name <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium text-center">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('stockLevel')}>Stock Level <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.stockLevel} onChange={e => setFilters({...filters, stockLevel: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('stockLevel')}>Stock Level <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium text-center">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('threshold')}>Threshold <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.threshold} onChange={e => setFilters({...filters, threshold: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('threshold')}>Threshold <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium text-center">Stock Status</th>
                   <th scope="col" className="px-6 py-4 font-medium text-center">
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('expiryDate')}>Expiry / Due Date <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                      <Input placeholder="Filter..." value={filters.expiryDate} onChange={e => setFilters({...filters, expiryDate: e.target.value})} className="h-7 text-xs font-normal" />
-                    </div>
+                    <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('expiryDate')}>Expiry / Due Date <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium text-center">Expiry Status</th>
                 </tr>

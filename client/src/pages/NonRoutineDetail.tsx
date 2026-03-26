@@ -19,8 +19,8 @@ export default function NonRoutineDetail() {
   const { toast } = useToast();
   const ctx = useContext(AppContext);
 
-  const originalNr = MOCK_DATA.nonRoutines.find(n => n.id === id);
-  const [nr, setNr] = useState(originalNr);
+  const [refresh, setRefresh] = useState(0);
+  const nr = MOCK_DATA.nonRoutines.find(n => n.id === id);
   
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -75,6 +75,7 @@ export default function NonRoutineDetail() {
     const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
     const isMRO = ctx?.userRole === 'MRO Admin';
     
+    if(!nr) return;
     let updatedNr = { ...nr };
     
     if (isMRO) {
@@ -96,7 +97,7 @@ export default function NonRoutineDetail() {
       updatedNr.approvalStatus = newStatus as any; // global
     }
     
-    setNr(updatedNr);
+    setRefresh(r => r + 1);
 
     // Update global store
     const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === nr.id);
@@ -335,26 +336,55 @@ export default function NonRoutineDetail() {
                        </div>
 
                        <div className="pt-2 border-t border-border/50 mt-2 space-y-2">
-                         <div className="flex justify-between font-medium">
-                           <span className="text-foreground">Quantity Cap Exceedance:</span> 
-                           <span className={`font-mono text-base ${nr.approvalType === 'Quantity Cap Exceeded' ? 'text-destructive' : 'text-foreground'}`}>
-                             {nr.approvalType === 'Quantity Cap Exceeded' 
-                                ? (appliedRule.groupingLevel === 'Non-Routine' 
-                                    ? `${Math.max(0, (nr.laborDetails ? nr.laborDetails.reduce((sum, l) => sum + l.hours, 0) : 0) - (appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine')?.total || 0))} hours`
-                                    : `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} hours`) 
-                                : 'None'}
-                           </span>
-                         </div>
-                         <div className="flex justify-between font-medium">
-                           <span className="text-foreground">Price Cap Exceedance:</span> 
-                           <span className={`font-mono text-base ${nr.approvalType === 'Material Cap Exceedance' ? 'text-destructive' : 'text-foreground'}`}>
-                             {nr.approvalType === 'Material Cap Exceedance' 
-                                ? (appliedRule.groupingLevel === 'Non-Routine'
-                                    ? `¥${Math.max(0, (nr.partsDetails ? nr.partsDetails.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0) - (appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine')?.total || 0)).toLocaleString()}`
-                                    : `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}`) 
-                                : 'None'}
-                           </span>
-                         </div>
+                         {(() => {
+    const laborTotal = nr.laborDetails ? nr.laborDetails.reduce((sum, l) => sum + l.hours, 0) : 0;
+    const partsTotal = nr.partsDetails ? nr.partsDetails.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0;
+    
+    let qtyExceedanceText = 'None';
+    let priceExceedanceText = 'None';
+    let hasQtyExceed = false;
+    let hasPriceExceed = false;
+    
+    if (appliedRule && appliedRule.groupingLevel === 'Non-Routine') {
+      const qtyCap = appliedLine?.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine')?.total || 0;
+      const priceCap = appliedLine?.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine')?.total || 0;
+      
+      if (qtyCap > 0 && laborTotal > qtyCap) {
+        hasQtyExceed = true;
+        qtyExceedanceText = `${laborTotal - qtyCap} hours`;
+      }
+      if (priceCap > 0 && partsTotal > priceCap) {
+        hasPriceExceed = true;
+        priceExceedanceText = `¥${(partsTotal - priceCap).toLocaleString()}`;
+      }
+    } else if (appliedRule && appliedRule.groupingLevel === 'Work Package') {
+      if (nr.approvalType === 'Quantity Cap Exceeded') {
+        hasQtyExceed = true;
+        qtyExceedanceText = `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} hours`;
+      }
+      if (nr.approvalType === 'Material Cap Exceedance') {
+        hasPriceExceed = true;
+        priceExceedanceText = `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}`;
+      }
+    }
+
+    return (
+      <>
+        <div className="flex justify-between font-medium">
+          <span className="text-foreground">Quantity Cap Exceedance:</span> 
+          <span className={`font-mono text-base ${hasQtyExceed ? 'text-destructive' : 'text-foreground'}`}>
+            {qtyExceedanceText}
+          </span>
+        </div>
+        <div className="flex justify-between font-medium">
+          <span className="text-foreground">Price Cap Exceedance:</span> 
+          <span className={`font-mono text-base ${hasPriceExceed ? 'text-destructive' : 'text-foreground'}`}>
+            {priceExceedanceText}
+          </span>
+        </div>
+      </>
+    );
+  })()}
                        </div>
                      </div>
 
