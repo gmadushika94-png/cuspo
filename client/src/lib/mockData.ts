@@ -90,17 +90,23 @@ export interface NonRoutine {
   approvalStatus: 'Pending' | 'Approved' | 'Rejected';
   approvalType?: 'NR Estimate' | 'Material Cap Exceedance' | 'Quantity Cap Exceeded';
   approvalNote?: string;
-  partDetails?: {
+  partsDetails?: Array<{
     name: string;
     number: string;
     qty: number;
     cost: number;
-  };
-  laborDetails?: {
+  }>;
+  customerPartsDetails?: Array<{
+    name: string;
+    number: string;
+    qty: number;
+    cost: number;
+  }>;
+  laborDetails?: Array<{
     skill: string;
     hours: number;
     rate: number;
-  };
+  }>;
   raisedDate: string;
   aircraftId: string;
 }
@@ -234,13 +240,15 @@ export const MOCK_DATA = {
           id: "CL-AIRFRAME", name: "Airframe Structural Work",
           rules: [
             { id: "CR-001", name: "Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 4500, consumed: 3060 },
-            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 20400000 }
+            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 20400000 },
+            { id: "CR-005", name: "NR Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Non-Routine", unit: "hours", total: 15, consumed: 0 },
+            { id: "CR-006", name: "NR Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 60000, consumed: 0 }
           ]
         },
         {
           id: "Line 3", name: "Mixed Coverage",
           rules: [
-            { id: "CR-003", name: "Labor", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 0 },
+            { id: "CR-003", name: "Labor", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 4000, consumed: 0 },
             { id: "CR-004", name: "Materials", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 30000000, consumed: 0 }
           ]
         }
@@ -253,7 +261,9 @@ export const MOCK_DATA = {
           id: "CL-AIRFRAME", name: "Airframe Structural Work",
           rules: [
             { id: "CR-001", name: "Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 1800, consumed: 756 },
-            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 5040000 }
+            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 5040000 },
+            { id: "CR-005", name: "NR Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Non-Routine", unit: "hours", total: 15, consumed: 0 },
+            { id: "CR-006", name: "NR Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 60000, consumed: 0 }
           ]
         }
       ]
@@ -265,7 +275,9 @@ export const MOCK_DATA = {
           id: "CL-AIRFRAME", name: "Airframe Structural Work",
           rules: [
             { id: "CR-001", name: "Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 950, consumed: 522 },
-            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 3300000 }
+            { id: "CR-002", name: "Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 3300000 },
+            { id: "CR-005", name: "NR Labor Cap", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Non-Routine", unit: "hours", total: 15, consumed: 0 },
+            { id: "CR-006", name: "NR Material Cap", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 60000, consumed: 0 }
           ]
         }
       ]
@@ -279,42 +291,63 @@ export const MOCK_DATA = {
       const isCompleted = i < completed;
       const isPending = !isCompleted && i % 3 === 0;
       
-      const partsA = ["Hydraulic Pump", "Landing Gear Actuator", "Brake Assembly", "Avionics Display", "Cabin Air Filter", "Engine Cowling", "APU Component", "Winglet", "Cargo Door Seal", "Radar Radome"];
-      const numbersA = ["HP-447", "LGA-902", "BA-331", "AD-554", "CAF-220", "EC-119", "APU-88", "WL-42", "CDS-992", "RR-101"];
-      const skills = ["MECH", "Avionics", "Structures", "Sheet Metal"];
+      const isSkinCorrosion = i % 2 === 0;
+      
+      const parts = isSkinCorrosion 
+        ? [
+            { name: "Aluminium Alloy Sheet", number: "AL-7075-T6", qty: 2, cost: 25000 },
+            { name: "Aviation Rivet Pack", number: "RV-100", qty: 5, cost: 3000 }
+          ]
+        : [
+            { name: "Wiring Harness Segment", number: "WH-55A", qty: 1, cost: 45000 },
+            { name: "Connector Kit", number: "CK-22", qty: 3, cost: 4000 }
+          ];
+          
+      const customerParts = isSkinCorrosion
+        ? [
+            { name: "Specialized Sealant", number: "SS-99", qty: 1, cost: 0 }
+          ]
+        : [
+            { name: "Custom Insulation Sleeve", number: "CIS-12", qty: 2, cost: 0 }
+          ];
 
-      const partCost = 45000 + (i * 5000);
-      const laborHours = 2 + (i % 3);
-      const laborRate = 12000;
-      const laborCost = laborHours * laborRate;
+      const labor = isSkinCorrosion
+        ? [
+            { skill: "Structures", hours: 12, rate: 12000 },
+            { skill: "Sheet Metal", hours: 8, rate: 11000 }
+          ]
+        : [
+            { skill: "Avionics", hours: 15, rate: 13500 },
+            { skill: "MECH", hours: 4, rate: 12000 }
+          ];
 
+      const partCost = parts.reduce((sum, p) => sum + (p.cost * p.qty), 0);
+      const laborCost = labor.reduce((sum, l) => sum + (l.hours * l.rate), 0);
+      const laborHours = labor.reduce((sum, l) => sum + l.hours, 0);
+
+      // cycle between CR-001 (WP qty), CR-002 (WP price), CR-005 (NR qty), CR-006 (NR price)
+      const rules = ["CR-001", "CR-002", "CR-005", "CR-006"];
+      const approvalTypes = ["Quantity Cap Exceeded", "Material Cap Exceedance", "Quantity Cap Exceeded", "Material Cap Exceedance"];
+      
       return {
         id: `NR-${wp.id}-${i + 1}`,
         workPackageId: wp.id,
         foundDuring: `TSK-${String((i % 9) + 1).padStart(2, '0')}`,
-        description: i % 2 === 0 ? "Skin Corrosion" : "Wiring Damage",
+        description: isSkinCorrosion ? "Skin Corrosion" : "Wiring Damage",
         contractLineId: "CL-AIRFRAME",
-        contractRuleId: i % 2 === 0 ? "CR-001" : "CR-002",
+        contractRuleId: rules[i % 4],
         estimatedCost: partCost + laborCost,
         scheduleImpactDays: 0,
         scheduledEndDate: wp.plannedEndDate,
         executionStatus: isCompleted ? "Closed" : (isPending ? "Open" : "In Work"),
         approvalStatus: isCompleted ? "Approved" : (isPending ? "Pending" : "Approved"),
-        approvalType: i % 2 === 0 ? "Quantity Cap Exceeded" : "Material Cap Exceedance",
+        approvalType: approvalTypes[i % 4] as any,
         raisedDate: "2024-10-28",
         aircraftId: wp.aircraft.id,
         estimatedLaborImpact: laborHours,
-        partDetails: {
-          name: partsA[i % 10],
-          number: numbersA[i % 10],
-          qty: 1,
-          cost: partCost
-        },
-        laborDetails: {
-          skill: skills[i % 4],
-          hours: laborHours,
-          rate: laborRate
-        }
+        partsDetails: parts,
+        customerPartsDetails: customerParts,
+        laborDetails: labor
       };
     });
   }) as NonRoutine[],
