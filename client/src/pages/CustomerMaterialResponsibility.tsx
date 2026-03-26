@@ -2,11 +2,12 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MOCK_DATA } from "@/lib/mockData";
 import { Badge } from "@/components/ui/badge";
-import { Package, ArrowLeft } from "lucide-react";
+import { Package, ArrowLeft, Search, ArrowUpDown } from "lucide-react";
 import { Link, useRoute } from "wouter";
-import { useContext } from "react";
+import { useContext, useState, useMemo } from "react";
 import { AppContext } from "@/App";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function CustomerMaterialResponsibility() {
   const [match, params] = useRoute("/customer-materials/:status");
@@ -14,6 +15,10 @@ export default function CustomerMaterialResponsibility() {
   
   const statusParam = match ? params.status : null;
   const statusFilter = statusParam === 'awaiting' ? 'Awaiting' : statusParam === 'received' ? 'Received' : null;
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortField, setSortField] = useState<string>("aircraftId");
+  const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("asc");
 
   // Filter based on active customer for Admin, or show all (mock logic) for Customer
   let activeWPs = MOCK_DATA.activeWorkPackages;
@@ -29,14 +34,49 @@ export default function CustomerMaterialResponsibility() {
     activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'JAL Cargo');
   }
 
-  let customerMaterials = MOCK_DATA.customerMaterials.filter(mat => 
+  let baseMaterials = MOCK_DATA.customerMaterials.filter(mat => 
     activeWPs.some(wp => wp.id === mat.workPackageId)
   );
 
   // Apply status filter if present
   if (statusFilter) {
-    customerMaterials = customerMaterials.filter(mat => mat.status?.toLowerCase() === statusFilter.toLowerCase());
+    baseMaterials = baseMaterials.filter(mat => mat.status?.toLowerCase() === statusFilter.toLowerCase());
   }
+
+  const toggleSort = (field: string) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  const processedMaterials = useMemo(() => {
+    let result = [...baseMaterials];
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(mat => 
+        mat.aircraftId.toLowerCase().includes(q) ||
+        mat.workPackageId.toLowerCase().includes(q) ||
+        mat.part.toLowerCase().includes(q) ||
+        mat.partNumber.toLowerCase().includes(q) ||
+        (mat.fulfillmentMethod && mat.fulfillmentMethod.toLowerCase().includes(q))
+      );
+    }
+
+    result.sort((a, b) => {
+      const valA: any = a[sortField as keyof typeof a];
+      const valB: any = b[sortField as keyof typeof b];
+
+      if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
+      if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    return result;
+  }, [baseMaterials, searchQuery, sortField, sortDirection]);
 
   const isCustomer = ctx?.userRole === 'Customer';
 
@@ -49,28 +89,57 @@ export default function CustomerMaterialResponsibility() {
           </Button>
         </Link>
         
-        <h1 className="text-2xl font-heading font-bold flex items-center gap-2">
-          <Package className="w-6 h-6 text-primary" />
-          Customer Material Responsibility {statusFilter ? `(${statusFilter === 'Pending' ? 'Awaiting' : 'Received'})` : ''}
-        </h1>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <h1 className="text-2xl font-heading font-bold flex items-center gap-2">
+            <Package className="w-6 h-6 text-primary" />
+            Customer Material Responsibility {statusFilter ? `(${statusFilter === 'Pending' ? 'Awaiting' : 'Received'})` : ''}
+          </h1>
+          
+          <div className="relative w-full md:w-64">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input 
+              type="text" 
+              placeholder="Search part, aircraft..." 
+              className="pl-9 bg-background"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </div>
 
         <Card className="card-technical overflow-hidden border-t-4 border-t-primary">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
             <table className="w-full text-sm text-left">
-              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Aircraft</th>
-                  <th className="px-4 py-3 font-medium">Work Package</th>
-                  <th className="px-4 py-3 font-medium">Part Name</th>
-                  <th className="px-4 py-3 font-medium">Part Number</th>
-                  <th className="px-4 py-3 font-medium text-center">Qty</th>
-                  <th className="px-4 py-3 font-medium text-center">Fulfillment Method</th>
-                  <th className="px-4 py-3 font-medium text-center">ETA</th>
-                  <th className="px-4 py-3 font-medium text-center">Status</th>
+                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('aircraftId')}>
+                    <div className="flex items-center gap-1">Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('workPackageId')}>
+                    <div className="flex items-center gap-1">Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('part')}>
+                    <div className="flex items-center gap-1">Part Name <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('partNumber')}>
+                    <div className="flex items-center gap-1">Part Number <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('qty')}>
+                    <div className="flex items-center justify-center gap-1">Qty <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('fulfillmentMethod')}>
+                    <div className="flex items-center justify-center gap-1">Fulfillment Method <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('eta')}>
+                    <div className="flex items-center justify-center gap-1">ETA <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('status')}>
+                    <div className="flex items-center justify-center gap-1">Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {customerMaterials.map((mat, idx) => (
+                {processedMaterials.map((mat, idx) => (
                   <tr key={idx} className={`border-b border-border/50 last:border-0 hover:bg-muted/10 ${mat.status === 'Awaiting' ? 'bg-warning/5' : ''}`}>
                     <td className="px-4 py-3 font-mono font-medium">{mat.aircraftId}</td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{mat.workPackageId}</td>
@@ -104,7 +173,7 @@ export default function CustomerMaterialResponsibility() {
                     </td>
                   </tr>
                 ))}
-                {customerMaterials.length === 0 && (
+                {processedMaterials.length === 0 && (
                   <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">No materials found</td></tr>
                 )}
               </tbody>

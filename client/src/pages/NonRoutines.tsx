@@ -4,11 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { MOCK_DATA } from "@/lib/mockData";
-import { CheckCircle2, XCircle, Clock, CheckSquare } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, CheckSquare, Search, Filter, ArrowUpDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext, useEffect, useMemo } from "react";
 import { AppContext } from "@/App";
 
 export default function NonRoutines() {
@@ -22,74 +25,198 @@ export default function NonRoutines() {
   // Use state to allow immediate UI updates for approvals
   const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
   
+  // Filters & sorting
+  const [hideApproved, setHideApproved] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortField, setSortField] = useState<string>("id");
+  const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("desc");
+  
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalAction, setModalAction] = useState<'Approve' | 'Reject'>('Approve');
   const [selectedNrId, setSelectedNrId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
+  const [laborEdits, setLaborEdits] = useState<{skill: string, hours: number}[]>([]);
 
   useEffect(() => {
-    // Filter by customer/WP
-    let filtered = MOCK_DATA.nonRoutines;
+    // Basic role filtering (from MOCK_DATA directly so it stays fresh)
+    let baseNrs = [...MOCK_DATA.nonRoutines];
     
     // Explicit NR filter from query string (overrides other filters if present)
     if (nrFilter) {
-      filtered = filtered.filter(nr => nr.id === nrFilter);
-      setNrs(filtered);
-      return;
-    }
+      baseNrs = baseNrs.filter(nr => nr.id === nrFilter);
+    } else {
+      // Role-based customer filtering
+      if (ctx?.userRole === 'Customer' || (ctx?.userRole === 'MRO Admin' && ctx?.activeCustomer)) {
+        const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
+          if (ctx?.userRole === 'MRO Admin') {
+            if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
+            if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
+            if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+            if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+            return false;
+          }
+          return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
+        });
+        const activeWPIds = activeWPs.map(wp => wp.id);
+        baseNrs = baseNrs.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')));
+      }
 
-    // Role-based customer filtering
-    if (ctx?.userRole === 'Customer' || (ctx?.userRole === 'MRO Admin' && ctx?.activeCustomer)) {
-      const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
-        if (ctx?.userRole === 'MRO Admin') {
-          if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
-          if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
-          if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
-          if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
-          return false;
-        }
-        return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
-      });
-      const activeWPIds = activeWPs.map(wp => wp.id);
-      filtered = filtered.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')));
-    }
-
-    // Explicit WP filter from query string
-    if (wpFilter) {
-      filtered = filtered.filter(nr => nr.workPackageId === `JAL-${wpFilter}` || nr.workPackageId === wpFilter);
+      // Explicit WP filter from query string
+      if (wpFilter) {
+        baseNrs = baseNrs.filter(nr => nr.workPackageId === `JAL-${wpFilter}` || nr.workPackageId === wpFilter);
+      }
+      
+      // Customer specific: Only show MRO Approved
+      if (ctx?.userRole === 'Customer') {
+        baseNrs = baseNrs.filter(nr => nr.mroApprovalStatus === 'Approved');
+      }
     }
     
-    setNrs(filtered);
+    setNrs(baseNrs);
   }, [ctx?.activeCustomer, ctx?.userRole, wpFilter, nrFilter]);
 
+  const toggleSort = (field: string) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  const processedNrs = useMemo(() => {
+    let result = [...nrs];
+    
+    // Hide approved
+    if (hideApproved) {
+      if (ctx?.userRole === 'MRO Admin') {
+        result = result.filter(nr => nr.mroApprovalStatus !== 'Approved');
+      } else {
+        result = result.filter(nr => nr.customerApprovalStatus !== 'Approved');
+      }
+    }
+    
+    // Search across all fields
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(nr => 
+        nr.id.toLowerCase().includes(q) ||
+        nr.aircraftId.toLowerCase().includes(q) ||
+        nr.workPackageId.toLowerCase().includes(q) ||
+        (nr.foundDuring && nr.foundDuring.toLowerCase().includes(q)) ||
+        nr.description.toLowerCase().includes(q) ||
+        (nr.mroApprovalStatus && nr.mroApprovalStatus.toLowerCase().includes(q)) ||
+        (nr.customerApprovalStatus && nr.customerApprovalStatus.toLowerCase().includes(q)) ||
+        nr.executionStatus.toLowerCase().includes(q)
+      );
+    }
+    
+    // Sort
+    result.sort((a, b) => {
+      let valA: any = a[sortField as keyof typeof a] || '';
+      let valB: any = b[sortField as keyof typeof b] || '';
+      
+      // Special sort handling
+      if (sortField === 'mroApprovalStatus' && ctx?.userRole === 'Customer') {
+         valA = a.customerApprovalStatus;
+         valB = b.customerApprovalStatus;
+      }
+
+      if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
+      if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+    
+    return result;
+  }, [nrs, hideApproved, searchQuery, sortField, sortDirection, ctx?.userRole]);
+
   const openModal = (id: string, action: 'Approve' | 'Reject') => {
+    const nr = nrs.find(n => n.id === id);
+    if (!nr) return;
+    
     setSelectedNrId(id);
     setModalAction(action);
     setNoteText("");
+    
+    // Pre-load labor details for MRO edits
+    if (ctx?.userRole === 'MRO Admin' && nr.laborDetails) {
+       setLaborEdits(nr.laborDetails.map(l => ({ skill: l.skill, hours: l.hours })));
+    } else {
+       setLaborEdits([]);
+    }
+    
     setIsModalOpen(true);
+  };
+
+  const handleLaborHoursChange = (skill: string, newHours: string) => {
+    const hours = parseInt(newHours) || 0;
+    setLaborEdits(prev => prev.map(l => l.skill === skill ? { ...l, hours } : l));
   };
 
   const handleModalSave = () => {
     if (!selectedNrId) return;
     
     const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
+    const isMRO = ctx?.userRole === 'MRO Admin';
     
-    setNrs(prev => prev.map(nr => 
-      nr.id === selectedNrId 
-        ? { ...nr, approvalStatus: newStatus as any, approvalNote: noteText } 
-        : nr
-    ));
+    setNrs(prev => prev.map(nr => {
+      if (nr.id === selectedNrId) {
+        let updatedNr = { ...nr };
+        
+        if (isMRO) {
+          updatedNr.mroApprovalStatus = newStatus as any;
+          updatedNr.mroApprovalNote = noteText;
+          // Apply labor hours updates
+          if (laborEdits.length > 0 && updatedNr.laborDetails) {
+            updatedNr.laborDetails = updatedNr.laborDetails.map(l => {
+              const edit = laborEdits.find(e => e.skill === l.skill);
+              return edit ? { ...l, hours: edit.hours } : l;
+            });
+            // Recalculate estimated labor impact and cost
+            updatedNr.estimatedLaborImpact = updatedNr.laborDetails.reduce((sum, l) => sum + l.hours, 0);
+            
+            const partCost = updatedNr.partsDetails ? updatedNr.partsDetails.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0;
+            const laborCost = updatedNr.laborDetails.reduce((sum, l) => sum + (l.hours * l.rate), 0);
+            updatedNr.estimatedCost = partCost + laborCost;
+          }
+        } else {
+          updatedNr.customerApprovalStatus = newStatus as any;
+          updatedNr.customerApprovalNote = noteText;
+          updatedNr.approvalStatus = newStatus as any; // Global status
+        }
+        
+        return updatedNr;
+      }
+      return nr;
+    }));
     
     // Update MOCK_DATA directly for persistence across navigation in the demo
     const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === selectedNrId);
     if(index > -1) {
-      MOCK_DATA.nonRoutines[index].approvalStatus = newStatus as any;
-      MOCK_DATA.nonRoutines[index].approvalNote = noteText;
+      if (isMRO) {
+        MOCK_DATA.nonRoutines[index].mroApprovalStatus = newStatus as any;
+        MOCK_DATA.nonRoutines[index].mroApprovalNote = noteText;
+        if (laborEdits.length > 0 && MOCK_DATA.nonRoutines[index].laborDetails) {
+            MOCK_DATA.nonRoutines[index].laborDetails = MOCK_DATA.nonRoutines[index].laborDetails!.map(l => {
+              const edit = laborEdits.find(e => e.skill === l.skill);
+              return edit ? { ...l, hours: edit.hours } : l;
+            });
+            // Recalc
+            MOCK_DATA.nonRoutines[index].estimatedLaborImpact = MOCK_DATA.nonRoutines[index].laborDetails!.reduce((sum, l) => sum + l.hours, 0);
+            const partCost = MOCK_DATA.nonRoutines[index].partsDetails ? MOCK_DATA.nonRoutines[index].partsDetails!.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0;
+            const laborCost = MOCK_DATA.nonRoutines[index].laborDetails!.reduce((sum, l) => sum + (l.hours * l.rate), 0);
+            MOCK_DATA.nonRoutines[index].estimatedCost = partCost + laborCost;
+        }
+      } else {
+        MOCK_DATA.nonRoutines[index].customerApprovalStatus = newStatus as any;
+        MOCK_DATA.nonRoutines[index].customerApprovalNote = noteText;
+        MOCK_DATA.nonRoutines[index].approvalStatus = newStatus as any; // Global status sync
+      }
     }
     
     toast({ 
-      title: `NR ${newStatus}`, 
+      title: `${isMRO ? 'MRO' : 'Customer'} NR ${newStatus}`, 
       description: `${selectedNrId} has been ${newStatus.toLowerCase()}.`, 
       variant: modalAction === 'Approve' ? "default" : "destructive" 
     });
@@ -115,56 +242,135 @@ export default function NonRoutines() {
     <AppShell title="Non-Routines">
       <div className="space-y-6">
         
-        <div className="flex justify-between items-end">
-          {/* Header description removed per user request */}
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/30 p-4 rounded-lg border border-border">
+          <div className="flex items-center gap-2 flex-1 max-w-md">
+            <div className="relative w-full">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input 
+                type="text" 
+                placeholder="Filter by ID, Aircraft, WP, Description..." 
+                className="pl-9 w-full bg-background"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-6">
+            <div className="flex items-center space-x-2">
+              <Switch 
+                id="hide-approved" 
+                checked={hideApproved}
+                onCheckedChange={setHideApproved}
+              />
+              <Label htmlFor="hide-approved" className="cursor-pointer">Hide Approved NRs</Label>
+            </div>
+            
+            <Badge variant="secondary" className="font-mono">
+              {processedNrs.length} Records
+            </Badge>
+          </div>
         </div>
 
         <Card className="card-technical">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
             <table className="w-full text-sm text-left">
-              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
+              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border sticky top-0 z-10">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">NR ID</th>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Aircraft</th>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Work Package</th>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Found During</th>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Description</th>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Approval Status</th>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Notes</th>
-                  <th scope="col" className="px-4 py-3 font-medium" tabIndex={0} aria-sort="none">Status</th>
-                  <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('id')}>
+                    <div className="flex items-center gap-1">NR ID <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('aircraftId')}>
+                    <div className="flex items-center gap-1">Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('workPackageId')}>
+                    <div className="flex items-center gap-1">Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('foundDuring')}>
+                    <div className="flex items-center gap-1">Found During <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('description')}>
+                    <div className="flex items-center gap-1">Description <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  
+                  {ctx?.userRole === 'MRO Admin' && (
+                    <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('mroApprovalStatus')}>
+                      <div className="flex items-center gap-1">MRO Approval Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                    </th>
+                  )}
+                  
+                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('customerApprovalStatus')}>
+                    <div className="flex items-center gap-1">Customer Approval Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  
+                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('executionStatus')}>
+                    <div className="flex items-center gap-1">Execution Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right bg-muted/30">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {nrs.map(nr => (
-                  <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                    <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
-                    <td className="px-4 py-4 font-mono text-xs">{nr.aircraftId}</td>
-                    <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
-                    <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.foundDuring || '-'}</td>
-                    <td className="px-4 py-4 max-w-xs font-medium">{nr.description}</td>
-                    <td className="px-4 py-4">{getApprovalBadge(nr.approvalStatus)}</td>
-                    <td className="px-4 py-4 text-xs text-muted-foreground max-w-[150px] truncate" title={nr.approvalNote}>{nr.approvalNote || '-'}</td>
-                    <td className="px-4 py-4">{getExecutionBadge(nr.executionStatus)}</td>
-                    <td className="px-4 py-4 text-right">
-                      <div className="flex justify-end items-center gap-2">
-                        {nr.approvalStatus === 'Pending' && (
-                          <>
-                            <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
-                              <XCircle className="w-4 h-4" />
-                            </Button>
-                            <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => openModal(nr.id, 'Approve')}>
-                              <CheckCircle2 className="w-4 h-4" />
-                            </Button>
-                          </>
-                        )}
-                        <Link href={`/non-routines/${nr.id}`}>
-                          <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {processedNrs.length === 0 ? (
+                   <tr><td colSpan={10} className="px-4 py-8 text-center text-muted-foreground">No records found matching filters.</td></tr>
+                ) : (
+                  processedNrs.map(nr => (
+                    <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
+                      <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
+                      <td className="px-4 py-4 font-mono text-xs">{nr.aircraftId}</td>
+                      <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
+                      <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.foundDuring || '-'}</td>
+                      <td className="px-4 py-4 max-w-[200px] truncate font-medium" title={nr.description}>{nr.description}</td>
+                      
+                      {ctx?.userRole === 'MRO Admin' && (
+                        <td className="px-4 py-4">
+                          <div className="flex flex-col gap-1">
+                            {getApprovalBadge(nr.mroApprovalStatus || 'Pending')}
+                            {nr.mroApprovalNote && <span className="text-[10px] text-muted-foreground truncate max-w-[120px]" title={nr.mroApprovalNote}>{nr.mroApprovalNote}</span>}
+                          </div>
+                        </td>
+                      )}
+                      
+                      <td className="px-4 py-4">
+                        <div className="flex flex-col gap-1">
+                          {getApprovalBadge(nr.customerApprovalStatus || 'Pending')}
+                          {nr.customerApprovalNote && <span className="text-[10px] text-muted-foreground truncate max-w-[120px]" title={nr.customerApprovalNote}>{nr.customerApprovalNote}</span>}
+                        </div>
+                      </td>
+                      
+                      <td className="px-4 py-4">{getExecutionBadge(nr.executionStatus)}</td>
+                      
+                      <td className="px-4 py-4 text-right">
+                        <div className="flex justify-end items-center gap-2">
+                          {ctx?.userRole === 'MRO Admin' && nr.mroApprovalStatus === 'Pending' && (
+                            <>
+                              <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
+                                <XCircle className="w-4 h-4" />
+                              </Button>
+                              <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => openModal(nr.id, 'Approve')}>
+                                <CheckCircle2 className="w-4 h-4" />
+                              </Button>
+                            </>
+                          )}
+                          
+                          {ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Pending' && nr.mroApprovalStatus === 'Approved' && (
+                             <>
+                              <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
+                                <XCircle className="w-4 h-4" />
+                              </Button>
+                              <Button size="icon" variant="outline" className="h-8 w-8 text-success border-success/30 hover:bg-success/10" onClick={() => openModal(nr.id, 'Approve')}>
+                                <CheckCircle2 className="w-4 h-4" />
+                              </Button>
+                            </>
+                          )}
+                          
+                          <Link href={`/non-routines/${nr.id}`}>
+                            <Button size="sm" variant="ghost" className="h-8 ml-2">Details</Button>
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -182,19 +388,42 @@ export default function NonRoutines() {
                 )}
               </DialogTitle>
               <DialogDescription>
-                Please add a note regarding your decision for this Non-Routine.
+                {ctx?.userRole === 'MRO Admin' ? "Please review labor estimates and add a note before finalizing MRO decision." : "Please add a note regarding your decision for this Non-Routine."}
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4">
-              <label htmlFor="note" className="block text-sm font-medium mb-2">Add Note:</label>
-              <Textarea
-                id="note"
-                placeholder="Enter your notes here..."
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                className="resize-none"
-                rows={4}
-              />
+            <div className="py-4 space-y-4">
+              
+              {ctx?.userRole === 'MRO Admin' && laborEdits.length > 0 && (
+                <div className="p-3 bg-muted/20 border border-border rounded-md space-y-2">
+                  <Label className="text-xs text-muted-foreground uppercase font-semibold">Adjust Scheduled Labor Hours</Label>
+                  {laborEdits.map((labor, i) => (
+                    <div key={i} className="flex items-center justify-between gap-4">
+                      <span className="text-sm font-medium">{labor.skill}</span>
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          type="number" 
+                          className="w-20 h-8 text-right font-mono" 
+                          value={labor.hours} 
+                          onChange={(e) => handleLaborHoursChange(labor.skill, e.target.value)}
+                        />
+                        <span className="text-xs text-muted-foreground">hrs</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="note" className="block text-sm font-medium mb-2">{ctx?.userRole === 'MRO Admin' ? 'MRO Approval/Rejection Note:' : 'Customer Approval/Rejection Note:'}</label>
+                <Textarea
+                  id="note"
+                  placeholder="Enter your notes here..."
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  className="resize-none"
+                  rows={4}
+                />
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
@@ -212,3 +441,4 @@ export default function NonRoutines() {
     </AppShell>
   );
 }
+

@@ -12,7 +12,7 @@ const navigation = [
   { name: 'Non-Routines', href: '/non-routines', icon: ClipboardList },
   { name: 'Invoices', href: '/invoices', icon: DollarSign },
   { name: 'Contracts', href: '/contracts', icon: FileText },
-  { name: 'Inventory', href: '/inventory', icon: Package },
+  { name: 'Customer Inventory', href: '/inventory', icon: Package },
   { name: 'Customer Materials', href: '/customer-materials', icon: Package },
   { name: 'Reports', href: '/reports', icon: FileText, hidden: true },
   { name: 'Help', href: '/help', icon: HelpCircle },

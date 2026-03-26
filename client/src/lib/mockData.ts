@@ -288,10 +288,15 @@ export const MOCK_DATA = {
     const completed = wp.nrStats?.completed || 0;
     
     return Array.from({ length: total }).map((_, i) => {
-      const isCompleted = i < completed;
-      const isPending = !isCompleted && i % 3 === 0;
-      
-      const isSkinCorrosion = i % 2 === 0;
+    const isCompleted = i < completed;
+    const isPending = !isCompleted && i % 3 === 0;
+    
+    // For MRO/Customer approval workflow
+    const mroStatus = isCompleted ? 'Approved' : (isPending ? 'Pending' : 'Approved');
+    // If MRO is approved, Customer gets a chance to see it as pending or approved
+    const custStatus = isCompleted ? 'Approved' : (mroStatus === 'Approved' && i % 2 === 0 ? 'Pending' : (mroStatus === 'Approved' ? 'Approved' : 'Pending'));
+
+    const isSkinCorrosion = i % 2 === 0;
       
       const parts = isSkinCorrosion 
         ? [
@@ -340,8 +345,13 @@ export const MOCK_DATA = {
         scheduleImpactDays: 0,
         scheduledEndDate: wp.plannedEndDate,
         executionStatus: isCompleted ? "Closed" : (isPending ? "Open" : "In Work"),
-        approvalStatus: isCompleted ? "Approved" : (isPending ? "Pending" : "Approved"),
+        mroApprovalStatus: mroStatus,
+        customerApprovalStatus: custStatus,
+        approvalStatus: custStatus, // Overall status reflects customer status as final
         approvalType: approvalTypes[i % 4] as any,
+        approvalNote: "Standard review notes applied.",
+        mroApprovalNote: "",
+        customerApprovalNote: "",
         raisedDate: "2024-10-28",
         aircraftId: wp.aircraft.id,
         estimatedLaborImpact: laborHours,

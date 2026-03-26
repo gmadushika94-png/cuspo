@@ -3,20 +3,30 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { MOCK_DATA } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package, Paperclip, Wrench } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { AppContext } from "@/App";
 
 export default function NonRoutineDetail() {
   const [match, params] = useRoute("/non-routines/:id");
   const id = match ? params.id : null;
   const { toast } = useToast();
+  const ctx = useContext(AppContext);
 
   const originalNr = MOCK_DATA.nonRoutines.find(n => n.id === id);
   const [nr, setNr] = useState(originalNr);
-  const [note, setNote] = useState("");
+  
+  // Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalAction, setModalAction] = useState<'Approve' | 'Reject'>('Approve');
+  const [noteText, setNoteText] = useState("");
+  const [laborEdits, setLaborEdits] = useState<{skill: string, hours: number}[]>([]);
   
   if (!nr) {
     return (
@@ -45,32 +55,69 @@ export default function NonRoutineDetail() {
     if (appliedRule) break;
   }
 
-  const handleApprove = () => {
-    setNr({...nr, approvalStatus: 'Approved', approvalNote: note});
-    // In a real app we would update the global store here too
-    const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === nr.id);
-    if(index > -1) {
-      MOCK_DATA.nonRoutines[index].approvalStatus = 'Approved';
-      MOCK_DATA.nonRoutines[index].approvalNote = note;
+  const openModal = (action: 'Approve' | 'Reject') => {
+    setModalAction(action);
+    setNoteText("");
+    if (ctx?.userRole === 'MRO Admin' && nr.laborDetails) {
+       setLaborEdits(nr.laborDetails.map(l => ({ skill: l.skill, hours: l.hours })));
+    } else {
+       setLaborEdits([]);
     }
-    toast({ title: "NR Approved", description: `${nr.id} has been approved.`, variant: "default" });
+    setIsModalOpen(true);
   };
 
-  const handleReject = () => {
-    setNr({...nr, approvalStatus: 'Rejected' as any, approvalNote: note});
+  const handleLaborHoursChange = (skill: string, newHours: string) => {
+    const hours = parseInt(newHours) || 0;
+    setLaborEdits(prev => prev.map(l => l.skill === skill ? { ...l, hours } : l));
+  };
+
+  const handleModalSave = () => {
+    const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
+    const isMRO = ctx?.userRole === 'MRO Admin';
+    
+    let updatedNr = { ...nr };
+    
+    if (isMRO) {
+      updatedNr.mroApprovalStatus = newStatus as any;
+      updatedNr.mroApprovalNote = noteText;
+      if (laborEdits.length > 0 && updatedNr.laborDetails) {
+        updatedNr.laborDetails = updatedNr.laborDetails.map(l => {
+          const edit = laborEdits.find(e => e.skill === l.skill);
+          return edit ? { ...l, hours: edit.hours } : l;
+        });
+        updatedNr.estimatedLaborImpact = updatedNr.laborDetails.reduce((sum, l) => sum + l.hours, 0);
+        const partCost = updatedNr.partsDetails ? updatedNr.partsDetails.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0;
+        const laborCost = updatedNr.laborDetails.reduce((sum, l) => sum + (l.hours * l.rate), 0);
+        updatedNr.estimatedCost = partCost + laborCost;
+      }
+    } else {
+      updatedNr.customerApprovalStatus = newStatus as any;
+      updatedNr.customerApprovalNote = noteText;
+      updatedNr.approvalStatus = newStatus as any; // global
+    }
+    
+    setNr(updatedNr);
+
+    // Update global store
     const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === nr.id);
     if(index > -1) {
-      MOCK_DATA.nonRoutines[index].approvalStatus = 'Rejected' as any;
-      MOCK_DATA.nonRoutines[index].approvalNote = note;
+      MOCK_DATA.nonRoutines[index] = updatedNr;
     }
-    toast({ title: "NR Rejected", description: `${nr.id} has been rejected.`, variant: "destructive" });
+    
+    toast({ 
+      title: `${isMRO ? 'MRO' : 'Customer'} NR ${newStatus}`, 
+      description: `${nr.id} has been ${newStatus.toLowerCase()}.`, 
+      variant: modalAction === 'Approve' ? "default" : "destructive" 
+    });
+    
+    setIsModalOpen(false);
   };
 
   const getApprovalBadge = (status: string) => {
-    if (status === 'Pending') return <Badge variant="outline" className="text-base py-1 px-4 bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-4 h-4 mr-2"/> Pending Approval</Badge>;
+    if (status === 'Pending') return <Badge variant="outline" className="text-base py-1 px-4 bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-4 h-4 mr-2"/> Pending</Badge>;
     if (status === 'Approved') return <Badge variant="outline" className="text-base py-1 px-4 bg-success/10 text-success border-success/30"><CheckCircle2 className="w-4 h-4 mr-2"/> Approved</Badge>;
     if (status === 'Rejected') return <Badge variant="outline" className="text-base py-1 px-4 bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-4 h-4 mr-2"/> Rejected</Badge>;
-    return <Badge variant="secondary" className="text-base py-1 px-4">{status}</Badge>;
+    return <Badge variant="secondary" className="text-base py-1 px-4">{status || 'Pending'}</Badge>;
   };
   
   const getExecutionBadge = (status: string) => {
@@ -79,6 +126,8 @@ export default function NonRoutineDetail() {
     if (status === 'Closed') return <Badge variant="secondary" className="text-base py-1 px-4 opacity-70">Status: Closed</Badge>;
     return <Badge variant="secondary" className="text-base py-1 px-4">{status}</Badge>;
   };
+
+  const isMRO = ctx?.userRole === 'MRO Admin';
 
   return (
     <AppShell title={`Non-Routine: ${nr.id}`}>
@@ -99,8 +148,21 @@ export default function NonRoutineDetail() {
             </div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            {getApprovalBadge(nr.approvalStatus)}
-            {getExecutionBadge(nr.executionStatus)}
+            <div className="flex gap-4">
+              {isMRO && (
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Status</span>
+                  {getApprovalBadge(nr.mroApprovalStatus)}
+                </div>
+              )}
+              <div className="flex flex-col items-end gap-1">
+                <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Status</span>
+                {getApprovalBadge(nr.customerApprovalStatus)}
+              </div>
+            </div>
+            <div className="mt-2">
+              {getExecutionBadge(nr.executionStatus)}
+            </div>
           </div>
         </div>
 
@@ -193,6 +255,32 @@ export default function NonRoutineDetail() {
           </div>
 
           <div className="space-y-6">
+            
+            {/* Approval Notes Display */}
+            {(nr.mroApprovalNote || nr.customerApprovalNote) && (
+              <Card className="card-technical bg-muted/10">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <CheckSquare className="w-4 h-4 text-primary" /> Approval Notes
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {nr.mroApprovalNote && (
+                    <div>
+                      <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Note</span>
+                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.mroApprovalNote}</p>
+                    </div>
+                  )}
+                  {nr.customerApprovalNote && (
+                    <div>
+                      <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Note</span>
+                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.customerApprovalNote}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
             <Card className="card-technical">
                <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
@@ -213,29 +301,36 @@ export default function NonRoutineDetail() {
                        </div>
                        
                        <div className="pt-2 border-t border-border/50 mt-2 space-y-2">
-                         {appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Work Package') && (
-                           <div className="flex justify-between">
-                             <span>Free Quantity Cap <span className="text-xs opacity-75">(Work Package Level)</span>:</span> 
-                             <span className="text-foreground font-mono">{appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Work Package')?.total.toLocaleString()} hours</span>
-                           </div>
-                         )}
-                         {appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Work Package') && (
-                           <div className="flex justify-between">
-                             <span>Free Price Cap <span className="text-xs opacity-75">(Work Package Level)</span>:</span> 
-                             <span className="text-foreground font-mono">¥{appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Work Package')?.total.toLocaleString()}</span>
-                           </div>
-                         )}
-                         {appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine') && (
-                           <div className="flex justify-between">
-                             <span>Free Quantity Cap <span className="text-xs opacity-75">(Non-Routine Level)</span>:</span> 
-                             <span className="text-foreground font-mono">{appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine')?.total.toLocaleString()} hours</span>
-                           </div>
-                         )}
-                         {appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine') && (
-                           <div className="flex justify-between">
-                             <span>Free Price Cap <span className="text-xs opacity-75">(Non-Routine Level)</span>:</span> 
-                             <span className="text-foreground font-mono">¥{appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine')?.total.toLocaleString()}</span>
-                           </div>
+                         {appliedRule.groupingLevel === 'Work Package' ? (
+                           <>
+                             {appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Work Package') && (
+                               <div className="flex justify-between">
+                                 <span>Free Quantity Cap <span className="text-xs opacity-75">(Work Package Level)</span>:</span> 
+                                 <span className="text-foreground font-mono">{appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Work Package')?.total.toLocaleString()} hours</span>
+                               </div>
+                             )}
+                             {appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Work Package') && (
+                               <div className="flex justify-between">
+                                 <span>Free Price Cap <span className="text-xs opacity-75">(Work Package Level)</span>:</span> 
+                                 <span className="text-foreground font-mono">¥{appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Work Package')?.total.toLocaleString()}</span>
+                               </div>
+                             )}
+                           </>
+                         ) : (
+                           <>
+                             {appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine') && (
+                               <div className="flex justify-between">
+                                 <span>Free Quantity Cap <span className="text-xs opacity-75">(Non-Routine Level)</span>:</span> 
+                                 <span className="text-foreground font-mono">{appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine')?.total.toLocaleString()} hours</span>
+                               </div>
+                             )}
+                             {appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine') && (
+                               <div className="flex justify-between">
+                                 <span>Free Price Cap <span className="text-xs opacity-75">(Non-Routine Level)</span>:</span> 
+                                 <span className="text-foreground font-mono">¥{appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine')?.total.toLocaleString()}</span>
+                               </div>
+                             )}
+                           </>
                          )}
                        </div>
 
@@ -307,29 +402,81 @@ export default function NonRoutineDetail() {
           </div>
         </div>
 
-        {nr.approvalStatus === 'Pending' && (
+        {/* Action Buttons */}
+        {((isMRO && nr.mroApprovalStatus === 'Pending') || (!isMRO && nr.customerApprovalStatus === 'Pending' && nr.mroApprovalStatus === 'Approved')) && (
           <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
-            <div className="space-y-2">
-              <label htmlFor="approval-note" className="text-sm font-medium">Approval/Rejection Note</label>
-              <Textarea 
-                id="approval-note"
-                placeholder="Enter any notes or conditions for approval/rejection..."
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="resize-none"
-                rows={3}
-              />
-            </div>
             <div className="flex justify-end gap-4">
-              <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={handleReject}>
-                <XCircle className="w-5 h-5 mr-2" /> Reject
+              <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => openModal('Reject')}>
+                <XCircle className="w-5 h-5 mr-2" /> Reject as {isMRO ? 'MRO' : 'Customer'}
               </Button>
-              <Button size="lg" className="bg-success hover:bg-success/90 text-white" onClick={handleApprove}>
-                <CheckCircle2 className="w-5 h-5 mr-2" /> Approve
+              <Button size="lg" className="bg-success hover:bg-success/90 text-white" onClick={() => openModal('Approve')}>
+                <CheckCircle2 className="w-5 h-5 mr-2" /> Approve as {isMRO ? 'MRO' : 'Customer'}
               </Button>
             </div>
           </div>
         )}
+
+        {/* Approval/Rejection Dialog */}
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                {modalAction === 'Approve' ? (
+                  <><CheckCircle2 className="w-5 h-5 text-success" /> Approve NR</>
+                ) : (
+                  <><XCircle className="w-5 h-5 text-destructive" /> Reject NR</>
+                )}
+              </DialogTitle>
+              <DialogDescription>
+                {isMRO ? "Review estimates and add your MRO decision note." : "Add your customer decision note."}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4 space-y-4">
+              
+              {isMRO && laborEdits.length > 0 && (
+                <div className="p-3 bg-muted/20 border border-border rounded-md space-y-2">
+                  <Label className="text-xs text-muted-foreground uppercase font-semibold">Adjust Scheduled Labor Hours</Label>
+                  {laborEdits.map((labor, i) => (
+                    <div key={i} className="flex items-center justify-between gap-4">
+                      <span className="text-sm font-medium">{labor.skill}</span>
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          type="number" 
+                          className="w-20 h-8 text-right font-mono" 
+                          value={labor.hours} 
+                          onChange={(e) => handleLaborHoursChange(labor.skill, e.target.value)}
+                        />
+                        <span className="text-xs text-muted-foreground">hrs</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="modal-note" className="block text-sm font-medium mb-2">{isMRO ? 'MRO Approval/Rejection Note:' : 'Customer Approval/Rejection Note:'}</label>
+                <Textarea
+                  id="modal-note"
+                  placeholder="Enter notes..."
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  className="resize-none"
+                  rows={4}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+              <Button 
+                className={modalAction === 'Approve' ? 'bg-success hover:bg-success/90 text-white' : 'bg-destructive hover:bg-destructive/90 text-white'}
+                onClick={handleModalSave}
+              >
+                Save
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
       </div>
     </AppShell>
   );
