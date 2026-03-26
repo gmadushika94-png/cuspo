@@ -126,42 +126,50 @@ export default function Dashboard() {
 
       {/* Measurable KPIs Snapshot */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <Card className="card-technical border-l-4 border-l-primary">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">WPs in Maintenance</p>
-              <div className="text-xl font-heading font-bold">{snapshot.wpsInMaintenance}</div>
-            </div>
-            <Plane className="h-6 w-6 text-primary opacity-80" />
-          </CardContent>
-        </Card>
-        <Card className="card-technical border-l-4 border-l-destructive">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">WPs Delayed</p>
-              <div className="text-xl font-heading font-bold">{snapshot.wpsDelayed}</div>
-            </div>
-            <AlertTriangle className="h-6 w-6 text-destructive opacity-80" />
-          </CardContent>
-        </Card>
-        <Card className="card-technical border-l-4 border-l-warning">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Open Non-Routines</p>
-              <div className="text-xl font-heading font-bold">{snapshot.openNRs}</div>
-            </div>
-            <ClipboardList className="h-6 w-6 text-warning opacity-80" />
-          </CardContent>
-        </Card>
-        <Card className="card-technical border-l-4 border-l-success">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Pending Approvals</p>
-              <div className="text-xl font-heading font-bold">{snapshot.pendingApprovals}</div>
-            </div>
-            <ClipboardCheck className="h-6 w-6 text-success opacity-80" />
-          </CardContent>
-        </Card>
+        <Link href="/work-packages">
+          <Card className="card-technical border-l-4 border-l-primary cursor-pointer hover:bg-muted/5 transition-colors h-full">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">WPs in Maintenance</p>
+                <div className="text-xl font-heading font-bold">{snapshot.wpsInMaintenance}</div>
+              </div>
+              <Plane className="h-6 w-6 text-primary opacity-80" />
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/work-packages?status=DELAYED">
+          <Card className="card-technical border-l-4 border-l-destructive cursor-pointer hover:bg-muted/5 transition-colors h-full">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">WPs Delayed</p>
+                <div className="text-xl font-heading font-bold">{snapshot.wpsDelayed}</div>
+              </div>
+              <AlertTriangle className="h-6 w-6 text-destructive opacity-80" />
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/non-routines?status=Open">
+          <Card className="card-technical border-l-4 border-l-warning cursor-pointer hover:bg-muted/5 transition-colors h-full">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Open Non-Routines</p>
+                <div className="text-xl font-heading font-bold">{snapshot.openNRs}</div>
+              </div>
+              <ClipboardList className="h-6 w-6 text-warning opacity-80" />
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/action-items">
+          <Card className="card-technical border-l-4 border-l-success cursor-pointer hover:bg-muted/5 transition-colors h-full">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Pending Approvals</p>
+                <div className="text-xl font-heading font-bold">{snapshot.pendingApprovals}</div>
+              </div>
+              <ClipboardCheck className="h-6 w-6 text-success opacity-80" />
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

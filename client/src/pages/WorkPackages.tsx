@@ -5,8 +5,8 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MOCK_DATA, WorkPackage, WPStatus } from "@/lib/mockData";
-import { Link, useRoute } from "wouter";
-import { ArrowLeft, Calendar, MapPin, Package as PackageIcon, Activity, ListChecks, Wrench, Settings } from "lucide-react";
+import { Link, useRoute, useLocation } from "wouter";
+import { ArrowLeft, Calendar, MapPin, Package as PackageIcon, Activity, ListChecks, Wrench, Settings, FileText, AlertTriangle } from "lucide-react";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import { useContext, useState, useMemo } from "react";
@@ -17,6 +17,7 @@ export default function WorkPackages() {
   const ctx = useContext(AppContext);
   const [match, params] = useRoute("/work-packages/:id");
   const id = match ? params.id : null;
+  const [location] = useLocation();
 
   
   const baseWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
@@ -30,9 +31,14 @@ export default function WorkPackages() {
     return wp.aircraft.operator === 'ANA Group';
   });
 
-  const wpsToDisplay = id 
-    ? baseWPs.filter(w => w.id === id)
-    : baseWPs;
+  if (id) {
+    const wp = baseWPs.find(w => w.id === id);
+    if (wp) {
+      return <WorkPackageDetail wp={wp} />;
+    }
+  }
+
+  const wpsToDisplay = baseWPs;
 
 
 
@@ -42,6 +48,16 @@ export default function WorkPackages() {
     location: "",
     status: ""
   });
+
+  // Handle URL parameters for initial filters
+  useMemo(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const statusParam = searchParams.get('status');
+    
+    if (statusParam) {
+      setFilters(prev => ({ ...prev, status: statusParam }));
+    }
+  }, [location]);
 
   const filterFields: FilterField[] = [
     { key: 'id', label: 'WP ID', defaultVisible: true },
@@ -230,6 +246,12 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
               <span className="text-sm border-l pl-4 flex items-center gap-1 font-mono"><PackageIcon className="w-3.5 h-3.5" /> Contract: {wp.contractReference || 'JAL-Q1-2026 (Base Maintenance)'}</span>
             </div>
           </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" className="flex items-center gap-2">
+              <FileText className="w-4 h-4" />
+              Strip Report
+            </Button>
+          </div>
         </div>
 
         {/* KPIs */}
@@ -258,6 +280,21 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
               </div>
               <Link href={`/non-routines?wp=${wp.id}`}>
                 <Button variant="link" className="px-0 h-auto text-xs mt-2">Go to NR List →</Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card className="border-l-4 border-l-destructive">
+            <CardContent className="p-5">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">Actions Required</p>
+                  <div className="text-2xl font-heading font-bold mt-1 text-destructive">{pendingNRs} Items</div>
+                </div>
+                <AlertTriangle className="h-6 w-6 text-destructive opacity-80" />
+              </div>
+              <Link href={`/action-items?wp=${wp.id}`}>
+                <Button variant="link" className="px-0 h-auto text-xs mt-2 text-destructive hover:text-destructive/80">Go to Action Center →</Button>
               </Link>
             </CardContent>
           </Card>
