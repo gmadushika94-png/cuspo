@@ -7,6 +7,7 @@ import { MOCK_DATA } from "@/lib/mockData";
 import { Link } from "wouter";
 import { AppContext } from "@/App";
 import { useContext, useState, useMemo } from "react";
+import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { Search, ArrowUpDown } from "lucide-react";
 
 export default function ActionItems() {
@@ -40,6 +41,14 @@ export default function ActionItems() {
     dueDate: ""
   });
   
+  
+  const filterFields: FilterField[] = [
+    { key: 'type', label: 'Action Type', defaultVisible: true },
+    { key: 'priority', label: 'Priority', defaultVisible: true },
+    { key: 'aircraftId', label: 'Aircraft', defaultVisible: false },
+    { key: 'dueDate', label: 'Sch. Departure', defaultVisible: false }
+  ];
+
   const [sortField, setSortField] = useState<string>("dueDate"); // default sort mapped down
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("asc");
 
@@ -93,19 +102,7 @@ export default function ActionItems() {
           <p className="text-muted-foreground text-sm">Centralized view of pending items requiring your approval.</p>
         </div>
 
-        <Card className="mb-6 border-border/50 bg-muted/10">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
-              <Search className="w-4 h-4" /> Filters
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Action Type</label><Input placeholder="Filter Type..." value={filters.type} onChange={e => setFilters({...filters, type: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Priority</label><Input placeholder="Filter Priority..." value={filters.priority} onChange={e => setFilters({...filters, priority: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Aircraft</label><Input placeholder="Filter Aircraft..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Sch. Departure</label><Input placeholder="Filter Date..." value={filters.dueDate} onChange={e => setFilters({...filters, dueDate: e.target.value})} className="h-8 text-xs" /></div>
-            </div>
-          </CardContent>
-        </Card>
+        <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />
 
         <Card className="card-technical">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
@@ -150,14 +147,10 @@ export default function ActionItems() {
                       <td className="px-4 py-4 text-right">
                         {item.type.includes('NR') ? (
                           <Link href={`/non-routines/${item.relatedItemId}`}>
-                            <Button size="sm" variant="outline">Review NR</Button>
-                          </Link>
-                        ) : item.type.includes('Invoice') ? (
-                          <Link href={`/invoices`}>
-                            <Button size="sm" variant="outline">Validate</Button>
+                            <Button size="sm" variant="outline">Review</Button>
                           </Link>
                         ) : (
-                          <div className="flex justify-end gap-2"><Button size="sm" variant="outline">Review</Button><Button size="sm" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>
+                          <div className="flex justify-end"><Button size="sm" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>
                         )}
                       </td>
                     </tr>

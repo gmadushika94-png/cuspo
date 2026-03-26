@@ -9,7 +9,8 @@ import { Link, useRoute } from "wouter";
 import { ArrowLeft, Calendar, MapPin, Package as PackageIcon, Activity, ListChecks, Wrench, Settings } from "lucide-react";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
-import { useContext } from "react";
+import { useContext, useState, useMemo } from "react";
+import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { AppContext } from "@/App";
 
 export default function WorkPackages() {
@@ -19,6 +20,37 @@ export default function WorkPackages() {
   const wpsToDisplay = id 
     ? MOCK_DATA.activeWorkPackages.filter(w => w.id === id)
     : MOCK_DATA.activeWorkPackages;
+
+
+  const [filters, setFilters] = useState({
+    id: "",
+    aircraft: "",
+    location: "",
+    status: ""
+  });
+
+  const filterFields: FilterField[] = [
+    { key: 'id', label: 'WP ID', defaultVisible: true },
+    { key: 'aircraft', label: 'Aircraft', defaultVisible: true },
+    { key: 'location', label: 'Location', defaultVisible: false },
+    { key: 'status', label: 'Status', defaultVisible: false }
+  ];
+
+  const processedWPs = useMemo(() => {
+    let result = [...wpsToDisplay];
+    
+    const hasFilters = Object.values(filters).some(val => val !== "");
+    if (hasFilters) {
+      result = result.filter(wp => 
+        (filters.id === "" || wp.id.toLowerCase().includes(filters.id.toLowerCase())) &&
+        (filters.aircraft === "" || wp.aircraft.id.toLowerCase().includes(filters.aircraft.toLowerCase())) &&
+        (filters.location === "" || wp.location.toLowerCase().includes(filters.location.toLowerCase())) &&
+        (filters.status === "" || wp.status.toLowerCase().includes(filters.status.toLowerCase()))
+      );
+    }
+    
+    return result;
+  }, [wpsToDisplay, filters]);
 
   return (
     <AppShell title={id ? `Work Package: ${id}` : "Work Packages"}>
@@ -32,12 +64,13 @@ export default function WorkPackages() {
             </Link>
           </div>
         )}
-        {wpsToDisplay.length > 0 ? (
-          wpsToDisplay.map((wp) => (
+        {!id && <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />}
+        {processedWPs.length > 0 ? (
+          processedWPs.map((wp) => (
             <WorkPackageRow key={wp.id} wp={wp} />
           ))
         ) : (
-          <div className="p-8 text-center text-muted-foreground">Work Package not found</div>
+          <div className="p-8 text-center text-muted-foreground">No Work Packages found matching criteria</div>
         )}
       </div>
     </AppShell>

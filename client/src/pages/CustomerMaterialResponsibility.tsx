@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Package, ArrowLeft, Search, ArrowUpDown } from "lucide-react";
 import { Link, useRoute } from "wouter";
 import { useContext, useState, useMemo } from "react";
+import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { AppContext } from "@/App";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,18 @@ export default function CustomerMaterialResponsibility() {
     status: ""
   });
   
+  
+  const filterFields: FilterField[] = [
+    { key: 'aircraftId', label: 'Aircraft', defaultVisible: true },
+    { key: 'workPackageId', label: 'Work Package', defaultVisible: true },
+    { key: 'part', label: 'Part Name', defaultVisible: false },
+    { key: 'partNumber', label: 'Part Number', defaultVisible: false },
+    { key: 'qty', label: 'Qty', defaultVisible: false },
+    { key: 'fulfillmentMethod', label: 'Fulfillment Method', defaultVisible: false },
+    { key: 'eta', label: 'ETA', defaultVisible: false },
+    { key: 'status', label: 'Status', defaultVisible: false }
+  ];
+
   const [sortField, setSortField] = useState<string>("aircraftId");
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("asc");
 
@@ -109,23 +122,7 @@ export default function CustomerMaterialResponsibility() {
           </h1>
         </div>
 
-        <Card className="mb-6 border-border/50 bg-muted/10">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
-              <Search className="w-4 h-4" /> Filters
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Aircraft</label><Input placeholder="Filter..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Work Package</label><Input placeholder="Filter..." value={filters.workPackageId} onChange={e => setFilters({...filters, workPackageId: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Part Name</label><Input placeholder="Filter..." value={filters.part} onChange={e => setFilters({...filters, part: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Part Number</label><Input placeholder="Filter..." value={filters.partNumber} onChange={e => setFilters({...filters, partNumber: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Qty</label><Input placeholder="Filter..." value={filters.qty} onChange={e => setFilters({...filters, qty: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Fulfillment Method</label><Input placeholder="Filter..." value={filters.fulfillmentMethod} onChange={e => setFilters({...filters, fulfillmentMethod: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">ETA</label><Input placeholder="Filter..." value={filters.eta} onChange={e => setFilters({...filters, eta: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Status</label><Input placeholder="Filter..." value={filters.status} onChange={e => setFilters({...filters, status: e.target.value})} className="h-8 text-xs" /></div>
-            </div>
-          </CardContent>
-        </Card>
+        <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />
 
         <Card className="card-technical overflow-hidden border-t-4 border-t-primary">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">

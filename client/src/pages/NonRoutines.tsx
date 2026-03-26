@@ -12,6 +12,7 @@ import { CheckCircle2, XCircle, Clock, CheckSquare, Search, Filter, ArrowUpDown 
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
 import { useState, useContext, useEffect, useMemo } from "react";
+import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { AppContext } from "@/App";
 
 export default function NonRoutines() {
@@ -26,8 +27,7 @@ export default function NonRoutines() {
   const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
   
   // Filters & sorting
-  const [hideApproved, setHideApproved] = useState(true);
-  const [showAll, setShowAll] = useState(false);
+  const [showPendingOnly, setShowPendingOnly] = useState(true);
   
   // Column filters
   const [filters, setFilters] = useState({
@@ -41,6 +41,18 @@ export default function NonRoutines() {
     executionStatus: ""
   });
   
+  
+  const filterFields: FilterField[] = [
+    { key: 'id', label: 'NR ID', defaultVisible: true },
+    { key: 'aircraftId', label: 'Aircraft', defaultVisible: true },
+    { key: 'workPackageId', label: 'Work Package', defaultVisible: false },
+    { key: 'foundDuring', label: 'Found During', defaultVisible: false },
+    { key: 'description', label: 'Description', defaultVisible: false },
+    ...(ctx?.userRole === 'MRO Admin' ? [{ key: 'mroApprovalStatus', label: 'MRO Status', defaultVisible: false }] : []),
+    { key: 'customerApprovalStatus', label: 'Customer Status', defaultVisible: false },
+    { key: 'executionStatus', label: 'Execution', defaultVisible: false },
+  ];
+
   const [sortField, setSortField] = useState<string>("id");
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("desc");
   
@@ -101,16 +113,12 @@ export default function NonRoutines() {
   const processedNrs = useMemo(() => {
     let result = [...nrs];
     
-    if (!showAll) {
-      result = result.filter(nr => nr.mroApprovalStatus !== 'Not Required' && nr.customerApprovalStatus !== 'Not Required');
-    }
-
-    // Hide approved
-    if (hideApproved) {
+    // Show Pending Approvals Only
+    if (showPendingOnly) {
       if (ctx?.userRole === 'MRO Admin') {
-        result = result.filter(nr => !(nr.mroApprovalStatus === 'Approved' && nr.customerApprovalStatus === 'Approved'));
+        result = result.filter(nr => nr.mroApprovalStatus === 'Pending' || nr.customerApprovalStatus === 'Pending');
       } else {
-        result = result.filter(nr => nr.customerApprovalStatus !== 'Approved');
+        result = result.filter(nr => nr.customerApprovalStatus === 'Pending');
       }
     }
     
@@ -133,11 +141,7 @@ export default function NonRoutines() {
     
     // Sort
     result.sort((a, b) => {
-      const aNotReq = a.mroApprovalStatus === 'Not Required' || a.customerApprovalStatus === 'Not Required';
-      const bNotReq = b.mroApprovalStatus === 'Not Required' || b.customerApprovalStatus === 'Not Required';
-      
-      if (aNotReq && !bNotReq) return 1;
-      if (!aNotReq && bNotReq) return -1;
+
 
       let valA: any = a[sortField as keyof typeof a] || '';
       let valB: any = b[sortField as keyof typeof b] || '';
@@ -154,7 +158,7 @@ export default function NonRoutines() {
     });
     
     return result;
-  }, [nrs, hideApproved, filters, sortField, sortDirection, ctx?.userRole]);
+  }, [nrs, showPendingOnly, filters, sortField, sortDirection, ctx?.userRole]);
 
   const openModal = (id: string, action: 'Approve' | 'Reject') => {
     const nr = nrs.find(n => n.id === id);
@@ -272,19 +276,11 @@ export default function NonRoutines() {
           <div className="flex items-center gap-6">
             <div className="flex items-center space-x-2">
               <Switch 
-                id="show-all" 
-                checked={showAll}
-                onCheckedChange={setShowAll}
+                id="show-pending" 
+                checked={showPendingOnly}
+                onCheckedChange={setShowPendingOnly}
               />
-              <Label htmlFor="show-all" className="cursor-pointer">Show All NRs</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Switch 
-                id="hide-approved" 
-                checked={hideApproved}
-                onCheckedChange={setHideApproved}
-              />
-              <Label htmlFor="hide-approved" className="cursor-pointer">Hide Approved NRs</Label>
+              <Label htmlFor="show-pending" className="cursor-pointer">Show Pending Approvals Only</Label>
             </div>
             
             <Badge variant="secondary" className="font-mono">
@@ -293,25 +289,7 @@ export default function NonRoutines() {
           </div>
         </div>
 
-        <Card className="mb-6 border-border/50 bg-muted/10">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
-              <Filter className="w-4 h-4" /> Filters
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">NR ID</Label><Input placeholder="Filter NR ID..." value={filters.id} onChange={e => setFilters({...filters, id: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Aircraft</Label><Input placeholder="Filter Aircraft..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Work Package</Label><Input placeholder="Filter WP..." value={filters.workPackageId} onChange={e => setFilters({...filters, workPackageId: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Found During</Label><Input placeholder="Filter Found During..." value={filters.foundDuring} onChange={e => setFilters({...filters, foundDuring: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Description</Label><Input placeholder="Filter Description..." value={filters.description} onChange={e => setFilters({...filters, description: e.target.value})} className="h-8 text-xs" /></div>
-              {ctx?.userRole === 'MRO Admin' && (
-                 <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">MRO Status</Label><Input placeholder="Filter MRO Status..." value={filters.mroApprovalStatus} onChange={e => setFilters({...filters, mroApprovalStatus: e.target.value})} className="h-8 text-xs" /></div>
-              )}
-              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Customer Status</Label><Input placeholder="Filter Customer Status..." value={filters.customerApprovalStatus} onChange={e => setFilters({...filters, customerApprovalStatus: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><Label className="text-xs text-muted-foreground uppercase font-semibold">Execution</Label><Input placeholder="Filter Execution..." value={filters.executionStatus} onChange={e => setFilters({...filters, executionStatus: e.target.value})} className="h-8 text-xs" /></div>
-            </div>
-          </CardContent>
-        </Card>
+        <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />
 
         <Card className="card-technical">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">

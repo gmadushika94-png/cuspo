@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { MOCK_DATA } from "@/lib/mockData";
 import { AppContext } from "@/App";
 import { useContext, useState, useMemo } from "react";
+import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { Package, MapPin, Plane, Settings, AlertTriangle, CheckCircle2, Clock, Search, ArrowUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -28,6 +29,16 @@ export default function Inventory() {
     expiryDate: ""
   });
   
+  
+  const filterFields: FilterField[] = [
+    { key: 'warehouse', label: 'Warehouse', defaultVisible: true },
+    { key: 'partNumber', label: 'Part Number', defaultVisible: true },
+    { key: 'part', label: 'Part Name', defaultVisible: false },
+    { key: 'stockLevel', label: 'Stock Level', defaultVisible: false },
+    { key: 'threshold', label: 'Threshold', defaultVisible: false },
+    { key: 'expiryDate', label: 'Expiry / Due Date', defaultVisible: false }
+  ];
+
   const [sortField, setSortField] = useState<string>("warehouse");
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("asc");
 
@@ -96,21 +107,7 @@ export default function Inventory() {
           </div>
         </div>
 
-        <Card className="mb-6 border-border/50 bg-muted/10">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
-              <Search className="w-4 h-4" /> Filters
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Warehouse</label><Input placeholder="Filter..." value={filters.warehouse} onChange={e => setFilters({...filters, warehouse: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Part Number</label><Input placeholder="Filter..." value={filters.partNumber} onChange={e => setFilters({...filters, partNumber: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Part Name</label><Input placeholder="Filter..." value={filters.part} onChange={e => setFilters({...filters, part: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Stock Level</label><Input placeholder="Filter..." value={filters.stockLevel} onChange={e => setFilters({...filters, stockLevel: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Threshold</label><Input placeholder="Filter..." value={filters.threshold} onChange={e => setFilters({...filters, threshold: e.target.value})} className="h-8 text-xs" /></div>
-              <div className="space-y-1.5"><label className="text-xs text-muted-foreground uppercase font-semibold">Expiry / Due Date</label><Input placeholder="Filter..." value={filters.expiryDate} onChange={e => setFilters({...filters, expiryDate: e.target.value})} className="h-8 text-xs" /></div>
-            </div>
-          </CardContent>
-        </Card>
+        <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />
 
         <Card className="card-technical overflow-hidden border-t-4 border-t-primary">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
