@@ -11,6 +11,7 @@ import { Search, ArrowUpDown } from "lucide-react";
 
 export default function ActionItems() {
   const ctx = useContext(AppContext);
+  const [doneItems, setDoneItems] = useState<string[]>([]);
 
   const baseItems = (MOCK_DATA.actionItems || []).filter(item => {
     if (doneItems.includes(item.id)) return false;
@@ -32,7 +33,6 @@ export default function ActionItems() {
     return item.aircraftId.includes('804A') || item.aircraftId.includes('52AN'); // Default for Customer role (ANA)
   });
 
-  const [doneItems, setDoneItems] = useState<string[]>([]);
   const [filters, setFilters] = useState({
     type: "",
     priority: "",
