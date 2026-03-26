@@ -26,8 +26,20 @@ export default function NonRoutines() {
   const [nrs, setNrs] = useState(MOCK_DATA.nonRoutines);
   
   // Filters & sorting
-  const [hideApproved, setHideApproved] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [hideApproved, setHideApproved] = useState(true);
+  
+  // Column filters
+  const [filters, setFilters] = useState({
+    id: "",
+    aircraftId: "",
+    workPackageId: "",
+    foundDuring: "",
+    description: "",
+    mroApprovalStatus: "",
+    customerApprovalStatus: "",
+    executionStatus: ""
+  });
+  
   const [sortField, setSortField] = useState<string>("id");
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("desc");
   
@@ -97,19 +109,21 @@ export default function NonRoutines() {
       }
     }
     
-    // Search across all fields
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(nr => 
-        nr.id.toLowerCase().includes(q) ||
-        nr.aircraftId.toLowerCase().includes(q) ||
-        nr.workPackageId.toLowerCase().includes(q) ||
-        (nr.foundDuring && nr.foundDuring.toLowerCase().includes(q)) ||
-        nr.description.toLowerCase().includes(q) ||
-        (nr.mroApprovalStatus && nr.mroApprovalStatus.toLowerCase().includes(q)) ||
-        (nr.customerApprovalStatus && nr.customerApprovalStatus.toLowerCase().includes(q)) ||
-        nr.executionStatus.toLowerCase().includes(q)
-      );
+    // Search across specific columns
+    const hasFilters = Object.values(filters).some(val => val !== "");
+    if (hasFilters) {
+      result = result.filter(nr => {
+        return (
+          (filters.id === "" || nr.id.toLowerCase().includes(filters.id.toLowerCase())) &&
+          (filters.aircraftId === "" || nr.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
+          (filters.workPackageId === "" || nr.workPackageId.toLowerCase().includes(filters.workPackageId.toLowerCase())) &&
+          (filters.foundDuring === "" || (nr.foundDuring && nr.foundDuring.toLowerCase().includes(filters.foundDuring.toLowerCase()))) &&
+          (filters.description === "" || nr.description.toLowerCase().includes(filters.description.toLowerCase())) &&
+          (filters.mroApprovalStatus === "" || (nr.mroApprovalStatus && nr.mroApprovalStatus.toLowerCase().includes(filters.mroApprovalStatus.toLowerCase()))) &&
+          (filters.customerApprovalStatus === "" || (nr.customerApprovalStatus && nr.customerApprovalStatus.toLowerCase().includes(filters.customerApprovalStatus.toLowerCase()))) &&
+          (filters.executionStatus === "" || nr.executionStatus.toLowerCase().includes(filters.executionStatus.toLowerCase()))
+        );
+      });
     }
     
     // Sort
@@ -129,7 +143,7 @@ export default function NonRoutines() {
     });
     
     return result;
-  }, [nrs, hideApproved, searchQuery, sortField, sortDirection, ctx?.userRole]);
+  }, [nrs, hideApproved, filters, sortField, sortDirection, ctx?.userRole]);
 
   const openModal = (id: string, action: 'Approve' | 'Reject') => {
     const nr = nrs.find(n => n.id === id);
@@ -228,6 +242,7 @@ export default function NonRoutines() {
     if (status === 'Pending') return <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-3 h-3 mr-1"/> Pending</Badge>;
     if (status === 'Approved') return <Badge variant="outline" className="bg-success/10 text-success border-success/30"><CheckCircle2 className="w-3 h-3 mr-1"/> Approved</Badge>;
     if (status === 'Rejected') return <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-3 h-3 mr-1"/> Rejected</Badge>;
+    if (status === 'Not Required') return <Badge variant="outline" className="bg-muted text-muted-foreground border-border">Not Required</Badge>;
     return <Badge variant="secondary">{status}</Badge>;
   };
   
@@ -242,20 +257,7 @@ export default function NonRoutines() {
     <AppShell title="Non-Routines">
       <div className="space-y-6">
         
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/30 p-4 rounded-lg border border-border">
-          <div className="flex items-center gap-2 flex-1 max-w-md">
-            <div className="relative w-full">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input 
-                type="text" 
-                placeholder="Filter by ID, Aircraft, WP, Description..." 
-                className="pl-9 w-full bg-background"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </div>
-          
+        <div className="flex flex-col md:flex-row justify-end items-center gap-4 bg-muted/30 p-4 rounded-lg border border-border">
           <div className="flex items-center gap-6">
             <div className="flex items-center space-x-2">
               <Switch 
@@ -277,34 +279,58 @@ export default function NonRoutines() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border sticky top-0 z-10">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('id')}>
-                    <div className="flex items-center gap-1">NR ID <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('id')}>NR ID <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.id} onChange={e => setFilters({...filters, id: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('aircraftId')}>
-                    <div className="flex items-center gap-1">Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('aircraftId')}>Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('workPackageId')}>
-                    <div className="flex items-center gap-1">Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('workPackageId')}>Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.workPackageId} onChange={e => setFilters({...filters, workPackageId: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('foundDuring')}>
-                    <div className="flex items-center gap-1">Found During <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                     <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('foundDuring')}>Found During <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.foundDuring} onChange={e => setFilters({...filters, foundDuring: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('description')}>
-                    <div className="flex items-center gap-1">Description <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                     <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('description')}>Description <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.description} onChange={e => setFilters({...filters, description: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
                   
                   {ctx?.userRole === 'MRO Admin' && (
-                    <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('mroApprovalStatus')}>
-                      <div className="flex items-center gap-1">MRO Approval Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('mroApprovalStatus')}>MRO Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                        <Input placeholder="Filter..." value={filters.mroApprovalStatus} onChange={e => setFilters({...filters, mroApprovalStatus: e.target.value})} className="h-7 text-xs font-normal" />
+                      </div>
                     </th>
                   )}
                   
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('customerApprovalStatus')}>
-                    <div className="flex items-center gap-1">Customer Approval Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('customerApprovalStatus')}>Customer Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.customerApprovalStatus} onChange={e => setFilters({...filters, customerApprovalStatus: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
                   
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('executionStatus')}>
-                    <div className="flex items-center gap-1">Execution Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('executionStatus')}>Execution <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.executionStatus} onChange={e => setFilters({...filters, executionStatus: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium text-right bg-muted/30">Actions</th>
                 </tr>
@@ -325,7 +351,6 @@ export default function NonRoutines() {
                         <td className="px-4 py-4">
                           <div className="flex flex-col gap-1">
                             {getApprovalBadge(nr.mroApprovalStatus || 'Pending')}
-                            {nr.mroApprovalNote && <span className="text-[10px] text-muted-foreground truncate max-w-[120px]" title={nr.mroApprovalNote}>{nr.mroApprovalNote}</span>}
                           </div>
                         </td>
                       )}
@@ -333,7 +358,6 @@ export default function NonRoutines() {
                       <td className="px-4 py-4">
                         <div className="flex flex-col gap-1">
                           {getApprovalBadge(nr.customerApprovalStatus || 'Pending')}
-                          {nr.customerApprovalNote && <span className="text-[10px] text-muted-foreground truncate max-w-[120px]" title={nr.customerApprovalNote}>{nr.customerApprovalNote}</span>}
                         </div>
                       </td>
                       

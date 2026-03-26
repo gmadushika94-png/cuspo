@@ -31,7 +31,12 @@ export default function Dashboard() {
   const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => 
     nr.approvalStatus === 'Pending' && activeWPIds.includes(nr.workPackageId.replace('JAL-', ''))
   );
-  const criticalAlerts = MOCK_DATA.alerts.filter(alert => activeWPIds.includes(alert.workPackageId.replace('JAL-', '')));
+  const criticalAlerts = MOCK_DATA.alerts.filter(alert => {
+    if (alert.workPackageId) {
+      return activeWPIds.includes(alert.workPackageId.replace('JAL-', ''));
+    }
+    return false;
+  });
   const contracts = MOCK_DATA.contracts.filter(c => {
     if (ctx?.userRole === 'MRO Admin') {
       if (ctx?.activeCustomer === 'ana') return c.customer === 'ANA Group';

@@ -290,11 +290,17 @@ export const MOCK_DATA = {
     return Array.from({ length: total }).map((_, i) => {
     const isCompleted = i < completed;
     const isPending = !isCompleted && i % 3 === 0;
+    const isCapExceeded = i % 2 !== 0; // 50% cap exceeded
     
     // For MRO/Customer approval workflow
-    const mroStatus = isCompleted ? 'Approved' : (isPending ? 'Pending' : 'Approved');
+    let mroStatus = isCompleted ? 'Approved' : (isPending ? 'Pending' : 'Approved');
     // If MRO is approved, Customer gets a chance to see it as pending or approved
-    const custStatus = isCompleted ? 'Approved' : (mroStatus === 'Approved' && i % 2 === 0 ? 'Pending' : (mroStatus === 'Approved' ? 'Approved' : 'Pending'));
+    let custStatus = isCompleted ? 'Approved' : (mroStatus === 'Approved' && i % 2 === 0 ? 'Pending' : (mroStatus === 'Approved' ? 'Approved' : 'Pending'));
+
+    if (!isCapExceeded) {
+      mroStatus = 'Not Required';
+      custStatus = 'Not Required';
+    }
 
     const isSkinCorrosion = i % 2 === 0;
       
@@ -363,7 +369,9 @@ export const MOCK_DATA = {
   }) as NonRoutine[],
   actionItems: generatedWPs.flatMap(wp => [
     { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },
-    { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
+    { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` },
+    { id: `ACT-${wp.id}-3`, type: "Restock part (CAF-2201) in Customer Inventory warehouse Osaka", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-12", priority: "Low", status: "Pending", relatedItemId: null },
+    { id: `ACT-${wp.id}-4`, type: "Provide part (HP-44721) to MRO — ETA passed", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-08", priority: "High", status: "Pending", relatedItemId: null }
   ]) as any[],
   customerMaterials: generatedWPs.flatMap((wp, i) => {
     const partsA = ["Hydraulic Pump", "Landing Gear Actuator", "Brake Assembly", "Avionics Display", "Cabin Air Filter", "Engine Cowling", "APU Component", "Winglet", "Cargo Door Seal", "Radar Radome"];
@@ -383,7 +391,10 @@ export const MOCK_DATA = {
   alerts: [
     { id: "ALR-001", type: "Schedule Delay", aircraftId: "JA861J", workPackageId: "WP-052", message: "Aircraft cargo door repair causing 2 day schedule delay.", severity: "Critical", timestamp: "2026-03-09T08:00:00Z" },
     { id: "ALR-002", type: "Cap Limit", aircraftId: "JA804A", workPackageId: "WP-045", message: "Material cap utilization has reached 85% for Airframe Structural Work.", severity: "Warning", timestamp: "2026-03-08T14:30:00Z" },
-    { id: "ALR-003", type: "New NR", aircraftId: "JA804P", workPackageId: "WP-046", message: "High cost NR-7726 generated for Landing Gear Wear.", severity: "Warning", timestamp: "2026-03-09T09:15:00Z" }
+    { id: "ALR-003", type: "New NR", aircraftId: "JA804P", workPackageId: "WP-046", message: "High cost NR-7726 generated for Landing Gear Wear.", severity: "Warning", timestamp: "2026-03-09T09:15:00Z" },
+    { id: "ALR-004", type: "ETA Passed", aircraftId: "JA804A", workPackageId: "WP-045", message: "Customer material ETA passed for Hydraulic Pump (HP-44721).", severity: "Critical", timestamp: "2026-03-10T10:00:00Z" },
+    { id: "ALR-005", type: "Inventory Alert", aircraftId: "JA52AN", workPackageId: "WP-049", message: "Inventory part expired/due for Brake Wear Indicator (BWI-8821).", severity: "Warning", timestamp: "2026-03-11T09:00:00Z" },
+    { id: "ALR-006", type: "Low Stock", aircraftId: "JA804P", workPackageId: "WP-046", message: "Inventory part low stock: Avionics Display (AD-554) in Kansai.", severity: "Warning", timestamp: "2026-03-11T11:00:00Z" }
   ] as Alert[],
   activityFeed: [] as ActivityEvent[],
   invoices: [

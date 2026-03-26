@@ -16,7 +16,17 @@ export default function CustomerMaterialResponsibility() {
   const statusParam = match ? params.status : null;
   const statusFilter = statusParam === 'awaiting' ? 'Awaiting' : statusParam === 'received' ? 'Received' : null;
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState({
+    aircraftId: "",
+    workPackageId: "",
+    part: "",
+    partNumber: "",
+    qty: "",
+    fulfillmentMethod: "",
+    eta: "",
+    status: ""
+  });
+  
   const [sortField, setSortField] = useState<string>("aircraftId");
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("asc");
 
@@ -55,14 +65,17 @@ export default function CustomerMaterialResponsibility() {
   const processedMaterials = useMemo(() => {
     let result = [...baseMaterials];
 
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
+    const hasFilters = Object.values(filters).some(val => val !== "");
+    if (hasFilters) {
       result = result.filter(mat => 
-        mat.aircraftId.toLowerCase().includes(q) ||
-        mat.workPackageId.toLowerCase().includes(q) ||
-        mat.part.toLowerCase().includes(q) ||
-        mat.partNumber.toLowerCase().includes(q) ||
-        (mat.fulfillmentMethod && mat.fulfillmentMethod.toLowerCase().includes(q))
+        (filters.aircraftId === "" || mat.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
+        (filters.workPackageId === "" || mat.workPackageId.toLowerCase().includes(filters.workPackageId.toLowerCase())) &&
+        (filters.part === "" || mat.part.toLowerCase().includes(filters.part.toLowerCase())) &&
+        (filters.partNumber === "" || mat.partNumber.toLowerCase().includes(filters.partNumber.toLowerCase())) &&
+        (filters.qty === "" || mat.qty.toString().includes(filters.qty)) &&
+        (filters.fulfillmentMethod === "" || (mat.fulfillmentMethod && mat.fulfillmentMethod.toLowerCase().includes(filters.fulfillmentMethod.toLowerCase()))) &&
+        (filters.eta === "" || (mat.eta && mat.eta.toLowerCase().includes(filters.eta.toLowerCase()))) &&
+        (filters.status === "" || (mat.status && mat.status.toLowerCase().includes(filters.status.toLowerCase())))
       );
     }
 
@@ -76,7 +89,7 @@ export default function CustomerMaterialResponsibility() {
     });
 
     return result;
-  }, [baseMaterials, searchQuery, sortField, sortDirection]);
+  }, [baseMaterials, filters, sortField, sortDirection]);
 
   const isCustomer = ctx?.userRole === 'Customer';
 
@@ -94,17 +107,6 @@ export default function CustomerMaterialResponsibility() {
             <Package className="w-6 h-6 text-primary" />
             Customer Material Responsibility {statusFilter ? `(${statusFilter === 'Pending' ? 'Awaiting' : 'Received'})` : ''}
           </h1>
-          
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              type="text" 
-              placeholder="Search part, aircraft..." 
-              className="pl-9 bg-background"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
         </div>
 
         <Card className="card-technical overflow-hidden border-t-4 border-t-primary">
@@ -112,29 +114,53 @@ export default function CustomerMaterialResponsibility() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('aircraftId')}>
-                    <div className="flex items-center gap-1">Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('aircraftId')}>Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('workPackageId')}>
-                    <div className="flex items-center gap-1">Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('workPackageId')}>Work Package <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.workPackageId} onChange={e => setFilters({...filters, workPackageId: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('part')}>
-                    <div className="flex items-center gap-1">Part Name <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('part')}>Part Name <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.part} onChange={e => setFilters({...filters, part: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('partNumber')}>
-                    <div className="flex items-center gap-1">Part Number <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('partNumber')}>Part Number <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.partNumber} onChange={e => setFilters({...filters, partNumber: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('qty')}>
-                    <div className="flex items-center justify-center gap-1">Qty <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium text-center">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('qty')}>Qty <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.qty} onChange={e => setFilters({...filters, qty: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('fulfillmentMethod')}>
-                    <div className="flex items-center justify-center gap-1">Fulfillment Method <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium text-center">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('fulfillmentMethod')}>Fulfillment Method <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.fulfillmentMethod} onChange={e => setFilters({...filters, fulfillmentMethod: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('eta')}>
-                    <div className="flex items-center justify-center gap-1">ETA <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium text-center">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('eta')}>ETA <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.eta} onChange={e => setFilters({...filters, eta: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th className="px-4 py-3 font-medium text-center cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('status')}>
-                    <div className="flex items-center justify-center gap-1">Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th className="px-4 py-3 font-medium text-center">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('status')}>Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.status} onChange={e => setFilters({...filters, status: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
                 </tr>
               </thead>

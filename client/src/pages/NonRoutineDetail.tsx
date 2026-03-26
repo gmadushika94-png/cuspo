@@ -117,6 +117,7 @@ export default function NonRoutineDetail() {
     if (status === 'Pending') return <Badge variant="outline" className="text-base py-1 px-4 bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-4 h-4 mr-2"/> Pending</Badge>;
     if (status === 'Approved') return <Badge variant="outline" className="text-base py-1 px-4 bg-success/10 text-success border-success/30"><CheckCircle2 className="w-4 h-4 mr-2"/> Approved</Badge>;
     if (status === 'Rejected') return <Badge variant="outline" className="text-base py-1 px-4 bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-4 h-4 mr-2"/> Rejected</Badge>;
+    if (status === 'Not Required') return <Badge variant="outline" className="text-base py-1 px-4 bg-muted text-muted-foreground border-border">Not Required</Badge>;
     return <Badge variant="secondary" className="text-base py-1 px-4">{status || 'Pending'}</Badge>;
   };
   
@@ -156,7 +157,6 @@ export default function NonRoutineDetail() {
                 </div>
               )}
               <div className="flex flex-col items-end gap-1">
-                <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Status</span>
                 {getApprovalBadge(nr.customerApprovalStatus)}
               </div>
             </div>
@@ -231,6 +231,31 @@ export default function NonRoutineDetail() {
               </CardContent>
             </Card>
 
+            {/* Approval Notes Display moved here */}
+            {(nr.mroApprovalNote || nr.customerApprovalNote) && (
+              <Card className="card-technical bg-muted/10">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <CheckSquare className="w-4 h-4 text-primary" /> Approval Notes
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {isMRO && nr.mroApprovalNote && (
+                    <div>
+                      <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Approval/Rejection Note</span>
+                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.mroApprovalNote}</p>
+                    </div>
+                  )}
+                  {nr.customerApprovalNote && (
+                    <div>
+                      <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Approval/Rejection Note</span>
+                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.customerApprovalNote}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
             <Card className="card-technical">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
@@ -255,31 +280,6 @@ export default function NonRoutineDetail() {
           </div>
 
           <div className="space-y-6">
-            
-            {/* Approval Notes Display */}
-            {(nr.mroApprovalNote || nr.customerApprovalNote) && (
-              <Card className="card-technical bg-muted/10">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <CheckSquare className="w-4 h-4 text-primary" /> Approval Notes
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {nr.mroApprovalNote && (
-                    <div>
-                      <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Note</span>
-                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.mroApprovalNote}</p>
-                    </div>
-                  )}
-                  {nr.customerApprovalNote && (
-                    <div>
-                      <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Note</span>
-                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.customerApprovalNote}</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
 
             <Card className="card-technical">
                <CardHeader className="pb-3">
@@ -340,7 +340,7 @@ export default function NonRoutineDetail() {
                            <span className={`font-mono text-base ${nr.approvalType === 'Quantity Cap Exceeded' ? 'text-destructive' : 'text-foreground'}`}>
                              {nr.approvalType === 'Quantity Cap Exceeded' 
                                 ? (appliedRule.groupingLevel === 'Non-Routine' 
-                                    ? `${Math.max(0, nr.estimatedLaborImpact - (appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine')?.total || 0))} hours`
+                                    ? `${Math.max(0, (nr.laborDetails ? nr.laborDetails.reduce((sum, l) => sum + l.hours, 0) : 0) - (appliedLine.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine')?.total || 0))} hours`
                                     : `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} hours`) 
                                 : 'None'}
                            </span>
@@ -350,7 +350,7 @@ export default function NonRoutineDetail() {
                            <span className={`font-mono text-base ${nr.approvalType === 'Material Cap Exceedance' ? 'text-destructive' : 'text-foreground'}`}>
                              {nr.approvalType === 'Material Cap Exceedance' 
                                 ? (appliedRule.groupingLevel === 'Non-Routine'
-                                    ? `¥${Math.max(0, nr.estimatedCost - (appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine')?.total || 0)).toLocaleString()}`
+                                    ? `¥${Math.max(0, (nr.partsDetails ? nr.partsDetails.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0) - (appliedLine.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine')?.total || 0)).toLocaleString()}`
                                     : `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}`) 
                                 : 'None'}
                            </span>
@@ -407,10 +407,10 @@ export default function NonRoutineDetail() {
           <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
             <div className="flex justify-end gap-4">
               <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => openModal('Reject')}>
-                <XCircle className="w-5 h-5 mr-2" /> Reject as {isMRO ? 'MRO' : 'Customer'}
+                <XCircle className="w-5 h-5 mr-2" /> Reject
               </Button>
               <Button size="lg" className="bg-success hover:bg-success/90 text-white" onClick={() => openModal('Approve')}>
-                <CheckCircle2 className="w-5 h-5 mr-2" /> Approve as {isMRO ? 'MRO' : 'Customer'}
+                <CheckCircle2 className="w-5 h-5 mr-2" /> Approve
               </Button>
             </div>
           </div>

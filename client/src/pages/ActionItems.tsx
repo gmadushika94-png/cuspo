@@ -23,7 +23,13 @@ export default function ActionItems() {
     return item.aircraftId.includes('804A') || item.aircraftId.includes('52AN'); // Default for Customer role (ANA)
   });
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState({
+    type: "",
+    priority: "",
+    aircraftId: "",
+    dueDate: ""
+  });
+  
   const [sortField, setSortField] = useState<string>("dueDate"); // default sort mapped down
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>("asc");
 
@@ -39,14 +45,13 @@ export default function ActionItems() {
   const processedItems = useMemo(() => {
     let result = [...baseItems];
 
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
+    const hasFilters = Object.values(filters).some(val => val !== "");
+    if (hasFilters) {
       result = result.filter(item => 
-        item.type.toLowerCase().includes(q) ||
-        item.aircraftId.toLowerCase().includes(q) ||
-        item.priority.toLowerCase().includes(q) ||
-        item.status.toLowerCase().includes(q) ||
-        (item.relatedItemId && item.relatedItemId.toLowerCase().includes(q))
+        (filters.type === "" || item.type.toLowerCase().includes(filters.type.toLowerCase())) &&
+        (filters.priority === "" || item.priority.toLowerCase().includes(filters.priority.toLowerCase())) &&
+        (filters.aircraftId === "" || item.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
+        (filters.dueDate === "" || item.dueDate.toLowerCase().includes(filters.dueDate.toLowerCase()))
       );
     }
 
@@ -60,7 +65,7 @@ export default function ActionItems() {
     });
 
     return result;
-  }, [baseItems, searchQuery, sortField, sortDirection]);
+  }, [baseItems, filters, sortField, sortDirection]);
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -76,16 +81,6 @@ export default function ActionItems() {
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <p className="text-muted-foreground text-sm">Centralized view of pending items requiring your approval.</p>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              type="text" 
-              placeholder="Search actions..." 
-              className="pl-9 bg-background"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
         </div>
 
         <Card className="card-technical">
@@ -93,46 +88,52 @@ export default function ActionItems() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border sticky top-0 z-10">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('type')}>
-                    <div className="flex items-center gap-1">Action Type <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('type')}>Action Type <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.type} onChange={e => setFilters({...filters, type: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('aircraftId')}>
-                    <div className="flex items-center gap-1">Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('priority')}>Priority <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.priority} onChange={e => setFilters({...filters, priority: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('priority')}>
-                    <div className="flex items-center gap-1">Priority <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('aircraftId')}>Aircraft <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.aircraftId} onChange={e => setFilters({...filters, aircraftId: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('dueDate')}>
-                    <div className="flex items-center gap-1">Sch. Departure <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => toggleSort('dueDate')}>Sch. Departure <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
+                      <Input placeholder="Filter..." value={filters.dueDate} onChange={e => setFilters({...filters, dueDate: e.target.value})} className="h-7 text-xs font-normal" />
+                    </div>
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium cursor-pointer hover:bg-muted/50" onClick={() => toggleSort('status')}>
-                    <div className="flex items-center gap-1">Status <ArrowUpDown className="w-3 h-3 opacity-50" /></div>
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium text-right">Action</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right bg-muted/30">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {processedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
+                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
                       No pending action items found.
                     </td>
                   </tr>
                 ) : processedItems.map((item, i) => {
                   return (
                     <tr key={item.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
-                      <td className="px-4 py-4 font-medium">{item.type} {item.relatedItemId ? `- ${item.relatedItemId}` : ''}</td>
-                      <td className="px-4 py-4 text-muted-foreground font-mono text-xs">{item.aircraftId}</td>
+                      <td className="px-4 py-4 font-medium">{item.type} {item.relatedItemId && !item.type.includes('part') ? `- ${item.relatedItemId}` : ''}</td>
                       <td className="px-4 py-4">
                         <Badge className={`${getPriorityColor(item.priority)} border-transparent hover:${getPriorityColor(item.priority)}`}>
                           {item.priority}
                         </Badge>
                       </td>
+                      <td className="px-4 py-4 text-muted-foreground font-mono text-xs">{item.aircraftId}</td>
                       <td className="px-4 py-4 font-mono text-xs">
-                        2026-04-{String(10 + i).padStart(2, '0')} 14:00
-                      </td>
-                      <td className="px-4 py-4">
-                        <Badge variant="outline">{item.status}</Badge>
+                        {item.dueDate} 14:00
                       </td>
                       <td className="px-4 py-4 text-right">
                         {item.type.includes('NR') ? (
