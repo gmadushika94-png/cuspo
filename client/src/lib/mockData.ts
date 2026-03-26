@@ -87,9 +87,13 @@ export interface NonRoutine {
   scheduleImpactDays: number;
   scheduledEndDate: string;
   executionStatus: 'Open' | 'In Work' | 'Closed';
-  approvalStatus: 'Pending' | 'Approved' | 'Rejected';
+  mroApprovalStatus?: 'Pending' | 'Approved' | 'Rejected' | 'Not Required';
+  customerApprovalStatus?: 'Pending' | 'Approved' | 'Rejected' | 'Not Required';
+  approvalStatus: 'Pending' | 'Approved' | 'Rejected' | 'Not Required';
   approvalType?: 'NR Estimate' | 'Material Cap Exceedance' | 'Quantity Cap Exceeded';
   approvalNote?: string;
+  mroApprovalNote?: string;
+  customerApprovalNote?: string;
   partsDetails?: Array<{
     name: string;
     number: string;

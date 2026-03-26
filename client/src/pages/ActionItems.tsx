@@ -59,7 +59,7 @@ export default function ActionItems() {
     const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'ANA Group');
     const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
     return validAircraftIds.includes(item.aircraftId);
-);
+  });
 
 
   const [filters, setFilters] = useState({
@@ -94,7 +94,7 @@ export default function ActionItems() {
 
     const hasFilters = Object.values(filters).some(val => val !== "");
     if (hasFilters) {
-      result = result.filter(item => 
+      result = result.filter((item: any) => 
         (filters.type === "" || item.type.toLowerCase().includes(filters.type.toLowerCase())) &&
         (filters.priority === "" || item.priority.toLowerCase().includes(filters.priority.toLowerCase())) &&
         (filters.aircraftId === "" || item.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
@@ -102,7 +102,7 @@ export default function ActionItems() {
       );
     }
 
-    result.sort((a, b) => {
+    result.sort((a: any, b: any) => {
       let valA: any = a[sortField as keyof typeof a];
       let valB: any = b[sortField as keyof typeof b];
 
@@ -112,7 +112,7 @@ export default function ActionItems() {
     });
 
     return result;
-  }, [baseItems, filters, sortField, sortDirection]);
+  }, [filteredItems, filters, sortField, sortDirection]);
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -159,7 +159,7 @@ export default function ActionItems() {
                       No pending action items found.
                     </td>
                   </tr>
-                ) : processedItems.map((item, i) => {
+                ) : processedItems.map((item: any, i) => {
                   return (
                     <tr key={item.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
                       <td className="px-4 py-4 font-medium">{item.type} {item.relatedItemId && !item.type.includes('part') ? `- ${item.relatedItemId}` : ''}</td>
