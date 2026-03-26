@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { MOCK_DATA } from "@/lib/mockData";
-import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package, Paperclip, Wrench } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package, Paperclip, Wrench, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
 import { useState, useContext } from "react";
