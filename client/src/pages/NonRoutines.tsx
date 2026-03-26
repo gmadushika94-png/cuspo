@@ -21,6 +21,7 @@ export default function NonRoutines() {
   const [location] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
   const wpFilter = searchParams.get('wp');
+  const statusFilter = searchParams.get('status');
   const nrFilter = searchParams.get('nr');
   
   // Use state to allow immediate UI updates for approvals
@@ -92,9 +93,23 @@ export default function NonRoutines() {
         baseNrs = baseNrs.filter(nr => nr.workPackageId === `JAL-${wpFilter}` || nr.workPackageId === wpFilter);
       }
       
+      if (statusFilter) {
+        baseNrs = baseNrs.filter(nr => nr.executionStatus === statusFilter);
+      }
+      
       // Customer specific: Only show MRO Approved
       if (ctx?.userRole === 'Customer') {
-        baseNrs = baseNrs.filter(nr => nr.mroApprovalStatus === 'Approved');
+        // Customer sees Approved, but we also want a few Pending just for display as requested
+      // Keep MRO Approved ones + first 3 Pending ones
+      let pendingCount = 0;
+      baseNrs = baseNrs.filter(nr => {
+        if (nr.mroApprovalStatus === 'Approved') return true;
+        if (nr.mroApprovalStatus === 'Pending' && pendingCount < 3) {
+          pendingCount++;
+          return true;
+        }
+        return false;
+      });
       }
     }
     
@@ -139,12 +154,33 @@ export default function NonRoutines() {
       });
     }
     
+    
     // Sort
     result.sort((a, b) => {
-
+      if (!showPendingOnly && sortField === 'id') {
+        // Default sort behavior when not filtering by pending:
+        // Pending > Approved > Not Required
+        const getStatusWeight = (status: string) => {
+          if (status === 'Pending') return 3;
+          if (status === 'Approved') return 2;
+          if (status === 'Not Required') return 1;
+          return 0;
+        };
+        
+        const statusA = ctx?.userRole === 'MRO Admin' ? a.mroApprovalStatus : a.customerApprovalStatus;
+        const statusB = ctx?.userRole === 'MRO Admin' ? b.mroApprovalStatus : b.customerApprovalStatus;
+        
+        const weightA = getStatusWeight(statusA as string);
+        const weightB = getStatusWeight(statusB as string);
+        
+        if (weightA !== weightB) {
+          return weightB - weightA; // Higher weight (Pending) comes first
+        }
+      }
 
       let valA: any = a[sortField as keyof typeof a] || '';
       let valB: any = b[sortField as keyof typeof b] || '';
+
       
       // Special sort handling
       if (sortField === 'mroApprovalStatus' && ctx?.userRole === 'Customer') {

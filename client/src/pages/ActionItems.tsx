@@ -14,7 +14,17 @@ export default function ActionItems() {
   const ctx = useContext(AppContext);
   const [doneItems, setDoneItems] = useState<string[]>([]);
 
-  const baseItems = (MOCK_DATA.actionItems || []).filter(item => {
+  
+  const baseItems = (MOCK_DATA.actionItems || []).reduce((acc, item) => {
+    // Only keep unique items by relatedItemId or id
+    const key = item.relatedItemId || item.id;
+    if (!acc.has(key)) {
+      acc.set(key, item);
+    }
+    return acc;
+  }, new Map()).values();
+
+  const filteredItems = Array.from(baseItems).filter((item: any) => {
     if (doneItems.includes(item.id)) return false;
     
     if (item.type.includes('NR Approval') && item.relatedItemId) {
@@ -24,15 +34,33 @@ export default function ActionItems() {
         if (ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Approved') return false;
       }
     }
-    if (ctx?.userRole === 'MRO Admin') {
-      if (ctx?.activeCustomer === 'ana') return item.aircraftId.includes('804A') || item.aircraftId.includes('52AN');
-      if (ctx?.activeCustomer === 'peach') return item.aircraftId.includes('804P') || item.aircraftId.includes('805P');
-      if (ctx?.activeCustomer === 'skymark') return item.aircraftId.includes('01S') || item.aircraftId.includes('02S');
-      if (ctx?.activeCustomer === 'jal_cargo') return item.aircraftId.includes('861J');
-      return false;
+    
+    // For Dashboard/WorkPackage linking: URL params support
+    const searchParams = new URLSearchParams(window.location.search);
+    const wpFilter = searchParams.get('wp');
+    if (wpFilter) {
+      if (item.workPackageId !== wpFilter && item.workPackageId !== `JAL-${wpFilter}`) return false;
     }
-    return item.aircraftId.includes('804A') || item.aircraftId.includes('52AN'); // Default for Customer role (ANA)
-  });
+
+    
+    if (ctx?.userRole === 'MRO Admin') {
+      const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
+        if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
+        if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
+        if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+        if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+        return false;
+      });
+      const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
+      return validAircraftIds.includes(item.aircraftId);
+    }
+    
+    // Customer role: ANA Group default
+    const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'ANA Group');
+    const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
+    return validAircraftIds.includes(item.aircraftId);
+);
+
 
   const [filters, setFilters] = useState({
     type: "",
@@ -62,7 +90,7 @@ export default function ActionItems() {
   };
 
   const processedItems = useMemo(() => {
-    let result = [...baseItems];
+    let result = [...filteredItems];
 
     const hasFilters = Object.values(filters).some(val => val !== "");
     if (hasFilters) {

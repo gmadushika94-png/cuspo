@@ -298,7 +298,7 @@ export default function Dashboard() {
                                   <td className="px-4 py-2 text-right">
                                     <div className="flex items-center justify-end gap-2">
                                       {act.relatedItemId ? (
-                                        <Link href={`/non-routines?nr=${act.relatedItemId}`}>
+                                        <Link href={`/non-routines/${act.relatedItemId}`}>
                                           <Button size="sm" variant="ghost" className="h-7 px-2 text-xs hover:text-primary">Review</Button>
                                         </Link>
                                       ) : (

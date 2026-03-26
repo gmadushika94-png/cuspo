@@ -14,12 +14,26 @@ import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { AppContext } from "@/App";
 
 export default function WorkPackages() {
+  const ctx = useContext(AppContext);
   const [match, params] = useRoute("/work-packages/:id");
   const id = match ? params.id : null;
 
+  
+  const baseWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
+    if (ctx?.userRole === 'MRO Admin') {
+      if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
+      if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
+      if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+      if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+      return false;
+    }
+    return wp.aircraft.operator === 'ANA Group';
+  });
+
   const wpsToDisplay = id 
-    ? MOCK_DATA.activeWorkPackages.filter(w => w.id === id)
-    : MOCK_DATA.activeWorkPackages;
+    ? baseWPs.filter(w => w.id === id)
+    : baseWPs;
+
 
 
   const [filters, setFilters] = useState({
