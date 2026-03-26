@@ -23,6 +23,7 @@ export interface WorkPackage {
   delayDays?: number;
   delayCause?: string;
   daysRemaining?: number;
+  contractReference?: string;
   tasks: {
     total: number;
     completed: number;
@@ -93,6 +94,12 @@ export interface NonRoutine {
     name: string;
     number: string;
     qty: number;
+    cost: number;
+  };
+  laborDetails?: {
+    skill: string;
+    hours: number;
+    rate: number;
   };
   raisedDate: string;
   aircraftId: string;
@@ -171,6 +178,7 @@ const generateWP = (id: string, operator: string, reg: string, type: string, sta
   id, title, aircraft: { id: reg, registration: reg, type, operator },
   status, progress, startDate: "2024-02-10", plannedEndDate: "Mar " + (10 + daysRemaining), location: ["Naha", "Haneda", "Narita", "Osaka"][Math.floor(Math.random() * 4)],
   type: title, aog: status === 'DELAYED', delayDays: status === 'DELAYED' ? delayDays : undefined, delayCause: status === 'DELAYED' ? delayCause : undefined, daysRemaining,
+  contractReference: `${operator === 'ANA Group' ? 'ANA-Q1-2026' : operator === 'Peach Aviation' ? 'Peach-DCheck' : operator === 'Skymark Airlines' ? 'Skymark-AChk' : 'JAL-Q1-2026'} (${title})`,
   tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: 20 + (progress % 10) },
   nrStats: { total: 20 + (progress % 10), completed: Math.floor((20 + (progress % 10)) * (progress/100)) }
 });
@@ -271,6 +279,15 @@ export const MOCK_DATA = {
       const isCompleted = i < completed;
       const isPending = !isCompleted && i % 3 === 0;
       
+      const partsA = ["Hydraulic Pump", "Landing Gear Actuator", "Brake Assembly", "Avionics Display", "Cabin Air Filter", "Engine Cowling", "APU Component", "Winglet", "Cargo Door Seal", "Radar Radome"];
+      const numbersA = ["HP-447", "LGA-902", "BA-331", "AD-554", "CAF-220", "EC-119", "APU-88", "WL-42", "CDS-992", "RR-101"];
+      const skills = ["MECH", "Avionics", "Structures", "Sheet Metal"];
+
+      const partCost = 45000 + (i * 5000);
+      const laborHours = 2 + (i % 3);
+      const laborRate = 12000;
+      const laborCost = laborHours * laborRate;
+
       return {
         id: `NR-${wp.id}-${i + 1}`,
         workPackageId: wp.id,
@@ -278,7 +295,7 @@ export const MOCK_DATA = {
         description: i % 2 === 0 ? "Skin Corrosion" : "Wiring Damage",
         contractLineId: "CL-AIRFRAME",
         contractRuleId: i % 2 === 0 ? "CR-001" : "CR-002",
-        estimatedCost: 50000 + (i * 10000),
+        estimatedCost: partCost + laborCost,
         scheduleImpactDays: 0,
         scheduledEndDate: wp.plannedEndDate,
         executionStatus: isCompleted ? "Closed" : (isPending ? "Open" : "In Work"),
@@ -286,7 +303,18 @@ export const MOCK_DATA = {
         approvalType: i % 2 === 0 ? "Quantity Cap Exceeded" : "Material Cap Exceedance",
         raisedDate: "2024-10-28",
         aircraftId: wp.aircraft.id,
-        estimatedLaborImpact: 2 + (i % 3)
+        estimatedLaborImpact: laborHours,
+        partDetails: {
+          name: partsA[i % 10],
+          number: numbersA[i % 10],
+          qty: 1,
+          cost: partCost
+        },
+        laborDetails: {
+          skill: skills[i % 4],
+          hours: laborHours,
+          rate: laborRate
+        }
       };
     });
   }) as NonRoutine[],

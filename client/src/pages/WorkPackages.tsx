@@ -78,9 +78,10 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
               <h3 className="font-heading font-semibold text-lg">{wp.id}</h3>
               <Badge variant="outline" className="font-mono">{wp.aircraft.id}</Badge>
             </div>
-            <div className="flex gap-4 text-sm text-muted-foreground">
+            <div className="flex gap-4 text-sm text-muted-foreground flex-wrap">
               <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {wp.startDate} to {wp.plannedEndDate}</span>
               <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {wp.location}</span>
+              <span className="flex items-center gap-1 font-mono text-xs"><PackageIcon className="w-3 h-3" /> Contract: {wp.contractReference || 'JAL-Q1-2026 (Base Maintenance)'}</span>
             </div>
           </div>
 
@@ -173,12 +174,13 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 {getStatusLabel(wp.status)}
               </Badge>
             </div>
-            <div className="flex items-center gap-4 mt-2 text-muted-foreground">
+            <div className="flex items-center gap-4 mt-2 text-muted-foreground flex-wrap">
               <span className="font-mono text-sm bg-muted px-2 py-1 rounded">
                 AC: {wp.aircraft.id}
               </span>
               <span className="text-sm border-l pl-4 flex items-center gap-1"><MapPin className="w-3.5 h-3.5"/> {wp.location}</span>
               <span className="text-sm border-l pl-4 flex items-center gap-1"><Calendar className="w-3.5 h-3.5"/> Start: {wp.startDate} | Planned End: {wp.plannedEndDate}</span>
+              <span className="text-sm border-l pl-4 flex items-center gap-1 font-mono"><PackageIcon className="w-3.5 h-3.5" /> Contract: {wp.contractReference || 'JAL-Q1-2026 (Base Maintenance)'}</span>
             </div>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MOCK_DATA } from "@/lib/mockData";
-import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package, Paperclip, Wrench } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
 import { useState } from "react";
@@ -29,11 +29,15 @@ export default function NonRoutineDetail() {
   const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === nr.workPackageId);
 
   // Find the contract rule applied
+  let appliedContract = null;
   let appliedRule = null;
+  let appliedLine = null;
   for (const contract of MOCK_DATA.contracts) {
     for (const line of contract.contractLines) {
       const rule = line.rules.find(r => r.id === nr.contractRuleId);
       if (rule) {
+        appliedContract = contract;
+        appliedLine = line;
         appliedRule = { lineName: line.name, ...rule };
         break;
       }
@@ -101,99 +105,166 @@ export default function NonRoutineDetail() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="card-technical">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Search className="w-5 h-5 text-primary" /> Discovery Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-               <div>
-                 <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Found During</p>
-                 <p className="font-mono bg-muted/20 p-2 rounded border border-border/50">{nr.foundDuring}</p>
-               </div>
-               
-               <div>
-                 <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Detailed Description</p>
-                 <p className="text-sm leading-relaxed">{nr.description}. Required out-of-scope rectification based on inspection findings.</p>
-               </div>
-               
-               {nr.approvalType === 'Material Cap Exceedance' && nr.partDetails && (
-                 <div className="pt-2">
-                   <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-2 flex items-center gap-2">
-                     <Package className="w-4 h-4 text-primary" /> Material Exceedance Details
+          <div className="space-y-6">
+            <Card className="card-technical">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Search className="w-5 h-5 text-primary" /> Discovery Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 <div>
+                   <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Found During</p>
+                   <p className="font-mono bg-muted/20 p-2 rounded border border-border/50">{nr.foundDuring}</p>
+                 </div>
+                 
+                 <div>
+                   <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Detailed Description</p>
+                   <p className="text-sm leading-relaxed">{nr.description}. Required out-of-scope rectification based on inspection findings.</p>
+                 </div>
+              </CardContent>
+            </Card>
+
+            <Card className="card-technical">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <DollarSign className="w-5 h-5 text-success" /> Cost Breakdown Summary
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {nr.partDetails && (
+                    <div className="flex justify-between items-center pb-2 border-b border-border/50">
+                      <div>
+                        <p className="text-sm font-medium">Part ({nr.partDetails.number})</p>
+                        <p className="text-xs text-muted-foreground">Qty: {nr.partDetails.qty}</p>
+                      </div>
+                      <span className="font-mono font-medium text-foreground">¥{nr.partDetails.cost.toLocaleString()}</span>
+                    </div>
+                  )}
+                  {nr.laborDetails && (
+                    <div className="flex justify-between items-center pb-2 border-b border-border/50">
+                      <div>
+                        <p className="text-sm font-medium">Labour ({nr.laborDetails.skill})</p>
+                        <p className="text-xs text-muted-foreground">{nr.laborDetails.hours} Hours @ ¥{nr.laborDetails.rate.toLocaleString()}/hr</p>
+                      </div>
+                      <span className="font-mono font-medium text-foreground">¥{(nr.laborDetails.hours * nr.laborDetails.rate).toLocaleString()}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center pt-2">
+                    <span className="text-base font-bold">Total Estimated Cost</span>
+                    <span className="text-lg font-mono font-bold text-success">¥{nr.estimatedCost.toLocaleString()}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="card-technical">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Paperclip className="w-5 h-5 text-muted-foreground" /> Attachments
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="rounded-md border border-border/50 overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors">
+                    <img 
+                      src="/images/crack-inspection.png" 
+                      alt="Airplane skin crack" 
+                      className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="p-2 bg-muted/30 text-xs text-muted-foreground truncate border-t border-border/50">
+                      IMG_INSP_0924.jpg
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="space-y-6">
+            <Card className="card-technical">
+               <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-warning" /> Commercial & Schedule Impact
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                 {appliedContract && appliedRule && appliedLine && (
+                   <div className="p-4 border border-border rounded-md bg-background">
+                     <p className="text-sm font-medium mb-3 flex items-center gap-2"><Target className="w-4 h-4 text-primary"/> Contract Summary</p>
+                     <div className="space-y-3 text-sm text-muted-foreground">
+                       <div className="flex justify-between">
+                         <span>Contract ID:</span> 
+                         <span className="text-foreground font-medium">{appliedContract.id} ({appliedContract.name})</span>
+                       </div>
+                       <div className="flex justify-between">
+                         <span>Contract Line ID:</span> 
+                         <span className="text-foreground font-medium">{appliedLine.id} ({appliedLine.name})</span>
+                       </div>
+                       
+                       <div className="pt-2 border-t border-border/50 mt-2 space-y-2">
+                         <div className="flex justify-between">
+                           <span>Free Quantity Cap:</span> 
+                           <span className="text-foreground font-mono">{appliedLine.rules.find(r => r.capType === 'Free Quantity Cap')?.total.toLocaleString() || '-'} hours</span>
+                         </div>
+                         <div className="flex justify-between">
+                           <span>Free Price Cap:</span> 
+                           <span className="text-foreground font-mono">¥{appliedLine.rules.find(r => r.capType === 'Free Price Cap')?.total.toLocaleString() || '-'}</span>
+                         </div>
+                       </div>
+
+                       <div className="pt-2 border-t border-border/50 mt-2 space-y-2">
+                         <div className="flex justify-between font-medium">
+                           <span className="text-foreground">Quantity Cap Exceedance:</span> 
+                           <span className={`font-mono text-base ${nr.approvalType === 'Quantity Cap Exceeded' ? 'text-destructive' : 'text-foreground'}`}>
+                             {nr.approvalType === 'Quantity Cap Exceeded' ? `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} hours` : 'None'}
+                           </span>
+                         </div>
+                         <div className="flex justify-between font-medium">
+                           <span className="text-foreground">Price Cap Exceedance:</span> 
+                           <span className={`font-mono text-base ${nr.approvalType === 'Material Cap Exceedance' ? 'text-destructive' : 'text-foreground'}`}>
+                             {nr.approvalType === 'Material Cap Exceedance' ? `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}` : 'None'}
+                           </span>
+                         </div>
+                       </div>
+                     </div>
+
+                     <div className="mt-4 pt-4 border-t border-border">
+                        <p className="text-sm font-medium mb-3 flex items-center gap-2"><Wrench className="w-4 h-4 text-muted-foreground"/> Parts Provisioning</p>
+                        <div className="space-y-2">
+                          {nr.partDetails && (
+                            <div className="flex justify-between items-center text-sm p-2 bg-muted/20 rounded border border-border/50">
+                              <div className="flex flex-col">
+                                <span className="font-medium text-foreground">{nr.partDetails.name}</span>
+                                <span className="font-mono text-xs text-muted-foreground">{nr.partDetails.number}</span>
+                              </div>
+                              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">Provided By: MRO</Badge>
+                            </div>
+                          )}
+                          <div className="flex justify-between items-center text-sm p-2 bg-muted/20 rounded border border-border/50">
+                            <div className="flex flex-col">
+                              <span className="font-medium text-foreground">{MOCK_DATA.customerMaterials[0].part}</span>
+                              <span className="font-mono text-xs text-muted-foreground">{MOCK_DATA.customerMaterials[0].partNumber}</span>
+                            </div>
+                            <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30">Provided By: Customer</Badge>
+                          </div>
+                        </div>
+                     </div>
+                   </div>
+                 )}
+
+                 <div className="pt-2 border-t border-border">
+                   <p className="text-sm font-medium flex items-center gap-2 mb-1">
+                     <Calendar className="w-4 h-4 text-muted-foreground" /> Schedule Impact
                    </p>
-                   <div className="bg-destructive/5 border border-destructive/20 rounded-md p-3 space-y-2">
-                     <div className="flex justify-between text-sm">
-                       <span className="text-muted-foreground">Part Name:</span>
-                       <span className="font-medium text-foreground">{nr.partDetails.name}</span>
-                     </div>
-                     <div className="flex justify-between text-sm">
-                       <span className="text-muted-foreground">Part Number:</span>
-                       <span className="font-mono text-foreground">{nr.partDetails.number}</span>
-                     </div>
-                     <div className="flex justify-between text-sm">
-                       <span className="text-muted-foreground">Quantity:</span>
-                       <span className="font-mono text-foreground">{nr.partDetails.qty}</span>
-                     </div>
-                     <div className="flex justify-between text-sm border-t border-destructive/10 pt-2 mt-2">
-                       <span className="text-muted-foreground">Estimated Cost:</span>
-                       <span className="font-mono font-medium text-foreground">¥{nr.estimatedCost.toLocaleString()}</span>
-                     </div>
-                     <div className="flex justify-between text-sm font-medium">
-                       <span className="text-destructive">Material Cap Exceeded:</span>
-                       <span className="font-mono text-destructive">¥{(nr.capExceededAmount || Math.round(nr.estimatedCost * 0.15)).toLocaleString()}</span>
-                     </div>
-                   </div>
+                   <p className="text-sm text-muted-foreground mt-1">
+                     NR must be approved and executed before the scheduled end date: <span className="font-mono font-medium text-foreground">{nr.scheduledEndDate}</span> in order to complete the work package on time.
+                   </p>
                  </div>
-               )}
-            </CardContent>
-          </Card>
-
-          <Card className="card-technical">
-             <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Activity className="w-5 h-5 text-warning" /> Commercial & Schedule Impact
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-               {appliedRule && (
-                 <div className="p-4 border border-border rounded-md bg-background">
-                   <p className="text-sm font-medium mb-3">Contract Cap Application</p>
-                   <div className="space-y-2 text-sm text-muted-foreground">
-                     <div className="flex justify-between"><span>Contract Line:</span> <span className="text-foreground">{appliedRule.lineName}</span></div>
-                     <div className="flex justify-between"><span>Contract Rule:</span> <span className="text-foreground">{appliedRule.name}</span></div>
-                     <div className="flex justify-between"><span>Grouping Level:</span> <span className="text-foreground font-medium">{appliedRule.groupingLevel}</span></div>
-                     <div className="flex justify-between">
-                       <span>Cap Type:</span> 
-                       <span className="text-foreground text-right">{appliedRule.capType === 'Free Quantity Cap' ? 'Free Quantity Cap (Resources – Person / Tools)' : 'Free Price Cap (Materials)'}</span>
-                     </div>
-                     <div className="flex justify-between">
-                       <span>Cap Value:</span> 
-                       <span className="text-foreground font-mono">{appliedRule.capType === 'Free Price Cap' ? `¥${appliedRule.total.toLocaleString()}` : `${appliedRule.total.toLocaleString()} ${appliedRule.unit}`}</span>
-                     </div>
-                     <div className="flex justify-between font-medium">
-                       <span className="text-foreground">{appliedRule.capType === 'Free Price Cap' ? 'Estimated Price:' : 'Estimated Hours:'}</span> 
-                       <span className="text-primary font-mono text-base">{appliedRule.capType === 'Free Price Cap' ? `¥${nr.estimatedCost.toLocaleString()}` : `${nr.estimatedLaborImpact} Hours`}</span>
-                     </div>
-                     <div className="flex justify-between font-medium">
-                       <span className="text-foreground">Cap Exceedance:</span> 
-                       <span className="text-destructive font-mono text-base">{appliedRule.capType === 'Free Price Cap' ? `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}` : `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} ${appliedRule.unit}`}</span>
-                     </div>
-                   </div>
-                 </div>
-               )}
-
-               <div className="pt-2 border-t border-border">
-                 <p className="text-sm font-medium flex items-center gap-2 mb-1">
-                   <Calendar className="w-4 h-4 text-muted-foreground" /> Schedule Constraint
-                 </p>
-                 <p className="text-sm text-muted-foreground mt-1">
-                   NR must be approved and executed before the scheduled end date: <span className="font-mono font-medium text-foreground">{nr.scheduledEndDate}</span> in order to complete the work package on time.
-                 </p>
-               </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {nr.approvalStatus === 'Pending' && (
