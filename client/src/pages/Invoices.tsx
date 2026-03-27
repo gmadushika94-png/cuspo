@@ -70,6 +70,16 @@ export default function Invoices() {
 
   const handleApprove = (id: string) => {
     setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'PAID' } : inv));
+    // Persist to MOCK_DATA for mockup navigation
+    const invIndex = MOCK_DATA.invoices.findIndex(inv => inv.id === id);
+    if (invIndex >= 0) MOCK_DATA.invoices[invIndex].status = 'PAID';
+  };
+
+  const handleMarkAsPaid = (id: string) => {
+    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'PAID' } : inv));
+    // Persist to MOCK_DATA for mockup navigation
+    const invIndex = MOCK_DATA.invoices.findIndex(inv => inv.id === id);
+    if (invIndex >= 0) MOCK_DATA.invoices[invIndex].status = 'PAID';
   };
 
   const openChallengeModal = (id: string) => {
@@ -104,7 +114,7 @@ export default function Invoices() {
               </div>
             </CardContent>
           </Card>
-          <Card className="card-technical border-l-4 border-l-destructive bg-destructive/10 animate-pulse">
+          <Card className={`card-technical border-l-4 border-l-destructive bg-destructive/10 ${invoices.filter(i => i.status === 'OVERDUE').length > 0 ? 'animate-pulse' : ''}`}>
             <CardContent className="p-6">
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium text-destructive flex items-center gap-2">
@@ -133,8 +143,10 @@ export default function Invoices() {
                 <span className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" /> Paid This Month
                 </span>
-                <span className="text-3xl font-mono font-bold text-success">¥450M</span>
-                <span className="text-xs text-muted-foreground mt-1">8 Invoices Paid</span>
+                <span className="text-3xl font-mono font-bold text-success">
+                  ¥{(invoices.filter(i => i.status === 'PAID').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                </span>
+                <span className="text-xs text-muted-foreground mt-1">{invoices.filter(i => i.status === 'PAID').length} Invoices Paid</span>
               </div>
             </CardContent>
           </Card>
@@ -150,7 +162,12 @@ export default function Invoices() {
                 <div className="p-4 border-b border-border/50 bg-muted/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-mono font-bold text-primary text-lg">{inv.id}</span>
+                      <span className="font-mono font-bold text-primary text-lg flex items-center gap-2">
+                        {inv.status === 'OVERDUE' && (
+                          <div className="w-2 h-2 rounded-full bg-destructive animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]"></div>
+                        )}
+                        {inv.id}
+                      </span>
                       <Badge variant="outline" className={`text-xs uppercase border-transparent ${
                         inv.status === 'PENDING APPROVAL' ? 'bg-warning/20 text-warning-foreground' : 
                         inv.status === 'PAID' ? 'bg-success/20 text-success' : 
@@ -206,6 +223,11 @@ export default function Invoices() {
                           <CheckCircle2 className="w-4 h-4" /> Approve
                         </Button>
                       </>
+                    )}
+                    {ctx?.userRole === 'MRO Admin' && inv.status !== 'PAID' && (
+                        <Button className="gap-2 bg-success hover:bg-success/90 text-success-foreground" onClick={() => handleMarkAsPaid(inv.id)}>
+                          <CheckCircle2 className="w-4 h-4" /> Mark As Paid
+                        </Button>
                     )}
                   </div>
                 </div>

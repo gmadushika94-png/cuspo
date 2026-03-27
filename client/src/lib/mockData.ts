@@ -406,13 +406,13 @@ export const MOCK_DATA = {
   ] as Alert[],
   activityFeed: [] as ActivityEvent[],
   invoices: [
-    { id: "INV-1099", aircraftId: "JA804A", title: "Monthly Maintenance", amount: 42000000, status: "PENDING APPROVAL", dueDate: "2026-03-13", laborAmount: 30000000, materialAmount: 10000000, nrAmount: 2000000 },
+    { id: "INV-1099", aircraftId: "JA804A", title: "Monthly Maintenance", amount: 42000000, status: "OVERDUE", dueDate: "2026-03-10", laborAmount: 30000000, materialAmount: 10000000, nrAmount: 2000000 },
     { id: "INV-ANA-045", aircraftId: "JA804A", title: "C-Check", amount: 80000000, status: "PENDING APPROVAL", dueDate: "2026-03-30", laborAmount: 50000000, materialAmount: 25000000, nrAmount: 5000000 },
-    { id: "INV-ANA-049", aircraftId: "JA52AN", title: "A-Check", amount: 40000000, status: "PENDING APPROVAL", dueDate: "2026-04-05", laborAmount: 25000000, materialAmount: 10000000, nrAmount: 5000000 },
+    { id: "INV-ANA-049", aircraftId: "JA52AN", title: "A-Check", amount: 40000000, status: "PAID", dueDate: "2026-03-05", laborAmount: 25000000, materialAmount: 10000000, nrAmount: 5000000 },
     { id: "INV-PCH-046", aircraftId: "JA804P", title: "D-Check", amount: 150000000, status: "PENDING APPROVAL", dueDate: "2026-03-25", laborAmount: 90000000, materialAmount: 50000000, nrAmount: 10000000 },
-    { id: "INV-PCH-050", aircraftId: "JA805P", title: "C-Check", amount: 60000000, status: "PENDING APPROVAL", dueDate: "2026-04-12", laborAmount: 40000000, materialAmount: 15000000, nrAmount: 5000000 },
+    { id: "INV-PCH-050", aircraftId: "JA805P", title: "C-Check", amount: 60000000, status: "OVERDUE", dueDate: "2026-03-15", laborAmount: 40000000, materialAmount: 15000000, nrAmount: 5000000 },
     { id: "INV-SKY-047", aircraftId: "JA01S", title: "A-Check", amount: 35000000, status: "PENDING APPROVAL", dueDate: "2026-04-01", laborAmount: 20000000, materialAmount: 10000000, nrAmount: 5000000 },
-    { id: "INV-SKY-051", aircraftId: "JA02S", title: "C-Check", amount: 75000000, status: "PENDING APPROVAL", dueDate: "2026-04-10", laborAmount: 45000000, materialAmount: 25000000, nrAmount: 5000000 }
+    { id: "INV-SKY-051", aircraftId: "JA02S", title: "C-Check", amount: 75000000, status: "PAID", dueDate: "2026-03-01", laborAmount: 45000000, materialAmount: 25000000, nrAmount: 5000000 }
   ] as Invoice[],
   customerInventory: [
     { customer: "ANA Group", warehouse: "Naha", part: "Hydraulic Pump", partNumber: "HP-44721", stockLevel: 2, threshold: 3, expiryDate: "2026-05-15", reservedAircraft: "JA804A" },
