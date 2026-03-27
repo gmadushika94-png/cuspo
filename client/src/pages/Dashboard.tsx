@@ -48,13 +48,32 @@ export default function Dashboard() {
     return c.customer === 'ANA Group';
   });
   const activityFeed = MOCK_DATA.activityFeed;
+
+  const uniqueActionItems = (MOCK_DATA.actionItems || []).reduce((acc, item) => {
+    const key = item.relatedItemId || item.id;
+    if (!acc.has(key)) {
+      acc.set(key, item);
+    }
+    return acc;
+  }, new Map());
+
+  const pendingActionItems = Array.from(uniqueActionItems.values()).filter((item: any) => {
+    if (item.type.includes('NR Approval') && item.relatedItemId) {
+      const nr = MOCK_DATA.nonRoutines.find(n => n.id === item.relatedItemId);
+      if (nr) {
+        if (ctx?.userRole === 'MRO Admin' && nr.mroApprovalStatus === 'Approved') return false;
+        if (ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Approved') return false;
+      }
+    }
+    return activeWPIds.includes(item.workPackageId) && item.status === 'Pending';
+  });
   
   // Calculate dynamic snapshot based on filtered data
   const snapshot = {
     wpsInMaintenance: activeWPs.length,
     wpsDelayed: activeWPs.filter(wp => wp.status === 'DELAYED').length,
     openNRs: MOCK_DATA.nonRoutines.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')) && nr.executionStatus !== 'Closed').length,
-    pendingApprovals: pendingNRs.length
+    pendingApprovals: pendingActionItems.length
   };
 
   const uniqueAircraftWPs = activeWPs.reduce((acc, wp) => {
@@ -163,8 +182,8 @@ export default function Dashboard() {
           <Card className="card-technical border-l-4 border-l-success cursor-pointer hover:bg-muted/5 transition-colors h-full">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
-                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Pending Approvals</p>
-                <div className="text-xl font-heading font-bold">{snapshot.pendingApprovals}</div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Pending Actions</p>
+                <div className="text-xl font-heading font-bold">{MOCK_DATA.actionItems.filter(act => activeWPIds.includes(act.workPackageId) && act.status === 'Pending').length}</div>
               </div>
               <ClipboardCheck className="h-6 w-6 text-success opacity-80" />
             </CardContent>

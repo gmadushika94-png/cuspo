@@ -134,11 +134,9 @@ export default function NonRoutineDetail() {
   return (
     <AppShell title={`Non-Routine: ${nr.id}`}>
       <div className="space-y-6">
-        <Link href="/non-routines">
-          <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Non-Routines
-          </Button>
-        </Link>
+        <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground" onClick={() => window.history.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back
+        </Button>
 
         <div className="flex flex-col md:flex-row justify-between items-start gap-4 border-b pb-6">
           <div>
@@ -154,11 +152,11 @@ export default function NonRoutineDetail() {
               {isMRO && (
                 <div className="flex flex-col items-end gap-1">
                   <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Status</span>
-                  {getApprovalBadge(nr.mroApprovalStatus)}
+                  {getApprovalBadge(nr.mroApprovalStatus || 'Pending')}
                 </div>
               )}
               <div className="flex flex-col items-end gap-1">
-                {getApprovalBadge(nr.customerApprovalStatus)}
+                {getApprovalBadge(nr.customerApprovalStatus || 'Pending')}
               </div>
             </div>
             <div className="mt-2">

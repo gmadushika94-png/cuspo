@@ -109,16 +109,14 @@ export default function CustomerMaterialResponsibility() {
   return (
     <AppShell title="Customer Material Responsibility">
       <div className="space-y-6">
-        <Link href="/">
-          <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
-          </Button>
-        </Link>
+        <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground" onClick={() => window.history.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back
+        </Button>
         
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <h1 className="text-2xl font-heading font-bold flex items-center gap-2">
             <Package className="w-6 h-6 text-primary" />
-            Customer Material Responsibility {statusFilter ? `(${statusFilter === 'Pending' ? 'Awaiting' : 'Received'})` : ''}
+            Customer Material Responsibility {statusFilter ? `(${statusFilter === 'Awaiting' ? 'Awaiting' : 'Received'})` : ''}
           </h1>
         </div>
 

@@ -87,11 +87,9 @@ export default function WorkPackages() {
       <div className="grid gap-4">
         {id && (
           <div className="mb-2">
-            <Link href="/work-packages">
-              <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back to All Work Packages
-              </Button>
-            </Link>
+            <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground" onClick={() => window.history.back()}>
+              <ArrowLeft className="mr-2 h-4 w-4" /> Back
+            </Button>
           </div>
         )}
         {!id && <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />}
@@ -222,11 +220,9 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
     <AppShell title={`Work Package: ${wp.id}`}>
       <div className="space-y-6">
         {/* Header Back Link */}
-        <Link href="/work-packages">
-          <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to List
-          </Button>
-        </Link>
+        <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground" onClick={() => window.history.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back
+        </Button>
 
         {/* Aircraft & Location Info */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-6">

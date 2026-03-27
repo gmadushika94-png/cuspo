@@ -120,7 +120,7 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
             <DropdownMenuItem>├─ [PDF] Work Package Summary</DropdownMenuItem>
             <DropdownMenuItem>├─ [Excel] All WP + Approvals</DropdownMenuItem>
             <DropdownMenuItem>├─ [PDF] Contract Status Report</DropdownMenuItem>
-            <DropdownMenuItem>└─ [CSV] Removed Parts Tracker</DropdownMenuItem>
+            <DropdownMenuItem>└─ [CSV] Strip Report</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 

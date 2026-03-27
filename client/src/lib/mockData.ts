@@ -371,11 +371,13 @@ export const MOCK_DATA = {
       };
     });
   }) as NonRoutine[],
-  actionItems: generatedWPs.flatMap(wp => [
+  actionItems: generatedWPs.flatMap((wp, i) => [
     { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },
     { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` },
-    { id: `ACT-${wp.id}-3`, type: "Restock part (CAF-2201) in Customer Inventory warehouse Osaka", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-12", priority: "Low", status: "Pending", relatedItemId: null },
-    { id: `ACT-${wp.id}-4`, type: "Provide part (HP-44721) to MRO — ETA passed", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-08", priority: "High", status: "Pending", relatedItemId: null }
+    { id: `ACT-${wp.id}-3`, type: `Restock part (${['CAF-2201', 'HP-44721', 'WH-221', 'AD-554', 'BWI-8821', 'CDS-992'][i % 6]}) in Customer Inventory warehouse`, aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-12", priority: "Low", status: "Pending", relatedItemId: null },
+    { id: `ACT-${wp.id}-4`, type: `Provide part (${['LGA-902', 'BA-331', 'EC-119', 'APU-88', 'WL-42', 'RR-101'][i % 6]}) to MRO — ETA passed`, aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-08", priority: "High", status: "Pending", relatedItemId: null },
+    { id: `ACT-${wp.id}-5`, type: "Invoice Pending Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-13", priority: "Medium", status: "Pending", relatedItemId: null },
+    { id: `ACT-${wp.id}-6`, type: "Overdue Invoice Payment", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-05", priority: "High", status: "Pending", relatedItemId: null }
   ]) as any[],
   customerMaterials: generatedWPs.flatMap((wp, i) => {
     const partsA = ["Hydraulic Pump", "Landing Gear Actuator", "Brake Assembly", "Avionics Display", "Cabin Air Filter", "Engine Cowling", "APU Component", "Winglet", "Cargo Door Seal", "Radar Radome"];
@@ -398,7 +400,8 @@ export const MOCK_DATA = {
     { id: "ALR-003", type: "New NR", aircraftId: "JA804P", workPackageId: "WP-046", message: "High cost NR-7726 generated for Landing Gear Wear.", severity: "Warning", timestamp: "2026-03-09T09:15:00Z" },
     { id: "ALR-004", type: "ETA Passed", aircraftId: "JA804A", workPackageId: "WP-045", message: "Customer material ETA passed for Hydraulic Pump (HP-44721).", severity: "Critical", timestamp: "2026-03-10T10:00:00Z" },
     { id: "ALR-005", type: "Inventory Alert", aircraftId: "JA52AN", workPackageId: "WP-049", message: "Inventory part expired/due for Brake Wear Indicator (BWI-8821).", severity: "Warning", timestamp: "2026-03-11T09:00:00Z" },
-    { id: "ALR-006", type: "Low Stock", aircraftId: "JA804P", workPackageId: "WP-046", message: "Inventory part low stock: Avionics Display (AD-554) in Kansai.", severity: "Warning", timestamp: "2026-03-11T11:00:00Z" }
+    { id: "ALR-006", type: "Low Stock", aircraftId: "JA804P", workPackageId: "WP-046", message: "Inventory part low stock: Avionics Display (AD-554) in Kansai.", severity: "Warning", timestamp: "2026-03-11T11:00:00Z" },
+    { id: "ALR-007", type: "Schedule Change", aircraftId: "JA861J", workPackageId: "WP-052", message: "Work Package WP-052 scheduled end date changed from 2026-03-15 to 2026-03-18.", severity: "Critical", timestamp: "2026-03-12T08:30:00Z" }
   ] as Alert[],
   activityFeed: [] as ActivityEvent[],
   invoices: [
