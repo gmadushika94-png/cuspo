@@ -16,14 +16,16 @@ export default function ActionItems() {
 
   
   const baseItems = (MOCK_DATA.actionItems || []).reduce((acc, item) => {
-    // Only keep unique items by relatedItemId or id
-    const key = item.relatedItemId || item.id;
+    // Only keep unique items by relatedItemId or id, EXCEPT for invoices which we want multiple of if they exist
+    const key = item.type.includes('Invoice') ? item.id : (item.relatedItemId || item.id);
     if (!acc.has(key)) {
       acc.set(key, item);
     }
     return acc;
   }, new Map()).values();
 
+  const [invoicesState] = useState(MOCK_DATA.invoices);
+  
   const filteredItems = Array.from(baseItems).filter((item: any) => {
     if (doneItems.includes(item.id)) return false;
     
@@ -61,6 +63,61 @@ export default function ActionItems() {
     return validAircraftIds.includes(item.aircraftId);
   });
 
+  // Dynamically generate invoice action items based on actual invoices state
+  const pendingInvoices = invoicesState.filter(inv => inv.status === 'PENDING APPROVAL');
+  const overdueInvoices = invoicesState.filter(inv => inv.status === 'OVERDUE');
+  
+  const dynamicInvoiceItems = useMemo(() => {
+      const items: any[] = [];
+      pendingInvoices.forEach(inv => {
+          items.push({
+              id: `act-inv-pend-${inv.id}`,
+              type: 'Invoice Pending Approval',
+              workPackageId: 'Multiple',
+              aircraftId: inv.aircraftId,
+              priority: 'High',
+              dueDate: inv.dueDate,
+              status: 'Pending',
+              relatedItemId: inv.id
+          });
+      });
+      overdueInvoices.forEach(inv => {
+          items.push({
+              id: `act-inv-over-${inv.id}`,
+              type: 'Overdue Invoice Payment',
+              workPackageId: 'Multiple',
+              aircraftId: inv.aircraftId,
+              priority: 'Critical',
+              dueDate: inv.dueDate,
+              status: 'Pending',
+              relatedItemId: inv.id
+          });
+      });
+      return items;
+  }, [pendingInvoices, overdueInvoices]);
+
+  const allFilteredItems = useMemo(() => {
+     const nonInvoiceItems = filteredItems.filter((item: any) => !item.type.includes('Invoice'));
+     
+     // Filter dynamic invoices by role customer
+     const roleFilteredDynamicInvoices = dynamicInvoiceItems.filter(item => {
+         if (ctx?.userRole === 'MRO Admin') {
+            const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
+                if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
+                if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
+                if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+                if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+                return false;
+            });
+            const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
+            return validAircraftIds.includes(item.aircraftId) || item.relatedItemId === 'INV-1099';
+        }
+        return item.aircraftId.includes('ANA') || item.relatedItemId === 'INV-1099'; // Default for Customer role
+     }).filter(item => !doneItems.includes(item.id));
+     
+     return [...nonInvoiceItems, ...roleFilteredDynamicInvoices];
+  }, [filteredItems, dynamicInvoiceItems, doneItems, ctx]);
+
 
   const [filters, setFilters] = useState({
     type: "",
@@ -90,7 +147,7 @@ export default function ActionItems() {
   };
 
   const processedItems = useMemo(() => {
-    let result = [...filteredItems];
+    let result = [...allFilteredItems];
 
     const hasFilters = Object.values(filters).some(val => val !== "");
     if (hasFilters) {
@@ -102,7 +159,25 @@ export default function ActionItems() {
       );
     }
 
+    // Sort by Type mapping first to group them
+    const typeOrder: Record<string, number> = {
+        'Invoice Pending Approval': 1,
+        'Overdue Invoice Payment': 1,
+        'Restock part': 2,
+        'Provide part ETA passed': 2,
+        'NR Approval': 3
+    };
+
     result.sort((a: any, b: any) => {
+      // Primary Sort: Group by Type Category
+      const typeGroupA = typeOrder[a.type] || 4;
+      const typeGroupB = typeOrder[b.type] || 4;
+      
+      if (typeGroupA !== typeGroupB) {
+          return typeGroupA - typeGroupB;
+      }
+        
+      // Secondary Sort: the selected sortField
       let valA: any = a[sortField as keyof typeof a];
       let valB: any = b[sortField as keyof typeof b];
 
@@ -112,7 +187,7 @@ export default function ActionItems() {
     });
 
     return result;
-  }, [filteredItems, filters, sortField, sortDirection]);
+  }, [allFilteredItems, filters, sortField, sortDirection]);
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -177,6 +252,15 @@ export default function ActionItems() {
                           <Link href={`/non-routines/${item.relatedItemId}`}>
                             <Button size="sm" variant="outline">Review</Button>
                           </Link>
+                        ) : item.type.includes('Invoice') ? (
+                          <div className="flex justify-end gap-2">
+                            <Link href={`/invoices?id=${item.relatedItemId}`}>
+                                <Button size="sm" variant="outline">Review</Button>
+                            </Link>
+                            {item.type === 'Overdue Invoice Payment' && (
+                                <Button size="sm" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
+                            )}
+                          </div>
                         ) : (
                           <div className="flex justify-end"><Button size="sm" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>
                         )}

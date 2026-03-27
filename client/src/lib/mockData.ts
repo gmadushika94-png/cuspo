@@ -401,7 +401,8 @@ export const MOCK_DATA = {
     { id: "ALR-004", type: "ETA Passed", aircraftId: "JA804A", workPackageId: "WP-045", message: "Customer material ETA passed for Hydraulic Pump (HP-44721).", severity: "Critical", timestamp: "2026-03-10T10:00:00Z" },
     { id: "ALR-005", type: "Inventory Alert", aircraftId: "JA52AN", workPackageId: "WP-049", message: "Inventory part expired/due for Brake Wear Indicator (BWI-8821).", severity: "Warning", timestamp: "2026-03-11T09:00:00Z" },
     { id: "ALR-006", type: "Low Stock", aircraftId: "JA804P", workPackageId: "WP-046", message: "Inventory part low stock: Avionics Display (AD-554) in Kansai.", severity: "Warning", timestamp: "2026-03-11T11:00:00Z" },
-    { id: "ALR-007", type: "Schedule Change", aircraftId: "JA861J", workPackageId: "WP-052", message: "Work Package WP-052 scheduled end date changed from 2026-03-15 to 2026-03-18.", severity: "Critical", timestamp: "2026-03-12T08:30:00Z" }
+    { id: "ALR-007", type: "Schedule Change", aircraftId: "JA861J", workPackageId: "WP-052", message: "Work Package WP-052 scheduled end date changed from 2026-03-15 to 2026-03-18.", severity: "Critical", timestamp: "2026-03-12T08:30:00Z" },
+    { id: "ALR-008", type: "Schedule Change", aircraftId: "JA52AN", workPackageId: "JAL-1005", message: "Work Package (ID:JAL-1005) Scheduled End Date changed.", severity: "Warning", timestamp: "2026-03-27T08:30:00Z" }
   ] as Alert[],
   activityFeed: [] as ActivityEvent[],
   invoices: [

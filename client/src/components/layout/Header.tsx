@@ -59,6 +59,12 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
         <Button variant="ghost" size="icon" className="md:hidden min-w-[48px] min-h-[48px]" aria-label="Menu">
           <Menu className="h-5 w-5" />
         </Button>
+        {location !== '/' && (
+          <Button variant="ghost" size="sm" onClick={() => window.history.back()} className="text-muted-foreground hover:text-foreground hidden lg:flex mr-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-1"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back
+          </Button>
+        )}
         <h1 className="text-xl font-heading font-semibold text-foreground tracking-tight hidden lg:block">{title}</h1>
       </div>
       

@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MOCK_DATA, Invoice } from "@/lib/mockData";
 import { DollarSign, CheckCircle2, Download, ExternalLink, XCircle, Clock, AlertCircle } from "lucide-react";
-import { useContext, useState } from "react";
+import { useContext, useState, useMemo } from "react";
 import { AppContext } from "@/App";
+import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 
 export default function Invoices() {
   const ctx = useContext(AppContext);
@@ -19,8 +20,28 @@ export default function Invoices() {
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [challengeNote, setChallengeNote] = useState("");
   const [challengeFile, setChallengeFile] = useState<File | null>(null);
+
+  // URL param filtering
+  const searchParams = new URLSearchParams(window.location.search);
+  const urlIdFilter = searchParams.get('id');
+
+  const [filters, setFilters] = useState({
+    id: urlIdFilter || "",
+    status: "",
+    aircraftId: "",
+    dueDate: "",
+    amount: ""
+  });
   
-  const invoices = invoicesState.filter(inv => {
+  const filterFields: FilterField[] = [
+    { key: 'id', label: 'Invoice ID', defaultVisible: true },
+    { key: 'status', label: 'Status', defaultVisible: true },
+    { key: 'aircraftId', label: 'Aircraft', defaultVisible: true },
+    { key: 'dueDate', label: 'Due Date', defaultVisible: false },
+    { key: 'amount', label: 'Amount', defaultVisible: false }
+  ];
+  
+  const baseInvoices = invoicesState.filter(inv => {
     if (ctx?.userRole === 'MRO Admin') {
       if (ctx?.activeCustomer === 'ana') return inv.id.includes('ANA') || inv.id === 'INV-1099';
       if (ctx?.activeCustomer === 'peach') return inv.id.includes('PCH') || inv.id.includes('PEACH') || false; 
@@ -30,6 +51,22 @@ export default function Invoices() {
     }
     return inv.id.includes('ANA') || inv.id === 'INV-1099'; // Default for Customer role
   });
+
+  const invoices = useMemo(() => {
+    let result = [...baseInvoices];
+
+    const hasFilters = Object.values(filters).some(val => val !== "");
+    if (hasFilters) {
+      result = result.filter(inv => 
+        (filters.id === "" || inv.id.toLowerCase().includes(filters.id.toLowerCase())) &&
+        (filters.status === "" || inv.status.toLowerCase().includes(filters.status.toLowerCase())) &&
+        (filters.aircraftId === "" || inv.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
+        (filters.dueDate === "" || inv.dueDate.toLowerCase().includes(filters.dueDate.toLowerCase())) &&
+        (filters.amount === "" || inv.amount.toString().includes(filters.amount))
+      );
+    }
+    return result;
+  }, [baseInvoices, filters]);
 
   const handleApprove = (id: string) => {
     setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'PAID' } : inv));
@@ -44,7 +81,7 @@ export default function Invoices() {
 
   const submitChallenge = () => {
     if (selectedInvoiceId) {
-      setInvoicesState(prev => prev.map(inv => inv.id === selectedInvoiceId ? { ...inv, status: 'CHALLENGED' as any, customerNote: challengeNote, uploadedFile: challengeFile?.name || null } : inv));
+      setInvoicesState(prev => prev.map(inv => inv.id === selectedInvoiceId ? { ...inv, status: 'CHALLENGED' as any, customerNote: challengeNote, uploadedFile: challengeFile?.name || undefined } : inv));
       setIsChallengeModalOpen(false);
     }
   };
@@ -54,7 +91,7 @@ export default function Invoices() {
       <div className="space-y-6">
         
         {/* Invoicing Summary Banner */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card className="card-technical border-l-4 border-l-destructive bg-destructive/5">
             <CardContent className="p-6">
               <div className="flex flex-col gap-1">
@@ -64,6 +101,19 @@ export default function Invoices() {
                 <span className="text-3xl font-mono font-bold text-destructive">
                   ¥{(invoices.filter(i => i.status === 'PENDING APPROVAL').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
                 </span>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="card-technical border-l-4 border-l-destructive bg-destructive/10 animate-pulse">
+            <CardContent className="p-6">
+              <div className="flex flex-col gap-1">
+                <span className="text-sm font-medium text-destructive flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4" /> Overdue
+                </span>
+                <span className="text-3xl font-mono font-bold text-destructive">
+                  ¥{(invoices.filter(i => i.status === 'OVERDUE').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                </span>
+                <span className="text-xs text-destructive/80 mt-1">{invoices.filter(i => i.status === 'OVERDUE').length} Invoices</span>
               </div>
             </CardContent>
           </Card>
@@ -89,6 +139,8 @@ export default function Invoices() {
             </CardContent>
           </Card>
         </div>
+
+        <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />
 
         <h2 className="text-xl font-heading font-semibold mt-8 mb-4">Invoices</h2>
         <div className="space-y-4">

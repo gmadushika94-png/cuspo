@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -22,16 +22,30 @@ export function DynamicFilters({ fields, filters, setFilters }: DynamicFiltersPr
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(
     new Set(fields.filter(f => f.defaultVisible).map(f => f.key))
   );
+  
+  // Local state to hold filter values before applying
+  const [localFilters, setLocalFilters] = useState<Record<string, string>>(filters);
+
+  // Sync localFilters when external filters change
+  useEffect(() => {
+    setLocalFilters(filters);
+  }, [filters]);
 
   const toggleVisibility = (key: string) => {
     const newKeys = new Set(visibleKeys);
     if (newKeys.has(key)) {
       newKeys.delete(key);
-      setFilters({ ...filters, [key]: "" }); // clear filter when hiding
+      const newLocalFilters = { ...localFilters, [key]: "" };
+      setLocalFilters(newLocalFilters);
+      setFilters(newLocalFilters); // immediately clear and apply when hiding
     } else {
       newKeys.add(key);
     }
     setVisibleKeys(newKeys);
+  };
+  
+  const applyFilters = () => {
+    setFilters(localFilters);
   };
 
   const visibleFields = fields.filter(f => visibleKeys.has(f.key));
@@ -52,31 +66,39 @@ export function DynamicFilters({ fields, filters, setFilters }: DynamicFiltersPr
             </Label>
             <Input 
               placeholder={field.placeholder || `Filter ${field.label}...`}
-              value={filters[field.key] || ""} 
-              onChange={e => setFilters({...filters, [field.key]: e.target.value})} 
+              value={localFilters[field.key] || ""} 
+              onChange={e => setLocalFilters({...localFilters, [field.key]: e.target.value})} 
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') applyFilters();
+              }}
               className="h-8 text-xs" 
             />
           </div>
         ))}
 
-        <div className="shrink-0"><DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="h-8 text-xs gap-1 border-dashed">
-              <PlusCircle className="w-3 h-3" /> More Filters
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-48">
-            {fields.filter(f => !f.defaultVisible).map(field => (
-              <DropdownMenuCheckboxItem
-                key={field.key}
-                checked={visibleKeys.has(field.key)}
-                onCheckedChange={() => toggleVisibility(field.key)}
-              >
-                {field.label}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu></div>
+        <div className="shrink-0 flex items-center gap-2">
+          <Button variant="default" size="sm" className="h-8 text-xs" onClick={applyFilters}>
+            Apply
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 text-xs gap-1 border-dashed">
+                <PlusCircle className="w-3 h-3" /> More Filters
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48">
+              {fields.filter(f => !f.defaultVisible).map(field => (
+                <DropdownMenuCheckboxItem
+                  key={field.key}
+                  checked={visibleKeys.has(field.key)}
+                  onCheckedChange={() => toggleVisibility(field.key)}
+                >
+                  {field.label}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </div>
   );
