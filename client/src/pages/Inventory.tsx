@@ -89,7 +89,7 @@ export default function Inventory() {
   };
 
   const getExpiryStatus = (expiryDate: string) => {
-    const today = new Date('2026-03-24');
+    const today = new Date('2026-03-30');
     const expiry = new Date(expiryDate);
     const diffTime = Math.abs(expiry.getTime() - today.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 

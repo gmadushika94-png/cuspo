@@ -167,8 +167,9 @@ export default function NonRoutines() {
         // Default sort behavior when not filtering by pending:
         // Pending > Approved > Not Required
         const getStatusWeight = (status: string) => {
-          if (status === 'Pending') return 3;
-          if (status === 'Approved') return 2;
+          if (status === 'Pending') return 4;
+          if (status === 'Approved') return 3;
+          if (status === 'Rejected') return 2;
           if (status === 'Not Required') return 1;
           return 0;
         };

@@ -281,7 +281,7 @@ export default function ActionItems() {
                           </div>
                         ) : item.type === 'Restock part' ? (
                           <div className="flex justify-end gap-2">
-                            <Link href={`/inventory?search=${encodeURIComponent(item.relatedItemId.replace(' low stock', '').replace(' expired', '') || '')}`}>
+                            <Link href={`/inventory?search=${encodeURIComponent(item.relatedItemId.replace(' low stock', '').replace(' expired', '').replace(' missing', '') || '')}`}>
                                 <Button size="sm" variant="outline">Review</Button>
                             </Link>
                             <Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>

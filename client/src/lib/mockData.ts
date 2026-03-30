@@ -435,10 +435,10 @@ export const MOCK_DATA = {
   ] as Invoice[],
   customerInventory: [
     { customer: "Global Airways", warehouse: "Facility Alpha", part: "Hydraulic Pump", partNumber: "HP-44721", stockLevel: 2, threshold: 3, expiryDate: "2026-05-15", reservedAircraft: "GA-804" },
-    { customer: "Global Airways", warehouse: "Facility Beta", part: "Wiring Harness", partNumber: "WH-221", stockLevel: 5, threshold: 5, expiryDate: "2028-11-20", reservedAircraft: "GA-805" },
+    { customer: "Global Airways", warehouse: "Facility Beta", part: "Wiring Harness", partNumber: "WH-221", stockLevel: 5, threshold: 5, expiryDate: "2026-04-15", reservedAircraft: "GA-805" },
     { customer: "Nova Airlines", warehouse: "Facility Gamma", part: "Cabin Filter", partNumber: "CAF-2201", stockLevel: 10, threshold: 15, expiryDate: "2026-04-01", reservedAircraft: "NA-304" },
     { customer: "Nova Airlines", warehouse: "Facility Alpha", part: "Avionics Display", partNumber: "AD-554", stockLevel: 1, threshold: 2, expiryDate: "2027-08-10", reservedAircraft: "NA-305" },
-    { customer: "Horizon Air", warehouse: "Facility Beta", part: "Brake Wear Indicator", partNumber: "BWI-8821", stockLevel: 6, threshold: 4, expiryDate: "2026-03-30", reservedAircraft: "HA-701" },
+    { customer: "Global Airways", warehouse: "Facility Beta", part: "Brake Wear Indicator", partNumber: "BWI-8821", stockLevel: 2, threshold: 4, expiryDate: "2026-03-30", reservedAircraft: "GA-804" },
     { customer: "Horizon Air", warehouse: "Facility Delta", part: "Cargo Door Seal", partNumber: "CDS-992", stockLevel: 3, threshold: 2, expiryDate: "2029-01-15", reservedAircraft: "HA-702" }
   ]
 };

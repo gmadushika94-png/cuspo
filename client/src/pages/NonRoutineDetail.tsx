@@ -257,12 +257,12 @@ export default function NonRoutineDetail() {
                       src={
                         nr.description.includes('Skin Corrosion') ? "/images/crack-inspection.png" : 
                         nr.description.includes('Wiring Damage') ? "/images/wiring-damage.png" : 
-                        nr.description.includes('Hydraulic Leak') ? "https://images.unsplash.com/photo-1544724569-5f546fd6f2b6?auto=format&fit=crop&q=80&w=800" :
-                        nr.description.includes('Engine Fan Blade Wear') ? "https://images.unsplash.com/photo-1580983546059-d8c9735dce39?auto=format&fit=crop&q=80&w=800" :
-                        nr.description.includes('Landing Gear Wear') ? "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&q=80&w=800" :
-                        nr.description.includes('Avionics Fault') ? "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800" :
-                        nr.description.includes('Fuel System Check') ? "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=800" :
-                        "https://images.unsplash.com/photo-1563260797-cb5cd70254c8?auto=format&fit=crop&q=80&w=800"
+                        nr.description.includes('Hydraulic Leak') ? "/images/hydraulic-leak.png" :
+                        nr.description.includes('Engine Fan Blade Wear') ? "/images/engine-fan-blade-wear.png" :
+                        nr.description.includes('Landing Gear Wear') ? "/images/landing-gear-wear.png" :
+                        nr.description.includes('Avionics Fault') ? "/images/avionics-fault.png" :
+                        nr.description.includes('Fuel System Check') ? "/images/fuel-system-check.png" :
+                        "/images/cargo-door-alignment.png"
                       } 
                       alt={nr.description} 
                       className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"
