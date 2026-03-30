@@ -59,7 +59,7 @@ export function Header({ title = "MRO Portal" }: { title?: string }) {
         <Button variant="ghost" size="icon" className="md:hidden min-w-[48px] min-h-[48px]" aria-label="Menu">
           <Menu className="h-5 w-5" />
         </Button>
-        {(location !== '/' || new URLSearchParams(window.location.search).get('from') === 'customers') && (
+        {(location !== '/' && new URLSearchParams(window.location.search).get('from') !== 'customers') && (
           <Button variant="ghost" size="sm" onClick={() => window.history.back()} className="text-muted-foreground hover:text-foreground hidden lg:flex mr-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-1"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             Back
@@ -90,24 +90,8 @@ export function Header({ title = "MRO Portal" }: { title?: string }) {
                 <span className="text-xs text-muted-foreground">2 AC</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('global_cargo')}>
-                <span className="font-semibold">Global Cargo</span>
+                <span className="font-semibold">AeroBase Cargo</span>
                 <span className="text-xs text-muted-foreground">2 AC</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('zipair')}>
-                <span className="font-semibold">ZIPAIR</span>
-                <span className="text-xs text-muted-foreground">0 AC</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('airdo')}>
-                <span className="font-semibold">Air Do</span>
-                <span className="text-xs text-muted-foreground">0 AC</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('starlux')}>
-                <span className="font-semibold">STARLUX</span>
-                <span className="text-xs text-muted-foreground">0 AC</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('hkexpress')}>
-                <span className="font-semibold">HK Express</span>
-                <span className="text-xs text-muted-foreground">0 AC</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

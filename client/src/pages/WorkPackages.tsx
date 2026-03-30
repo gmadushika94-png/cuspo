@@ -87,9 +87,7 @@ export default function WorkPackages() {
       <div className="grid gap-4">
         {id ? (
           <div className="mb-2">
-            <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground" onClick={() => window.history.back()}>
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back
-            </Button>
+            
           </div>
         ) : (
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
@@ -186,7 +184,7 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
           </div>
 
           <div className="flex flex-col gap-2 items-end">
-            <Badge variant="outline" className={getStatusColor(wp.status)}>
+            <Badge variant="outline" className={`${getStatusColor(wp.status)} ${wp.status === 'DELAYED' ? 'animate-pulse' : ''}`}>
               {getStatusLabel(wp.status)}
             </Badge>
             <Link href={`/non-routines?wp=${wp.id}`}>
@@ -233,16 +231,14 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
     <AppShell title={`Work Package: ${wp.id}`}>
       <div className="space-y-6">
         {/* Header Back Link */}
-        <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground" onClick={() => window.history.back()}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back
-        </Button>
+        
 
         {/* Aircraft & Location Info */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-6">
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h1 className="text-3xl font-heading font-bold text-foreground">{wp.title}</h1>
-              <Badge className={`text-sm px-3 ${getStatusColor(wp.status)}`} variant="outline">
+              <Badge className={`text-sm px-3 ${getStatusColor(wp.status)} ${wp.status === 'DELAYED' ? 'animate-pulse' : ''}`} variant="outline">
                 {getStatusLabel(wp.status)}
               </Badge>
             </div>

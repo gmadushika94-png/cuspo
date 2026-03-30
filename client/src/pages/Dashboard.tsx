@@ -158,7 +158,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </Link>
-        <Link href="/non-routines?status=Open">
+        <Link href={`/non-routines?status=Open&lobby=true`}>
           <Card className="card-technical border-l-4 border-l-warning cursor-pointer hover:bg-muted/5 transition-colors h-full">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
@@ -211,11 +211,11 @@ export default function Dashboard() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <h2 className="text-lg font-heading font-semibold flex items-center gap-2">
               <Plane className="w-5 h-5 text-primary" />
-              Aircrafts
+              Aircrafts in Maintenance
             </h2>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="font-mono">
-                {Object.keys(uniqueAircraftWPs).length} Aircraft
+                {Object.keys(uniqueAircraftWPs).length} Aircrafts
               </Badge>
             </div>
           </div>
@@ -249,7 +249,7 @@ export default function Dashboard() {
                            <div className="flex items-center gap-2">
                              <span className="font-heading font-bold text-xl">{aircraftId}</span>
                              <span className="text-sm font-medium text-muted-foreground">({aircraft.operator} - {aircraft.type})</span>
-                             <Badge className={`ml-2 shadow-none font-medium border ${statusInfo.status === 'DELAYED' ? 'bg-destructive/10 text-destructive border-destructive/20' : 'bg-success/10 text-success border-success/20'}`}>
+                             <Badge className={`ml-2 shadow-none font-medium border ${statusInfo.status === 'DELAYED' ? 'bg-destructive/10 text-destructive border-destructive/20 animate-pulse' : 'bg-success/10 text-success border-success/20'}`}>
                                {statusInfo.status}
                              </Badge>
                            </div>
@@ -303,7 +303,7 @@ export default function Dashboard() {
                                   </td>
                                   <td className="px-4 py-2">{wp.type}</td>
                                   <td className="px-4 py-2">
-                                    <Badge variant="outline" className={getStatusColor(getStatusLabel(wp.status))}>{getStatusLabel(wp.status)}</Badge>
+                                    <Badge variant="outline" className={`${getStatusColor(getStatusLabel(wp.status))} ${wp.status === 'DELAYED' ? 'animate-pulse' : ''}`}>{getStatusLabel(wp.status)}</Badge>
                                   </td>
                                   <td className="px-4 py-2 font-medium">
                                     {wp.delayDays ? <span className="text-destructive">{wp.delayDays} days</span> : <span className="text-muted-foreground">—</span>}

@@ -149,38 +149,38 @@ export const ALL_CUSTOMERS = [
     id: 'ana', name: 'Global Airways',
     stats: { wp: 8, aog: 1, invoices: '¥156M', contract: '¥450M', ac: 7 },
     fleet: [
-      {reg: 'GA-804', type: 'B787-9', check: 'C-Check', status: 'ON TRACK', progress: 82, loc: 'Naha', wpId: 'WP-045', daysRemaining: 12},
-      {reg: 'GA-805', type: 'B787-9', check: 'Heavy Maintenance', status: 'DELAYED', progress: 45, loc: 'Narita', wpId: 'WP-053', delayDays: 5, delayCause: 'Parts shortage'},
-      {reg: 'GA-806', type: 'B787-9', check: 'A-Check', status: 'ON TRACK', progress: 90, loc: 'Haneda', wpId: 'WP-054', daysRemaining: 3},
-      {reg: 'GA-807', type: 'B787-9', check: 'Cabin Upgrade', status: 'ON TRACK', progress: 20, loc: 'Naha', wpId: 'WP-055', daysRemaining: 25},
-      {reg: 'GA-808', type: 'B787-8', check: 'C-Check', status: 'ON TRACK', progress: 55, loc: 'Narita', wpId: 'WP-056', daysRemaining: 18},
-      {reg: 'GA-809', type: 'B787-8', check: 'D-Check', status: 'DELAYED', progress: 30, loc: 'Osaka', wpId: 'WP-057', delayDays: 2, delayCause: 'Engineering review'},
-      {reg: 'GA-810', type: 'B787-8', check: 'A-Check', status: 'ON TRACK', progress: 75, loc: 'Haneda', wpId: 'WP-058', daysRemaining: 5}
+      {reg: 'GA-804', type: 'B787-9', check: 'C-Check', status: 'ON TRACK', progress: 82, loc: 'Facility Alpha', wpId: 'WP-045', daysRemaining: 12},
+      {reg: 'GA-805', type: 'B787-9', check: 'Heavy Maintenance', status: 'DELAYED', progress: 45, loc: 'Facility Beta', wpId: 'WP-053', delayDays: 5, delayCause: 'Parts shortage'},
+      {reg: 'GA-806', type: 'B787-9', check: 'A-Check', status: 'ON TRACK', progress: 90, loc: 'Facility Alpha', wpId: 'WP-054', daysRemaining: 3},
+      {reg: 'GA-807', type: 'B787-9', check: 'Cabin Upgrade', status: 'ON TRACK', progress: 20, loc: 'Facility Gamma', wpId: 'WP-055', daysRemaining: 25},
+      {reg: 'GA-808', type: 'B787-8', check: 'C-Check', status: 'ON TRACK', progress: 55, loc: 'Facility Delta', wpId: 'WP-056', daysRemaining: 18},
+      {reg: 'GA-809', type: 'B787-8', check: 'D-Check', status: 'DELAYED', progress: 30, loc: 'Facility Alpha', wpId: 'WP-057', delayDays: 2, delayCause: 'Engineering review'},
+      {reg: 'GA-810', type: 'B787-8', check: 'A-Check', status: 'ON TRACK', progress: 75, loc: 'Facility Beta', wpId: 'WP-058', daysRemaining: 5}
     ]
   },
   {
     id: 'peach', name: 'Nova Airlines',
     stats: { wp: 3, aog: 0, invoices: '¥89M', contract: '¥180M', ac: 3 },
     fleet: [
-      {reg: 'NA-304', type: 'A320neo', check: 'D-Check', status: 'DELAYED', progress: 45, loc: 'Osaka', wpId: 'WP-046', delayDays: 6, delayCause: 'Engineering review'},
-      {reg: 'NA-305', type: 'A320neo', check: 'C-Check', status: 'ON TRACK', progress: 10, loc: 'Osaka', wpId: 'WP-050', daysRemaining: 20},
-      {reg: 'NA-306', type: 'A320neo', check: 'A-Check', status: 'ON TRACK', progress: 88, loc: 'Naha', wpId: 'WP-059', daysRemaining: 4}
+      {reg: 'NA-304', type: 'A320neo', check: 'D-Check', status: 'DELAYED', progress: 45, loc: 'Facility Gamma', wpId: 'WP-046', delayDays: 6, delayCause: 'Engineering review'},
+      {reg: 'NA-305', type: 'A320neo', check: 'C-Check', status: 'ON TRACK', progress: 10, loc: 'Facility Gamma', wpId: 'WP-050', daysRemaining: 20},
+      {reg: 'NA-306', type: 'A320neo', check: 'A-Check', status: 'ON TRACK', progress: 88, loc: 'Facility Alpha', wpId: 'WP-059', daysRemaining: 4}
     ]
   },
   {
     id: 'skymark', name: 'Horizon Air',
     stats: { wp: 2, aog: 0, invoices: '¥45M', contract: '¥120M', ac: 2 },
     fleet: [
-      {reg: 'HA-701', type: 'B737-800', check: 'A-Check', status: 'ON TRACK', progress: 95, loc: 'Haneda', wpId: 'WP-047', daysRemaining: 2},
-      {reg: 'HA-702', type: 'B737-800', check: 'C-Check', status: 'ON TRACK', progress: 50, loc: 'Naha', wpId: 'WP-051', daysRemaining: 15}
+      {reg: 'HA-701', type: 'B737-800', check: 'A-Check', status: 'ON TRACK', progress: 95, loc: 'Facility Beta', wpId: 'WP-047', daysRemaining: 2},
+      {reg: 'HA-702', type: 'B737-800', check: 'C-Check', status: 'ON TRACK', progress: 50, loc: 'Facility Alpha', wpId: 'WP-051', daysRemaining: 15}
     ]
   },
   {
     id: 'global_cargo', name: 'AeroBase Cargo',
     stats: { wp: 2, aog: 1, invoices: '¥10M', contract: '¥250M', ac: 2 },
     fleet: [
-      {reg: 'AC-661', type: 'B767-300F', check: 'Cargo C-Check', status: 'DELAYED', progress: 67, loc: 'Narita', wpId: 'WP-052', delayDays: 2, delayCause: 'Cargo door repair'},
-      {reg: 'AC-662', type: 'B767-300F', check: 'A-Check', status: 'ON TRACK', progress: 15, loc: 'Haneda', wpId: 'WP-060', daysRemaining: 8}
+      {reg: 'AC-661', type: 'B767-300F', check: 'Cargo C-Check', status: 'DELAYED', progress: 67, loc: 'Facility Delta', wpId: 'WP-052', delayDays: 2, delayCause: 'Cargo door repair'},
+      {reg: 'AC-662', type: 'B767-300F', check: 'A-Check', status: 'ON TRACK', progress: 15, loc: 'Facility Beta', wpId: 'WP-060', daysRemaining: 8}
     ]
   }
 ];
@@ -189,7 +189,7 @@ const generateWP = (id: string, operator: string, reg: string, type: string, sta
   const endDateDay = Math.min(28, Math.max(1, 10 + daysRemaining));
   return {
     id, title, aircraft: { id: reg, registration: reg, type, operator },
-    status, progress, startDate: "2024-02-10T00:00:00Z", plannedEndDate: `2024-03-${String(endDateDay).padStart(2, '0')}T23:59:59Z`, location: ["Naha", "Haneda", "Narita", "Osaka"][Math.floor(Math.random() * 4)],
+    status, progress, startDate: "2024-02-10T00:00:00Z", plannedEndDate: `2024-03-${String(endDateDay).padStart(2, '0')}T23:59:59Z`, location: ["Facility Alpha", "Facility Beta", "Facility Gamma", "Facility Delta"][Math.floor(Math.random() * 4)],
     type: title, aog: status === 'DELAYED', delayDays: status === 'DELAYED' ? delayDays : undefined, delayCause: status === 'DELAYED' ? delayCause : undefined, daysRemaining,
     contractReference: `${operator === 'Global Airways' ? 'ANA-Q1-2026' : operator === 'Nova Airlines' ? 'Peach-DCheck' : operator === 'Horizon Air' ? 'Skymark-AChk' : 'GlobalCargo-Q1-2026'} (${title})`,
     tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: 20 + (progress % 10) },
@@ -255,7 +255,7 @@ export const MOCK_DATA = {
         {
           id: "Line 3", name: "Mixed Coverage",
           rules: [
-            { id: "CR-003", name: "Labor", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "JPY", total: 50000000, consumed: 0 },
+            { id: "CR-003", name: "Labor", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 50000, consumed: 0 },
             { id: "CR-004", name: "Materials", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 30000000, consumed: 0 }
           ]
         }
@@ -295,28 +295,45 @@ export const MOCK_DATA = {
     { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
   ]) as any[],
   customerMaterials: generatedWPs.flatMap((wp, idx) => {
+    // Generate unique parts across records to satisfy requirement
+    const baseIndex = idx * 2;
     const isEven = idx % 2 === 0;
     const isThird = idx % 3 === 0;
+    
+    // ETA must be present in all. If Received, ETA must be in the past.
+    const getETA = (status: string, offset: number) => {
+      const baseDate = new Date('2026-03-30'); // Current mock date
+      if (status === 'Received') {
+        baseDate.setDate(baseDate.getDate() - (5 + offset));
+      } else {
+        baseDate.setDate(baseDate.getDate() + (3 + offset));
+      }
+      return baseDate.toISOString().split('T')[0];
+    };
+
+    const status1 = isThird ? "Received" : "Awaiting";
+    const status2 = isEven ? "Received" : "Awaiting";
+    
     return [
       { 
         aircraftId: wp.aircraft.id, 
         workPackageId: wp.id, 
-        part: isEven ? "Hydraulic Pump" : "Main Landing Gear Strut", 
-        partNumber: isEven ? "HP-447" : "MLG-902", 
+        part: `Hydraulic Pump Type ${baseIndex}`, 
+        partNumber: `HP-447-${baseIndex}`, 
         qty: isEven ? 1 : 2, 
-        status: isThird ? "Received" : "Awaiting",
+        status: status1,
         fulfillmentMethod: isEven ? "Drop Ship" : "On Aircraft",
-        eta: isThird ? undefined : "2026-03-12"
+        eta: getETA(status1, baseIndex)
       },
       { 
         aircraftId: wp.aircraft.id, 
         workPackageId: wp.id, 
-        part: isEven ? "Cabin Air Filter" : "Engine Cowling", 
-        partNumber: isEven ? "CAF-220" : "EC-115", 
+        part: `Cabin Air Filter Type ${baseIndex + 1}`, 
+        partNumber: `CAF-220-${baseIndex + 1}`, 
         qty: isEven ? 4 : 1, 
-        status: isEven ? "Received" : "Awaiting",
+        status: status2,
         fulfillmentMethod: isThird ? "Send from Customer" : "Drop Ship",
-        eta: isEven ? undefined : "2026-03-15"
+        eta: getETA(status2, baseIndex + 1)
       }
     ];
   }),
@@ -337,7 +354,7 @@ export const MOCK_DATA = {
   activityFeed: [] as ActivityEvent[],
   invoices: [
     { id: "INV-1099", aircraftId: "GA-804", title: "Monthly Maintenance", amount: 42000000, status: "Pending Approval", isOverdue: true, dueDate: "2026-03-10", laborAmount: 30000000, materialAmount: 10000000, nrAmount: 2000000 },
-    { id: "INV-ANA-045", aircraftId: "GA-804", title: "C-Check", amount: 80000000, status: "Pending Approval", dueDate: "2026-03-30", laborAmount: 50000000, materialAmount: 25000000, nrAmount: 5000000 },
+    { id: "INV-ANA-045", aircraftId: "GA-804", title: "C-Check", amount: 80000000, status: "Challenged", dueDate: "2026-03-30", laborAmount: 50000000, materialAmount: 25000000, nrAmount: 5000000, customerNote: "Pricing issue on line 4", uploadedFile: "challenge.pdf" },
     { id: "INV-ANA-049", aircraftId: "GA-805", title: "A-Check", amount: 40000000, status: "Approved", dueDate: "2026-03-05", laborAmount: 25000000, materialAmount: 10000000, nrAmount: 5000000 },
     { id: "INV-PCH-046", aircraftId: "NA-304", title: "D-Check", amount: 150000000, status: "Challenged", dueDate: "2026-03-25", laborAmount: 90000000, materialAmount: 50000000, nrAmount: 10000000, customerNote: "Discrepancy in labor hours for task TSK-02. Please review.", uploadedFile: "challenge-details.xlsx" },
     { id: "INV-PCH-050", aircraftId: "NA-305", title: "C-Check", amount: 60000000, status: "Pending Approval", isOverdue: true, dueDate: "2026-03-15", laborAmount: 40000000, materialAmount: 15000000, nrAmount: 5000000 },
@@ -345,11 +362,11 @@ export const MOCK_DATA = {
     { id: "INV-SKY-051", aircraftId: "HA-702", title: "C-Check", amount: 75000000, status: "Approved", dueDate: "2026-03-01", laborAmount: 45000000, materialAmount: 25000000, nrAmount: 5000000 }
   ] as Invoice[],
   customerInventory: [
-    { customer: "Global Airways", warehouse: "Naha", part: "Hydraulic Pump", partNumber: "HP-44721", stockLevel: 2, threshold: 3, expiryDate: "2026-05-15", reservedAircraft: "GA-804" },
-    { customer: "Global Airways", warehouse: "Haneda", part: "Wiring Harness", partNumber: "WH-221", stockLevel: 5, threshold: 5, expiryDate: "2028-11-20", reservedAircraft: "GA-805" },
-    { customer: "Nova Airlines", warehouse: "Osaka", part: "Cabin Filter", partNumber: "CAF-2201", stockLevel: 10, threshold: 15, expiryDate: "2026-04-01", reservedAircraft: "NA-304" },
-    { customer: "Nova Airlines", warehouse: "Kansai", part: "Avionics Display", partNumber: "AD-554", stockLevel: 1, threshold: 2, expiryDate: "2027-08-10", reservedAircraft: "NA-305" },
-    { customer: "Horizon Air", warehouse: "Haneda", part: "Brake Wear Indicator", partNumber: "BWI-8821", stockLevel: 6, threshold: 4, expiryDate: "2026-03-30", reservedAircraft: "HA-701" },
-    { customer: "Horizon Air", warehouse: "Naha", part: "Cargo Door Seal", partNumber: "CDS-992", stockLevel: 3, threshold: 2, expiryDate: "2029-01-15", reservedAircraft: "HA-702" }
+    { customer: "Global Airways", warehouse: "Facility Alpha", part: "Hydraulic Pump", partNumber: "HP-44721", stockLevel: 2, threshold: 3, expiryDate: "2026-05-15", reservedAircraft: "GA-804" },
+    { customer: "Global Airways", warehouse: "Facility Beta", part: "Wiring Harness", partNumber: "WH-221", stockLevel: 5, threshold: 5, expiryDate: "2028-11-20", reservedAircraft: "GA-805" },
+    { customer: "Nova Airlines", warehouse: "Facility Gamma", part: "Cabin Filter", partNumber: "CAF-2201", stockLevel: 10, threshold: 15, expiryDate: "2026-04-01", reservedAircraft: "NA-304" },
+    { customer: "Nova Airlines", warehouse: "Facility Alpha", part: "Avionics Display", partNumber: "AD-554", stockLevel: 1, threshold: 2, expiryDate: "2027-08-10", reservedAircraft: "NA-305" },
+    { customer: "Horizon Air", warehouse: "Facility Beta", part: "Brake Wear Indicator", partNumber: "BWI-8821", stockLevel: 6, threshold: 4, expiryDate: "2026-03-30", reservedAircraft: "HA-701" },
+    { customer: "Horizon Air", warehouse: "Facility Delta", part: "Cargo Door Seal", partNumber: "CDS-992", stockLevel: 3, threshold: 2, expiryDate: "2029-01-15", reservedAircraft: "HA-702" }
   ]
 };

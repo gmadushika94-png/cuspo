@@ -78,32 +78,27 @@ export default function CustomersOverview() {
       case 'ana':
         return (
           <div className="w-10 h-10 rounded bg-[#1034a6] flex items-center justify-center mr-3 shadow-md">
-            <span className="text-white font-bold text-lg font-heading tracking-widest">ANA</span>
+            <span className="text-white font-bold text-lg font-heading tracking-widest">GA</span>
           </div>
         );
       case 'peach':
         return (
           <div className="w-10 h-10 rounded bg-[#d81e84] flex items-center justify-center mr-3 shadow-md">
-            <span className="text-white font-bold text-sm italic font-heading">Peach</span>
+            <span className="text-white font-bold text-sm italic font-heading">NA</span>
           </div>
         );
       case 'skymark':
         return (
           <div className="w-10 h-10 rounded bg-[#ffe300] flex items-center justify-center mr-3 shadow-md">
-            <div className="w-6 h-6 text-[#002f6c] flex items-center justify-center relative">
-              {/* Star-like shape representation */}
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
+            <div className="w-6 h-6 text-[#002f6c] flex items-center justify-center relative font-bold text-xs italic">
+              HA
             </div>
           </div>
         );
       case 'global_cargo':
         return (
           <div className="w-10 h-10 rounded bg-white flex items-center justify-center mr-3 shadow-md border border-gray-200">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
-              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" />
-            </svg>
+            <span className="text-[#c8102e] font-bold text-sm font-heading">ABC</span>
           </div>
         );
       default:
@@ -120,7 +115,7 @@ export default function CustomersOverview() {
           <CardHeader className="pb-2 border-b border-primary/10">
             <CardTitle className="text-lg font-heading flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
-              MRO Japan - All Customer Summary
+              All Customer Summary
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-4 p-0 overflow-x-auto">
@@ -128,9 +123,9 @@ export default function CustomersOverview() {
               <thead className="text-xs text-muted-foreground uppercase bg-muted/20">
                 <tr>
                   <th className="px-4 py-3 font-medium">Customer</th>
+                  <th className="px-4 py-3 font-medium">Aircrafts</th>
                   <th className="px-4 py-3 font-medium">Work Packages</th>
-                  <th className="px-4 py-3 font-medium">Invoices</th>
-                  <th className="px-4 py-3 font-medium">Aircraft</th>
+                  <th className="px-4 py-3 font-medium">Pending Invoice</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -139,13 +134,14 @@ export default function CustomersOverview() {
                     <td className="px-4 py-4 font-bold text-foreground flex items-center gap-2">
                       <div className="w-6 h-6 flex items-center justify-center shrink-0">
                          {/* small logo version */}
-                         {cust.id === 'ana' && <span className="text-[#1034a6] text-xs font-black tracking-widest">ANA</span>}
-                         {cust.id === 'peach' && <span className="text-[#d81e84] text-xs italic font-bold">Peach</span>}
-                         {cust.id === 'skymark' && <svg viewBox="0 0 24 24" fill="#ffe300" className="w-5 h-5 drop-shadow-sm"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>}
-                         {cust.id === 'global_cargo' && <svg viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" /></svg>}
+                         {cust.id === 'ana' && <span className="text-[#1034a6] text-xs font-black tracking-widest">GA</span>}
+                         {cust.id === 'peach' && <span className="text-[#d81e84] text-xs italic font-bold">NA</span>}
+                         {cust.id === 'skymark' && <span className="text-[#002f6c] bg-[#ffe300] w-5 h-5 flex items-center justify-center rounded-sm text-[10px] italic font-bold">HA</span>}
+                         {cust.id === 'global_cargo' && <span className="text-[#c8102e] border border-gray-200 w-5 h-5 flex items-center justify-center rounded-sm text-[10px] font-bold">ABC</span>}
                       </div>
                       {cust.name}
                     </td>
+                    <td className="px-4 py-4 font-mono">{cust.stats.ac}</td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-base">{cust.stats.wp}</span>
@@ -158,14 +154,13 @@ export default function CustomersOverview() {
                       </div>
                     </td>
                     <td className="px-4 py-4 font-mono text-warning">{cust.stats.invoices}</td>
-                    <td className="px-4 py-4 font-mono">{cust.stats.ac}</td>
                   </tr>
                 ))}
                 <tr className="bg-muted/20 font-bold border-t-2 border-border">
                   <td className="px-4 py-3 pl-12">TOTAL</td>
+                  <td className="px-4 py-3 font-mono">{getTotal('ac')}</td>
                   <td className="px-4 py-3 font-mono">{getTotal('wp')}</td>
                   <td className="px-4 py-3 font-mono text-warning">¥300M</td>
-                  <td className="px-4 py-3 font-mono">{getTotal('ac')}</td>
                 </tr>
               </tbody>
             </table>
@@ -203,25 +198,15 @@ export default function CustomersOverview() {
                           <span className="font-heading font-bold text-lg">{wp.aircraft.registration}</span>
                           <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded">{wp.aircraft.type}</span>
                         </div>
-                        <Badge className={`${getStatusBadgeColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''} shadow-none`}>
+                        <Badge className={`${getStatusBadgeColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''} ${wp.status === 'DELAYED' ? 'animate-pulse' : ''} shadow-none`}>
                           {getStatusLabel(wp.status)}
                         </Badge>
                       </div>
                       
                       <div className="flex flex-col gap-2 mt-2">
-                        <div className="flex justify-between text-sm items-center">
-                          <div>
-                            <span className="font-medium text-foreground">{wp.id}</span>
-                            <span className="text-muted-foreground mx-2">•</span>
-                            <span className="font-medium">{wp.title}</span>
-                            <span className="text-muted-foreground mx-2">•</span>
-                            <span className="text-muted-foreground">{wp.location}</span>
-                          </div>
-                        </div>
-
                         {wp.status === 'DELAYED' ? (
                           <div className="mt-1 flex flex-col gap-1">
-                            <div className="text-lg font-bold text-destructive uppercase tracking-wide">
+                            <div className="text-lg font-bold text-destructive uppercase tracking-wide animate-pulse">
                               {wp.delayDays} DAYS DELAYED
                             </div>
                             <div className="text-sm font-medium text-destructive/80">

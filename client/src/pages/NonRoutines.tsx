@@ -93,8 +93,19 @@ export default function NonRoutines() {
         baseNrs = baseNrs.filter(nr => nr.workPackageId === `AeroBase-${wpFilter}` || nr.workPackageId === wpFilter);
       }
       
+      // If we came from the dashboard lobby (Open NRs), we apply the execution status filter but we DO NOT restrict by showPendingOnly.
+      const isLobby = searchParams.get('lobby') === 'true';
+      
       if (statusFilter) {
-        baseNrs = baseNrs.filter(nr => nr.executionStatus === statusFilter);
+        if (statusFilter === 'Open') {
+           // Dashboard Open NRs logic: Execution status NOT Closed
+           baseNrs = baseNrs.filter(nr => nr.executionStatus !== 'Closed');
+           if (isLobby) {
+             setShowPendingOnly(false);
+           }
+        } else {
+          baseNrs = baseNrs.filter(nr => nr.executionStatus === statusFilter);
+        }
       }
       
       // Customer specific: Only show MRO Approved
@@ -114,7 +125,7 @@ export default function NonRoutines() {
     }
     
     setNrs(baseNrs);
-  }, [ctx?.activeCustomer, ctx?.userRole, wpFilter, nrFilter]);
+  }, [ctx?.activeCustomer, ctx?.userRole, wpFilter, nrFilter, statusFilter, searchParams.get('lobby')]);
 
   const toggleSort = (field: string) => {
     if (sortField === field) {
@@ -128,7 +139,7 @@ export default function NonRoutines() {
   const processedNrs = useMemo(() => {
     let result = [...nrs];
     
-    // Show Pending Approvals Only
+    // Show Pending Approvals Only - when toggle is enabled, we completely ignore executionStatus filters and just show pending approval items
     if (showPendingOnly) {
       if (ctx?.userRole === 'MRO Admin') {
         result = result.filter(nr => nr.mroApprovalStatus === 'Pending' || nr.customerApprovalStatus === 'Pending' || (!nr.mroApprovalStatus && !nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));

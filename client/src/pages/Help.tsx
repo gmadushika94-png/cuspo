@@ -46,7 +46,7 @@ const HELP_TOPICS = [
       <div className="space-y-2 text-sm text-muted-foreground">
         <div className="flex items-center gap-3"><span className="px-2 py-1 rounded bg-[#28a745] text-white text-xs font-bold">ON TRACK</span> Normal progression.</div>
         <div className="flex items-center gap-3"><span className="px-2 py-1 rounded bg-[#007bff] text-white text-xs font-bold">IN WORK</span> Active maintenance.</div>
-        <div className="flex items-center gap-3"><span className="px-2 py-1 rounded bg-[#ffc107] text-black text-xs font-bold">DELAYED</span> Falling behind schedule.</div>
+        <div className="flex items-center gap-3"><span className="px-2 py-1 rounded bg-[#ffc107] text-black text-xs font-bold animate-pulse">DELAYED</span> Falling behind schedule.</div>
         <div className="flex items-center gap-3"><span className="px-2 py-1 rounded bg-[#dc3545] text-white text-xs font-bold">CRITICAL</span> Requires immediate attention.</div>
         <div className="flex items-center gap-3"><span className="px-2 py-1 rounded bg-[#721c24] text-[#ff4757] font-bold text-xs border border-[#721c24] animate-pulse">AOG</span> Aircraft On Ground (Pulsing).</div>
       </div>
