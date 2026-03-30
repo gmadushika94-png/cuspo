@@ -76,13 +76,13 @@ export default function NonRoutines() {
       if (ctx?.userRole === 'Customer' || (ctx?.userRole === 'MRO Admin' && ctx?.activeCustomer)) {
         const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
           if (ctx?.userRole === 'MRO Admin') {
-            if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
-            if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
-            if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+            if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'Global Airways';
+            if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Nova Airlines';
+            if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Horizon Air';
             if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'AeroBase Cargo';
             return false;
           }
-          return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
+          return wp.aircraft.operator === 'Global Airways'; // Default for Customer role
         });
         const activeWPIds = activeWPs.map(wp => wp.id);
         baseNrs = baseNrs.filter(nr => activeWPIds.includes(nr.workPackageId.replace('AeroBase-', '')));
@@ -131,9 +131,9 @@ export default function NonRoutines() {
     // Show Pending Approvals Only
     if (showPendingOnly) {
       if (ctx?.userRole === 'MRO Admin') {
-        result = result.filter(nr => nr.mroApprovalStatus === 'Pending' || nr.customerApprovalStatus === 'Pending');
+        result = result.filter(nr => nr.mroApprovalStatus === 'Pending' || nr.customerApprovalStatus === 'Pending' || (!nr.mroApprovalStatus && !nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));
       } else {
-        result = result.filter(nr => nr.customerApprovalStatus === 'Pending');
+        result = result.filter(nr => nr.customerApprovalStatus === 'Pending' || (!nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));
       }
     }
     

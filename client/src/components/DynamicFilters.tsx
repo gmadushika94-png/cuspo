@@ -77,7 +77,7 @@ export function DynamicFilters({ fields, filters, setFilters }: DynamicFiltersPr
         ))}
 
         <div className="shrink-0 flex items-center gap-2">
-          <Button variant="default" size="sm" className="h-8 text-xs" onClick={applyFilters}>
+          <Button variant="default" size="sm" className="h-8 text-xs bg-success text-success-foreground hover:bg-success/90" onClick={applyFilters}>
             Apply
           </Button>
           <DropdownMenu>

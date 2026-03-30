@@ -73,20 +73,20 @@ export function Header({ title = "MRO Portal" }: { title?: string }) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="font-semibold text-sm ml-2 bg-primary/10 text-primary border-primary/20">
-                Active Customer: {ctx?.activeCustomer === 'ana' ? 'ANA Group' : ctx?.activeCustomer === 'peach' ? 'Peach Aviation' : ctx?.activeCustomer === 'skymark' ? 'Skymark Airlines' : ctx?.activeCustomer === 'global_cargo' ? 'Global Cargo' : ctx?.activeCustomer} <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
+                Active Customer: {ctx?.activeCustomer === 'ana' ? 'Global Airways' : ctx?.activeCustomer === 'peach' ? 'Nova Airlines' : ctx?.activeCustomer === 'skymark' ? 'Horizon Air' : ctx?.activeCustomer === 'global_cargo' ? 'Global Cargo' : ctx?.activeCustomer} <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-72">
               <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('ana')}>
-                <span className="font-semibold">ANA Group</span>
+                <span className="font-semibold">Global Airways</span>
                 <span className="text-xs text-muted-foreground">7 AC</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('peach')}>
-                <span className="font-semibold">Peach Aviation</span>
+                <span className="font-semibold">Nova Airlines</span>
                 <span className="text-xs text-muted-foreground">3 AC</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('skymark')}>
-                <span className="font-semibold">Skymark Airlines</span>
+                <span className="font-semibold">Horizon Air</span>
                 <span className="text-xs text-muted-foreground">2 AC</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('global_cargo')}>

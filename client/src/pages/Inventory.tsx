@@ -14,9 +14,9 @@ export default function Inventory() {
   // Filter inventory based on role and selected customer
   const baseInventory = MOCK_DATA.customerInventory.filter(item => {
     if (ctx?.userRole === 'Customer') return true; 
-    if (ctx?.activeCustomer === 'ana') return item.customer === 'ANA Group';
-    if (ctx?.activeCustomer === 'peach') return item.customer === 'Peach Aviation';
-    if (ctx?.activeCustomer === 'skymark') return item.customer === 'Skymark Airlines';
+    if (ctx?.activeCustomer === 'ana') return item.customer === 'Global Airways';
+    if (ctx?.activeCustomer === 'peach') return item.customer === 'Nova Airlines';
+    if (ctx?.activeCustomer === 'skymark') return item.customer === 'Horizon Air';
     return false;
   });
 
@@ -97,13 +97,22 @@ export default function Inventory() {
   return (
     <AppShell title="Customer Inventory">
       <div className="space-y-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
           <div>
             <h1 className="text-2xl font-heading font-bold flex items-center gap-2">
               <Package className="w-6 h-6 text-primary" /> 
               Customer Materials Inventory
             </h1>
-            <p className="text-muted-foreground mt-1">Parts and materials stored across MRO facilities</p>
+            <p className="text-muted-foreground mt-1 text-sm">Parts and materials stored across MRO facilities</p>
+          </div>
+          <div className="flex items-center gap-4">
+             <Badge variant="secondary" className="font-mono">
+              {processedInventory.length} Records
+            </Badge>
+            <Button variant="outline" size="sm" className="gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export
+            </Button>
           </div>
         </div>
 

@@ -13,13 +13,13 @@ export default function Contracts() {
 
   const activeContracts = MOCK_DATA.contracts.filter(c => {
     if (ctx?.userRole === 'MRO Admin') {
-      if (ctx?.activeCustomer === 'ana') return c.customer === 'ANA Group';
-      if (ctx?.activeCustomer === 'peach') return c.customer === 'Peach Aviation';
-      if (ctx?.activeCustomer === 'skymark') return c.customer === 'Skymark Airlines';
+      if (ctx?.activeCustomer === 'ana') return c.customer === 'Global Airways';
+      if (ctx?.activeCustomer === 'peach') return c.customer === 'Nova Airlines';
+      if (ctx?.activeCustomer === 'skymark') return c.customer === 'Horizon Air';
       if (ctx?.activeCustomer === 'global_cargo') return c.customer === 'AeroBase Cargo';
       return false;
     }
-    return c.customer === 'ANA Group'; // Default customer
+    return c.customer === 'Global Airways'; // Default customer
   });
 
   const getCapColor = (pct: number) => {

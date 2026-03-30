@@ -22,13 +22,13 @@ export default function WorkPackages() {
   
   const baseWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
     if (ctx?.userRole === 'MRO Admin') {
-      if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
-      if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
-      if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+      if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'Global Airways';
+      if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Nova Airlines';
+      if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Horizon Air';
       if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'AeroBase Cargo';
       return false;
     }
-    return wp.aircraft.operator === 'ANA Group';
+    return wp.aircraft.operator === 'Global Airways';
   });
 
   if (id) {

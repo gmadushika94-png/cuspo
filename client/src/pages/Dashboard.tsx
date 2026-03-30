@@ -17,13 +17,13 @@ export default function Dashboard() {
   
   const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
     if (ctx?.userRole === 'MRO Admin') {
-      if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
-      if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
-      if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+      if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'Global Airways';
+      if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Nova Airlines';
+      if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Horizon Air';
       if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'Global Cargo';
       return false;
     }
-    return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
+    return wp.aircraft.operator === 'Global Airways'; // Default for Customer role
   });
 
   const activeWPIds = activeWPs.map(wp => wp.id);
@@ -39,13 +39,13 @@ export default function Dashboard() {
   });
   const contracts = MOCK_DATA.contracts.filter(c => {
     if (ctx?.userRole === 'MRO Admin') {
-      if (ctx?.activeCustomer === 'ana') return c.customer === 'ANA Group';
-      if (ctx?.activeCustomer === 'peach') return c.customer === 'Peach Aviation';
-      if (ctx?.activeCustomer === 'skymark') return c.customer === 'Skymark Airlines';
+      if (ctx?.activeCustomer === 'ana') return c.customer === 'Global Airways';
+      if (ctx?.activeCustomer === 'peach') return c.customer === 'Nova Airlines';
+      if (ctx?.activeCustomer === 'skymark') return c.customer === 'Horizon Air';
       if (ctx?.activeCustomer === 'global_cargo') return c.customer === 'Global Cargo';
       return false;
     }
-    return c.customer === 'ANA Group';
+    return c.customer === 'Global Airways';
   });
   const activityFeed = MOCK_DATA.activityFeed;
 
@@ -135,7 +135,7 @@ export default function Dashboard() {
     <AppShell title="Fleet Maintenance Dashboard">
       
       {/* Measurable KPIs Snapshot */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
         <Link href="/work-packages">
           <Card className="card-technical border-l-4 border-l-primary cursor-pointer hover:bg-muted/5 transition-colors h-full">
             <CardContent className="p-4 flex items-center justify-between">
@@ -180,6 +180,28 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </Link>
+        <Link href="/customer-materials/received">
+          <Card className="card-technical border-l-4 border-l-blue-500 cursor-pointer hover:bg-muted/5 transition-colors h-full">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Material Received</p>
+                <div className="text-xl font-heading font-bold">{customerMaterials.filter(m => m.status === 'Received').length}</div>
+              </div>
+              <Package className="h-6 w-6 text-blue-500 opacity-80" />
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/customer-materials/awaiting">
+          <Card className="card-technical border-l-4 border-l-purple-500 cursor-pointer hover:bg-muted/5 transition-colors h-full">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Material Awaiting</p>
+                <div className="text-xl font-heading font-bold">{customerMaterials.filter(m => m.status === 'Awaiting').length}</div>
+              </div>
+              <Clock className="h-6 w-6 text-purple-500 opacity-80" />
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -189,7 +211,7 @@ export default function Dashboard() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <h2 className="text-lg font-heading font-semibold flex items-center gap-2">
               <Plane className="w-5 h-5 text-primary" />
-              Aircraft in Maintenance
+              Aircrafts
             </h2>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="font-mono">

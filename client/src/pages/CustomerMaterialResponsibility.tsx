@@ -47,9 +47,9 @@ export default function CustomerMaterialResponsibility() {
   let activeWPs = MOCK_DATA.activeWorkPackages;
   if (ctx?.userRole === 'MRO Admin' && ctx.activeCustomer !== 'global_cargo') {
     const customerMap: Record<string, string> = {
-      'ana': 'ANA Group',
-      'peach': 'Peach Aviation',
-      'skymark': 'Skymark Airlines'
+      'ana': 'Global Airways',
+      'peach': 'Nova Airlines',
+      'skymark': 'Horizon Air'
     };
     const cName = customerMap[ctx.activeCustomer || 'ana'];
     activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === cName);
@@ -113,11 +113,20 @@ export default function CustomerMaterialResponsibility() {
           <ArrowLeft className="mr-2 h-4 w-4" /> Back
         </Button>
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
           <h1 className="text-2xl font-heading font-bold flex items-center gap-2">
             <Package className="w-6 h-6 text-primary" />
             Customer Material Responsibility {statusFilter ? `(${statusFilter === 'Awaiting' ? 'Awaiting' : 'Received'})` : ''}
           </h1>
+          <div className="flex items-center gap-4">
+             <Badge variant="secondary" className="font-mono">
+              {processedMaterials.length} Records
+            </Badge>
+            <Button variant="outline" size="sm" className="gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export
+            </Button>
+          </div>
         </div>
 
         <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />

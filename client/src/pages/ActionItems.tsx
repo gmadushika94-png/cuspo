@@ -54,9 +54,9 @@ export default function ActionItems() {
     
     if (ctx?.userRole === 'MRO Admin') {
       const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
-        if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
-        if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
-        if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+        if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'Global Airways';
+        if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Nova Airlines';
+        if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Horizon Air';
         if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'AeroBase Cargo';
         return false;
       });
@@ -64,8 +64,8 @@ export default function ActionItems() {
       return validAircraftIds.includes(item.aircraftId);
     }
     
-    // Customer role: ANA Group default
-    const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'ANA Group');
+    // Customer role: Global Airways default
+    const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'Global Airways');
     const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
     return validAircraftIds.includes(item.aircraftId);
   });
@@ -110,9 +110,9 @@ export default function ActionItems() {
      const roleFilteredDynamicInvoices = dynamicInvoiceItems.filter(item => {
          if (ctx?.userRole === 'MRO Admin') {
             const activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => {
-                if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
-                if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
-                if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
+                if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'Global Airways';
+                if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Nova Airlines';
+                if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Horizon Air';
                 if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'AeroBase Cargo';
                 return false;
             });
@@ -198,7 +198,8 @@ export default function ActionItems() {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'High': return 'bg-destructive text-destructive-foreground';
+      case 'Critical': return 'bg-destructive text-destructive-foreground';
+      case 'High': return 'bg-destructive/90 text-destructive-foreground';
       case 'Medium': return 'bg-warning text-warning-foreground';
       case 'Low': return 'bg-blue-500 text-white';
       default: return 'bg-secondary text-secondary-foreground';
@@ -277,11 +278,11 @@ export default function ActionItems() {
                                 <Button size="sm" variant="outline">Review</Button>
                             </Link>
                             {item.type === 'Overdue Invoice Payment' && (
-                                <Button size="sm" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
+                                <Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
                             )}
                           </div>
                         ) : (
-                          <div className="flex justify-end"><Button size="sm" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>
+                          <div className="flex justify-end"><Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>
                         )}
                       </td>
                     </tr>
