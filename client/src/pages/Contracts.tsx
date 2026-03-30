@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MOCK_DATA } from "@/lib/mockData";
 import { ShieldCheck, FileText, Layers } from "lucide-react";
