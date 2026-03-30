@@ -381,12 +381,12 @@ export const MOCK_DATA = {
       { 
         aircraftId: wp.aircraft.id, 
         workPackageId: wp.id, 
-        part: `Cabin Air Filter Type ${baseIndex + 1}`, 
-        partNumber: `CAF-220-${baseIndex + 1}`, 
+        part: part2.name, 
+        partNumber: `${part2.prefix}-${idx + 1}B`, 
         qty: isEven ? 4 : 1, 
         status: status2,
         fulfillmentMethod: isThird ? "Send from Customer" : "Drop Ship",
-        eta: getETA(status2, baseIndex + 1)
+        eta: getETA(status2, idx + 1)
       }
     ];
   }),
