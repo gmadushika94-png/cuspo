@@ -146,18 +146,9 @@ export default function NonRoutineDetail() {
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="flex gap-4">
-              {isMRO && (
-                <div className="flex flex-col items-end gap-1">
-                  <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Status</span>
-                  {getApprovalBadge(nr.mroApprovalStatus || 'Pending')}
-                </div>
-              )}
               <div className="flex flex-col items-end gap-1">
-                {getApprovalBadge(nr.customerApprovalStatus || 'Pending')}
+                 {getExecutionBadge(nr.executionStatus)}
               </div>
-            </div>
-            <div className="mt-2">
-              {getExecutionBadge(nr.executionStatus)}
             </div>
           </div>
         </div>
@@ -228,29 +219,31 @@ export default function NonRoutineDetail() {
             </Card>
 
             {/* Approval Notes Display moved here */}
-            {(nr.mroApprovalNote || nr.customerApprovalNote) && (
-              <Card className="card-technical bg-muted/10">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <CheckSquare className="w-4 h-4 text-primary" /> Approval Notes
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {isMRO && nr.mroApprovalNote && (
-                    <div>
-                      <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Approval/Rejection Note</span>
-                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.mroApprovalNote}</p>
+            <Card className="card-technical bg-muted/10">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <CheckSquare className="w-4 h-4 text-primary" /> Approval Status & Notes
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {isMRO && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Approval Status:</span>
+                      {getApprovalBadge(nr.mroApprovalStatus || 'Pending')}
                     </div>
-                  )}
-                  {nr.customerApprovalNote && (
-                    <div>
-                      <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Approval/Rejection Note</span>
-                      <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.customerApprovalNote}</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
+                    {nr.mroApprovalNote && <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.mroApprovalNote}</p>}
+                  </div>
+                )}
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Approval Status:</span>
+                    {getApprovalBadge(nr.customerApprovalStatus || 'Pending')}
+                  </div>
+                  {nr.customerApprovalNote && <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.customerApprovalNote}</p>}
+                </div>
+              </CardContent>
+            </Card>
 
             <Card className="card-technical">
               <CardHeader className="pb-3">
@@ -428,7 +421,7 @@ export default function NonRoutineDetail() {
         </div>
 
         {/* Action Buttons */}
-        {((isMRO && nr.mroApprovalStatus === 'Pending') || (!isMRO && nr.customerApprovalStatus === 'Pending' && nr.mroApprovalStatus === 'Approved')) && (
+        {((isMRO && (nr.mroApprovalStatus === 'Pending' || nr.mroApprovalStatus === undefined)) || (!isMRO && (nr.customerApprovalStatus === 'Pending' || nr.customerApprovalStatus === undefined) && nr.mroApprovalStatus === 'Approved')) && (
           <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
             <div className="flex justify-end gap-4">
               <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => openModal('Reject')}>

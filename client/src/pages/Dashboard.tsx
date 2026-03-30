@@ -249,7 +249,7 @@ export default function Dashboard() {
                            <div className="flex items-center gap-2">
                              <span className="font-heading font-bold text-xl">{aircraftId}</span>
                              <span className="text-sm font-medium text-muted-foreground">({aircraft.operator} - {aircraft.type})</span>
-                             <Badge className={`ml-2 shadow-none font-medium border ${statusInfo.status === 'DELAYED' ? 'bg-destructive/10 text-destructive border-destructive/20 animate-pulse' : 'bg-success/10 text-success border-success/20'}`}>
+                             <Badge className={`ml-2 shadow-none font-bold border ${statusInfo.status === 'DELAYED' ? 'bg-destructive text-white border-destructive animate-pulse' : 'bg-success/10 text-success border-success/20'}`}>
                                {statusInfo.status}
                              </Badge>
                            </div>

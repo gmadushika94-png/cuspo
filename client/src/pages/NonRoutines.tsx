@@ -146,6 +146,14 @@ export default function NonRoutines() {
       } else {
         result = result.filter(nr => nr.customerApprovalStatus === 'Pending' || (!nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));
       }
+    } else {
+      // When toggle is OFF, show ONLY items that have Approved or Not Required in either status
+      result = result.filter(nr => 
+        nr.mroApprovalStatus === 'Approved' || 
+        nr.mroApprovalStatus === 'Not Required' || 
+        nr.customerApprovalStatus === 'Approved' || 
+        nr.customerApprovalStatus === 'Not Required'
+      );
     }
     
     // Search across specific columns

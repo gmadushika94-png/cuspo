@@ -287,16 +287,69 @@ export const MOCK_DATA = {
     }
   ] as Contract[],
   nonRoutines: generatedWPs.flatMap(wp => [
-    { id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: "Skin Corrosion", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2024-10-30", executionStatus: "In Work", approvalStatus: "Approved", approvalType: "Quantity Cap Exceeded", raisedDate: "2024-10-28", aircraftId: wp.aircraft.id, estimatedLaborImpact: 2 },
-    { id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2024-10-30", executionStatus: "Open", approvalStatus: "Pending", approvalType: "Material Cap Exceedance", raisedDate: "2024-10-29", aircraftId: wp.aircraft.id, estimatedLaborImpact: 3 }
+    { 
+      id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: "Skin Corrosion", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "In Work", approvalStatus: "Approved", mroApprovalStatus: "Approved", customerApprovalStatus: "Approved", approvalType: "Quantity Cap Exceeded", raisedDate: "2026-03-01", aircraftId: wp.aircraft.id, estimatedLaborImpact: 2,
+      partsDetails: [
+        { name: "Aluminium Sheet 2mm", number: "AL-2MM-SHT", qty: 2, cost: 45000 },
+        { name: "Rivet Set", number: "RVT-ST-100", qty: 1, cost: 15000 }
+      ],
+      laborDetails: [
+        { skill: "Sheet Metal Worker", hours: 4, rate: 8500 },
+        { skill: "Inspector", hours: 1, rate: 11000 }
+      ],
+      customerPartsDetails: [
+        { name: "Specialized Primer", number: "PRM-SP-01" }
+      ]
+    },
+    { 
+      id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "Open", approvalStatus: "Pending", mroApprovalStatus: "Pending", customerApprovalStatus: "Pending", approvalType: "Material Cap Exceedance", raisedDate: "2026-03-05", aircraftId: wp.aircraft.id, estimatedLaborImpact: 3,
+      partsDetails: [
+        { name: "Wiring Harness Segment", number: "WH-SEG-44", qty: 1, cost: 25000 },
+        { name: "Connector Pin Set", number: "CONN-PIN-20", qty: 2, cost: 4000 }
+      ],
+      laborDetails: [
+        { skill: "Avionics Technician", hours: 3, rate: 9500 }
+      ],
+      customerPartsDetails: []
+    }
   ]) as NonRoutine[],
-  actionItems: generatedWPs.flatMap(wp => [
-    { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },
-    { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
-  ]) as any[],
+  actionItems: generatedWPs.flatMap((wp, idx) => {
+    const items: any[] = [
+      { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },
+      { id: `ACT-${wp.id}-2`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-11", priority: "Medium", status: "Pending", relatedItemId: `NR-${wp.id}-1` }
+    ];
+    
+    // Add specific material/inventory action items to the first few WPs to make them visible
+    if (idx === 0) {
+      items.push({ id: `ACT-${wp.id}-3`, type: "Provide part ETA passed", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-09", priority: "Critical", status: "Pending", relatedItemId: "Hydraulic Pump Assembly" });
+    }
+    if (idx === 1) {
+      items.push({ id: `ACT-${wp.id}-4`, type: "Restock part", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-12", priority: "Medium", status: "Pending", relatedItemId: "Brake Wear Indicator low stock" });
+      items.push({ id: `ACT-${wp.id}-5`, type: "Restock part", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-15", priority: "Medium", status: "Pending", relatedItemId: "Wiring Harness expired" });
+    }
+    
+    return items;
+  }) as any[],
   customerMaterials: generatedWPs.flatMap((wp, idx) => {
     // Generate unique parts across records to satisfy requirement
-    const baseIndex = idx * 2;
+    const PART_NAMES = [
+      { name: "Hydraulic Pump Assembly", prefix: "HP-447" },
+      { name: "Main Landing Gear Strut", prefix: "MLG-110" },
+      { name: "Avionics Display Unit", prefix: "ADU-550" },
+      { name: "APU Generator", prefix: "APU-992" },
+      { name: "Cabin Pressure Controller", prefix: "CPC-112" },
+      { name: "Engine Fuel Control", prefix: "EFC-880" },
+      { name: "Leading Edge Flap Actuator", prefix: "LEF-334" },
+      { name: "Brake Assembly", prefix: "BRK-771" },
+      { name: "Cargo Door Actuator", prefix: "CDA-505" },
+      { name: "Weather Radar Antenna", prefix: "WRA-202" },
+      { name: "Flight Data Recorder", prefix: "FDR-440" },
+      { name: "Thrust Reverser Cowl", prefix: "TRC-890" }
+    ];
+    
+    const part1 = PART_NAMES[(idx * 2) % PART_NAMES.length];
+    const part2 = PART_NAMES[(idx * 2 + 1) % PART_NAMES.length];
+    
     const isEven = idx % 2 === 0;
     const isThird = idx % 3 === 0;
     
@@ -318,12 +371,12 @@ export const MOCK_DATA = {
       { 
         aircraftId: wp.aircraft.id, 
         workPackageId: wp.id, 
-        part: `Hydraulic Pump Type ${baseIndex}`, 
-        partNumber: `HP-447-${baseIndex}`, 
+        part: part1.name, 
+        partNumber: `${part1.prefix}-${idx + 1}A`, 
         qty: isEven ? 1 : 2, 
         status: status1,
         fulfillmentMethod: isEven ? "Drop Ship" : "On Aircraft",
-        eta: getETA(status1, baseIndex)
+        eta: getETA(status1, idx)
       },
       { 
         aircraftId: wp.aircraft.id, 
