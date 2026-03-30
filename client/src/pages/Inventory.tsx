@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { MOCK_DATA } from "@/lib/mockData";
 import { AppContext } from "@/App";
 import { useContext, useState, useMemo } from "react";
