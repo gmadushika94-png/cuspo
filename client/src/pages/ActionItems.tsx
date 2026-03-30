@@ -297,9 +297,6 @@ export default function ActionItems() {
                             <Link href={`/invoices?id=${item.relatedItemId}`}>
                                 <Button size="sm" variant="outline">Review</Button>
                             </Link>
-                            {item.type === 'Overdue Invoice Payment' && (
-                                <Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
-                            )}
                           </div>
                         ) : (
                           <div className="flex justify-end"><Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>

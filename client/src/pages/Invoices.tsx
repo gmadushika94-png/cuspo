@@ -76,10 +76,13 @@ export default function Invoices() {
   };
 
   const handleMarkAsPaid = (id: string) => {
-    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'Approved' } : inv));
+    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'Approved', isOverdue: false } : inv));
     // Persist to MOCK_DATA for mockup navigation
     const invIndex = MOCK_DATA.invoices.findIndex(inv => inv.id === id);
-    if (invIndex >= 0) MOCK_DATA.invoices[invIndex].status = 'Approved';
+    if (invIndex >= 0) {
+        MOCK_DATA.invoices[invIndex].status = 'Approved';
+        MOCK_DATA.invoices[invIndex].isOverdue = false;
+    }
   };
 
   const openChallengeModal = (id: string) => {
@@ -251,7 +254,12 @@ export default function Invoices() {
                         </Button>
                       </>
                     )}
-                    {ctx?.userRole === 'MRO Admin' && inv.status !== 'Approved' && (
+                    {ctx?.userRole === 'Customer' && (inv.status === 'Approved' || inv.status === 'Challenged') && (
+                        <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openChallengeModal(inv.id)}>
+                          <AlertCircle className="w-4 h-4" /> Challenge
+                        </Button>
+                    )}
+                    {ctx?.userRole === 'MRO Admin' && (
                         <Button className="gap-2 bg-success hover:bg-success/90 text-success-foreground" onClick={() => handleMarkAsPaid(inv.id)}>
                           <CheckCircle2 className="w-4 h-4" /> Mark As Paid
                         </Button>

@@ -174,7 +174,7 @@ export default function Dashboard() {
             <CardContent className="p-4 flex items-center justify-between">
               <div>
                 <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Pending Actions</p>
-                <div className="text-xl font-heading font-bold">{MOCK_DATA.actionItems.filter(act => activeWPIds.includes(act.workPackageId) && act.status === 'Pending').length}</div>
+                <div className="text-xl font-heading font-bold">{pendingActionItems.length}</div>
               </div>
               <ClipboardCheck className="h-6 w-6 text-success opacity-80" />
             </CardContent>

@@ -440,7 +440,7 @@ export default function NonRoutines() {
                             </>
                           )}
                           
-                          {ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Pending' && nr.mroApprovalStatus === 'Approved' && (
+                          {ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Pending' && (!nr.mroApprovalStatus || nr.mroApprovalStatus === 'Approved') && (
                              <>
                               <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
                                 <XCircle className="w-4 h-4" />
