@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -28,6 +28,7 @@ export const AppContext = createContext<{
 function Router() {
   const [userRole, setUserRole] = useState(localStorage.getItem('userRole'));
   const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('activeCustomer') || 'ana');
+  const [, setLocation] = useLocation();
 
   const login = (role: string, customer?: string) => {
     localStorage.setItem('userRole', role);
@@ -39,11 +40,18 @@ function Router() {
       setActiveCustomer('ana');
     }
     setUserRole(role);
+    
+    if (role === 'MRO Admin') {
+      setLocation('/customers');
+    } else {
+      setLocation('/');
+    }
   };
 
   const logout = () => {
     localStorage.removeItem('userRole');
     setUserRole(null);
+    setLocation('/');
   };
 
   useEffect(() => {
