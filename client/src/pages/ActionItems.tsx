@@ -258,9 +258,11 @@ export default function ActionItems() {
                   return (
                     <tr key={item.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
                       <td className="px-4 py-4 font-medium">
-                        {item.type} 
-                        {item.relatedItemId && !item.type.includes('part') ? ` - ${item.relatedItemId}` : ''}
-                        {item.type.includes('part') && item.relatedItemId ? `: ${item.relatedItemId}` : ''}
+                        {item.type === 'Provide part ETA passed' ? `ETA passed: ${item.relatedItemId}` :
+                         item.type === 'Restock part' ? (item.relatedItemId || '') :
+                         <>{item.type} 
+                         {item.relatedItemId && !item.type.includes('part') ? ` - ${item.relatedItemId}` : ''}
+                         {item.type.includes('part') && item.relatedItemId ? `: ${item.relatedItemId}` : ''}</>}
                       </td>
                       <td className="px-4 py-4">
                         <Badge className={`${getPriorityColor(item.priority)} border-transparent hover:${getPriorityColor(item.priority)}`}>
