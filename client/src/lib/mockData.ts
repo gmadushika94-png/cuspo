@@ -41,7 +41,8 @@ export interface Invoice {
   aircraftId: string;
   title: string;
   amount: number;
-  status: 'PENDING APPROVAL' | 'PAID' | 'OVERDUE' | 'CHALLENGED';
+  status: 'Pending Approval' | 'Approved' | 'Challenged';
+  isOverdue?: boolean;
   dueDate: string;
   laborAmount: number;
   materialAmount: number;
@@ -184,14 +185,17 @@ export const ALL_CUSTOMERS = [
   }
 ];
 
-const generateWP = (id: string, operator: string, reg: string, type: string, status: any, title: string, progress: number, daysRemaining: number, delayDays: number = 0, delayCause: string = '') => ({
-  id, title, aircraft: { id: reg, registration: reg, type, operator },
-  status, progress, startDate: "2024-02-10", plannedEndDate: "Mar " + (10 + daysRemaining), location: ["Naha", "Haneda", "Narita", "Osaka"][Math.floor(Math.random() * 4)],
-  type: title, aog: status === 'DELAYED', delayDays: status === 'DELAYED' ? delayDays : undefined, delayCause: status === 'DELAYED' ? delayCause : undefined, daysRemaining,
-  contractReference: `${operator === 'ANA Group' ? 'ANA-Q1-2026' : operator === 'Peach Aviation' ? 'Peach-DCheck' : operator === 'Skymark Airlines' ? 'Skymark-AChk' : 'JAL-Q1-2026'} (${title})`,
-  tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: 20 + (progress % 10) },
-  nrStats: { total: 20 + (progress % 10), completed: Math.floor((20 + (progress % 10)) * (progress/100)) }
-});
+const generateWP = (id: string, operator: string, reg: string, type: string, status: any, title: string, progress: number, daysRemaining: number, delayDays: number = 0, delayCause: string = '') => {
+  const endDateDay = Math.min(28, Math.max(1, 10 + daysRemaining));
+  return {
+    id, title, aircraft: { id: reg, registration: reg, type, operator },
+    status, progress, startDate: "2024-02-10T00:00:00Z", plannedEndDate: `2024-03-${String(endDateDay).padStart(2, '0')}T23:59:59Z`, location: ["Naha", "Haneda", "Narita", "Osaka"][Math.floor(Math.random() * 4)],
+    type: title, aog: status === 'DELAYED', delayDays: status === 'DELAYED' ? delayDays : undefined, delayCause: status === 'DELAYED' ? delayCause : undefined, daysRemaining,
+    contractReference: `${operator === 'ANA Group' ? 'ANA-Q1-2026' : operator === 'Peach Aviation' ? 'Peach-DCheck' : operator === 'Skymark Airlines' ? 'Skymark-AChk' : 'GlobalCargo-Q1-2026'} (${title})`,
+    tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: 20 + (progress % 10) },
+    nrStats: { total: 20 + (progress % 10), completed: Math.floor((20 + (progress % 10)) * (progress/100)) }
+  };
+};
 
 const generatedWPs = [
   // ANA Group (5 aircraft)
@@ -406,13 +410,13 @@ export const MOCK_DATA = {
   ] as Alert[],
   activityFeed: [] as ActivityEvent[],
   invoices: [
-    { id: "INV-1099", aircraftId: "JA804A", title: "Monthly Maintenance", amount: 42000000, status: "OVERDUE", dueDate: "2026-03-10", laborAmount: 30000000, materialAmount: 10000000, nrAmount: 2000000 },
-    { id: "INV-ANA-045", aircraftId: "JA804A", title: "C-Check", amount: 80000000, status: "PENDING APPROVAL", dueDate: "2026-03-30", laborAmount: 50000000, materialAmount: 25000000, nrAmount: 5000000 },
-    { id: "INV-ANA-049", aircraftId: "JA52AN", title: "A-Check", amount: 40000000, status: "PAID", dueDate: "2026-03-05", laborAmount: 25000000, materialAmount: 10000000, nrAmount: 5000000 },
-    { id: "INV-PCH-046", aircraftId: "JA804P", title: "D-Check", amount: 150000000, status: "PENDING APPROVAL", dueDate: "2026-03-25", laborAmount: 90000000, materialAmount: 50000000, nrAmount: 10000000 },
-    { id: "INV-PCH-050", aircraftId: "JA805P", title: "C-Check", amount: 60000000, status: "OVERDUE", dueDate: "2026-03-15", laborAmount: 40000000, materialAmount: 15000000, nrAmount: 5000000 },
-    { id: "INV-SKY-047", aircraftId: "JA01S", title: "A-Check", amount: 35000000, status: "PENDING APPROVAL", dueDate: "2026-04-01", laborAmount: 20000000, materialAmount: 10000000, nrAmount: 5000000 },
-    { id: "INV-SKY-051", aircraftId: "JA02S", title: "C-Check", amount: 75000000, status: "PAID", dueDate: "2026-03-01", laborAmount: 45000000, materialAmount: 25000000, nrAmount: 5000000 }
+    { id: "INV-1099", aircraftId: "JA804A", title: "Monthly Maintenance", amount: 42000000, status: "Pending Approval", isOverdue: true, dueDate: "2026-03-10", laborAmount: 30000000, materialAmount: 10000000, nrAmount: 2000000 },
+    { id: "INV-ANA-045", aircraftId: "JA804A", title: "C-Check", amount: 80000000, status: "Pending Approval", dueDate: "2026-03-30", laborAmount: 50000000, materialAmount: 25000000, nrAmount: 5000000 },
+    { id: "INV-ANA-049", aircraftId: "JA52AN", title: "A-Check", amount: 40000000, status: "Approved", dueDate: "2026-03-05", laborAmount: 25000000, materialAmount: 10000000, nrAmount: 5000000 },
+    { id: "INV-PCH-046", aircraftId: "JA804P", title: "D-Check", amount: 150000000, status: "Challenged", dueDate: "2026-03-25", laborAmount: 90000000, materialAmount: 50000000, nrAmount: 10000000, customerNote: "Discrepancy in labor hours for task TSK-02. Please review.", uploadedFile: "challenge-details.xlsx" },
+    { id: "INV-PCH-050", aircraftId: "JA805P", title: "C-Check", amount: 60000000, status: "Pending Approval", isOverdue: true, dueDate: "2026-03-15", laborAmount: 40000000, materialAmount: 15000000, nrAmount: 5000000 },
+    { id: "INV-SKY-047", aircraftId: "JA01S", title: "A-Check", amount: 35000000, status: "Pending Approval", dueDate: "2026-04-01", laborAmount: 20000000, materialAmount: 10000000, nrAmount: 5000000 },
+    { id: "INV-SKY-051", aircraftId: "JA02S", title: "C-Check", amount: 75000000, status: "Approved", dueDate: "2026-03-01", laborAmount: 45000000, materialAmount: 25000000, nrAmount: 5000000 }
   ] as Invoice[],
   customerInventory: [
     { customer: "ANA Group", warehouse: "Naha", part: "Hydraulic Pump", partNumber: "HP-44721", stockLevel: 2, threshold: 3, expiryDate: "2026-05-15", reservedAircraft: "JA804A" },

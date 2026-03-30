@@ -46,7 +46,7 @@ export default function Invoices() {
       if (ctx?.activeCustomer === 'ana') return inv.id.includes('ANA') || inv.id === 'INV-1099';
       if (ctx?.activeCustomer === 'peach') return inv.id.includes('PCH') || inv.id.includes('PEACH') || false; 
       if (ctx?.activeCustomer === 'skymark') return inv.id.includes('SKY');
-      if (ctx?.activeCustomer === 'jal_cargo') return inv.id.includes('JAL');
+      if (ctx?.activeCustomer === 'global_cargo') return inv.id.includes('JAL');
       return false; 
     }
     return inv.id.includes('ANA') || inv.id === 'INV-1099'; // Default for Customer role
@@ -69,17 +69,17 @@ export default function Invoices() {
   }, [baseInvoices, filters]);
 
   const handleApprove = (id: string) => {
-    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'PAID' } : inv));
+    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'Approved' } : inv));
     // Persist to MOCK_DATA for mockup navigation
     const invIndex = MOCK_DATA.invoices.findIndex(inv => inv.id === id);
-    if (invIndex >= 0) MOCK_DATA.invoices[invIndex].status = 'PAID';
+    if (invIndex >= 0) MOCK_DATA.invoices[invIndex].status = 'Approved';
   };
 
   const handleMarkAsPaid = (id: string) => {
-    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'PAID' } : inv));
+    setInvoicesState(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'Approved' } : inv));
     // Persist to MOCK_DATA for mockup navigation
     const invIndex = MOCK_DATA.invoices.findIndex(inv => inv.id === id);
-    if (invIndex >= 0) MOCK_DATA.invoices[invIndex].status = 'PAID';
+    if (invIndex >= 0) MOCK_DATA.invoices[invIndex].status = 'Approved';
   };
 
   const openChallengeModal = (id: string) => {
@@ -91,7 +91,16 @@ export default function Invoices() {
 
   const submitChallenge = () => {
     if (selectedInvoiceId) {
-      setInvoicesState(prev => prev.map(inv => inv.id === selectedInvoiceId ? { ...inv, status: 'CHALLENGED' as any, customerNote: challengeNote, uploadedFile: challengeFile?.name || undefined } : inv));
+      setInvoicesState(prev => prev.map(inv => inv.id === selectedInvoiceId ? { ...inv, status: 'Challenged' as any, customerNote: challengeNote, uploadedFile: challengeFile?.name || undefined } : inv));
+      
+      // Persist to MOCK_DATA for sync across views
+      const invIndex = MOCK_DATA.invoices.findIndex(inv => inv.id === selectedInvoiceId);
+      if (invIndex >= 0) {
+        MOCK_DATA.invoices[invIndex].status = 'Challenged';
+        MOCK_DATA.invoices[invIndex].customerNote = challengeNote;
+        MOCK_DATA.invoices[invIndex].uploadedFile = challengeFile?.name || undefined;
+      }
+      
       setIsChallengeModalOpen(false);
     }
   };
@@ -109,21 +118,21 @@ export default function Invoices() {
                   <DollarSign className="w-4 h-4" /> Pending Review
                 </span>
                 <span className="text-3xl font-mono font-bold text-destructive">
-                  ¥{(invoices.filter(i => i.status === 'PENDING APPROVAL').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                  ¥{(invoices.filter(i => i.status === 'Pending Approval').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
                 </span>
               </div>
             </CardContent>
           </Card>
-          <Card className={`card-technical border-l-4 border-l-destructive bg-destructive/10 ${invoices.filter(i => i.status === 'OVERDUE').length > 0 ? 'animate-pulse' : ''}`}>
+          <Card className={`card-technical border-l-4 border-l-destructive bg-destructive/10 ${invoices.filter(i => i.isOverdue).length > 0 ? 'animate-pulse' : ''}`}>
             <CardContent className="p-6">
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium text-destructive flex items-center gap-2">
                   <AlertCircle className="w-4 h-4" /> Overdue
                 </span>
                 <span className="text-3xl font-mono font-bold text-destructive">
-                  ¥{(invoices.filter(i => i.status === 'OVERDUE').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                  ¥{(invoices.filter(i => i.isOverdue).reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
                 </span>
-                <span className="text-xs text-destructive/80 mt-1">{invoices.filter(i => i.status === 'OVERDUE').length} Invoices</span>
+                <span className="text-xs text-destructive/80 mt-1">{invoices.filter(i => i.isOverdue).length} Invoices</span>
               </div>
             </CardContent>
           </Card>
@@ -144,9 +153,9 @@ export default function Invoices() {
                   <CheckCircle2 className="w-4 h-4" /> Paid This Month
                 </span>
                 <span className="text-3xl font-mono font-bold text-success">
-                  ¥{(invoices.filter(i => i.status === 'PAID').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                  ¥{(invoices.filter(i => i.status === 'Approved').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
                 </span>
-                <span className="text-xs text-muted-foreground mt-1">{invoices.filter(i => i.status === 'PAID').length} Invoices Paid</span>
+                <span className="text-xs text-muted-foreground mt-1">{invoices.filter(i => i.status === 'Approved').length} Invoices Paid</span>
               </div>
             </CardContent>
           </Card>
@@ -157,32 +166,38 @@ export default function Invoices() {
         <h2 className="text-xl font-heading font-semibold mt-8 mb-4">Invoices</h2>
         <div className="space-y-4">
           {invoices.map((inv) => (
-            <Card key={inv.id} className={`card-technical overflow-hidden border-l-4 ${inv.status === 'PENDING APPROVAL' ? 'border-l-destructive' : inv.status === 'PAID' ? 'border-l-success' : inv.status === 'CHALLENGED' ? 'border-l-warning' : 'border-l-warning'}`}>
+            <Card key={inv.id} className={`card-technical overflow-hidden border-l-4 ${inv.status === 'Pending Approval' ? 'border-l-destructive' : inv.status === 'Approved' ? 'border-l-success' : inv.status === 'Challenged' ? 'border-l-warning' : 'border-l-warning'}`}>
               <CardContent className="p-0">
                 <div className="p-4 border-b border-border/50 bg-muted/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-mono font-bold text-primary text-lg flex items-center gap-2">
-                        {inv.status === 'OVERDUE' && (
+                        {inv.isOverdue && (
                           <div className="w-2 h-2 rounded-full bg-destructive animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]"></div>
                         )}
                         {inv.id}
                       </span>
                       <Badge variant="outline" className={`text-xs uppercase border-transparent ${
-                        inv.status === 'PENDING APPROVAL' ? 'bg-warning/20 text-warning-foreground' : 
-                        inv.status === 'PAID' ? 'bg-success/20 text-success' : 
-                        inv.status === 'CHALLENGED' ? 'bg-orange-500/20 text-orange-500' :
-                        inv.status === 'OVERDUE' ? 'bg-destructive text-destructive-foreground' : 
+                        inv.status === 'Pending Approval' ? 'bg-warning/20 text-warning-foreground' : 
+                        inv.status === 'Approved' ? 'bg-success/20 text-success' : 
+                        inv.status === 'Challenged' ? 'bg-orange-500/20 text-orange-500' :
                         'bg-destructive/20 text-destructive'
                       }`}>
-                        {inv.status === 'PAID' ? 'Approved' : inv.status}
+                        {inv.status}
                       </Badge>
+                      {inv.isOverdue && (
+                        <Badge variant="outline" className="text-xs uppercase bg-destructive/10 text-destructive border-destructive/20 animate-pulse ml-1">
+                          Overdue
+                        </Badge>
+                      )}
                     </div>
                     <div className="text-sm font-medium">{inv.aircraftId} • {inv.title}</div>
                   </div>
                   <div className="text-left md:text-right">
                     <div className="text-2xl font-mono font-bold">¥{(inv.amount).toLocaleString()}</div>
-                    <div className="text-sm text-muted-foreground font-medium">Due: <span className={inv.status === 'OVERDUE' ? 'text-destructive' : ''}>{inv.dueDate}</span></div>
+                    <div className="text-sm text-muted-foreground font-medium flex items-center justify-start md:justify-end gap-2">
+                      Due: <span className={inv.isOverdue ? 'text-destructive font-bold' : ''}>{inv.dueDate}</span>
+                    </div>
                   </div>
                 </div>
                 
@@ -214,7 +229,7 @@ export default function Invoices() {
                     <Button variant="outline" className="gap-2 border-border/50">
                       <Download className="w-4 h-4" /> PDF Summary
                     </Button>
-                    {inv.status === 'PENDING APPROVAL' && ctx?.userRole !== 'MRO Admin' && (
+                    {inv.status === 'Pending Approval' && ctx?.userRole !== 'MRO Admin' && (
                       <>
                         <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openChallengeModal(inv.id)}>
                           <AlertCircle className="w-4 h-4" /> Challenge
@@ -224,7 +239,7 @@ export default function Invoices() {
                         </Button>
                       </>
                     )}
-                    {ctx?.userRole === 'MRO Admin' && inv.status !== 'PAID' && (
+                    {ctx?.userRole === 'MRO Admin' && inv.status !== 'Approved' && (
                         <Button className="gap-2 bg-success hover:bg-success/90 text-success-foreground" onClick={() => handleMarkAsPaid(inv.id)}>
                           <CheckCircle2 className="w-4 h-4" /> Mark As Paid
                         </Button>

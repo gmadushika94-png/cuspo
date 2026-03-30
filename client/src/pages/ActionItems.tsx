@@ -40,8 +40,8 @@ export default function ActionItems() {
     // Ignore invoice action items if the corresponding invoice isn't pending/overdue anymore
     if (item.type.includes('Invoice') && item.relatedItemId) {
       const inv = MOCK_DATA.invoices.find(i => i.id === item.relatedItemId);
-      if (item.type === 'Invoice Pending Approval' && inv?.status !== 'PENDING APPROVAL') return false;
-      if (item.type === 'Overdue Invoice Payment' && inv?.status !== 'OVERDUE') return false;
+      if (item.type === 'Invoice Pending Approval' && inv?.status !== 'Pending Approval') return false;
+      if (item.type === 'Overdue Invoice Payment' && !inv?.isOverdue) return false;
     }
     
     // For Dashboard/WorkPackage linking: URL params support
@@ -71,8 +71,8 @@ export default function ActionItems() {
   });
 
   // Synchronize with global MOCK_DATA to reflect cross-page status changes
-  const pendingInvoices = MOCK_DATA.invoices.filter(inv => inv.status === 'PENDING APPROVAL');
-  const overdueInvoices = MOCK_DATA.invoices.filter(inv => inv.status === 'OVERDUE');
+  const pendingInvoices = MOCK_DATA.invoices.filter(inv => inv.status === 'Pending Approval');
+  const overdueInvoices = MOCK_DATA.invoices.filter(inv => inv.isOverdue);
   
   const dynamicInvoiceItems = useMemo(() => {
       const items: any[] = [];

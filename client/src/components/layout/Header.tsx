@@ -7,7 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Link, useLocation } from "wouter";
 import { AppContext } from "@/App";
 
-export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
+export function Header({ title = "MRO Portal" }: { title?: string }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') || "EN");
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [fontSize, setFontSize] = useState(localStorage.getItem('fontSize') || 'normal');
@@ -59,7 +59,7 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
         <Button variant="ghost" size="icon" className="md:hidden min-w-[48px] min-h-[48px]" aria-label="Menu">
           <Menu className="h-5 w-5" />
         </Button>
-        {location !== '/' && (
+        {(location !== '/' || new URLSearchParams(window.location.search).get('from') === 'customers') && (
           <Button variant="ghost" size="sm" onClick={() => window.history.back()} className="text-muted-foreground hover:text-foreground hidden lg:flex mr-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-1"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             Back
@@ -69,11 +69,11 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
       </div>
       
       <div className="hidden lg:flex items-center gap-1 mx-4">
-        {ctx?.userRole === 'MRO Admin' && (
+        {ctx?.userRole === 'MRO Admin' && location !== '/customers' && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="font-semibold text-sm ml-2 bg-primary/10 text-primary border-primary/20">
-                Active Customer: {ctx?.activeCustomer === 'ana' ? 'ANA Group' : ctx?.activeCustomer === 'peach' ? 'Peach Aviation' : ctx?.activeCustomer === 'skymark' ? 'Skymark Airlines' : ctx?.activeCustomer === 'jal_cargo' ? 'JAL Cargo' : ctx?.activeCustomer} <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
+                Active Customer: {ctx?.activeCustomer === 'ana' ? 'ANA Group' : ctx?.activeCustomer === 'peach' ? 'Peach Aviation' : ctx?.activeCustomer === 'skymark' ? 'Skymark Airlines' : ctx?.activeCustomer === 'global_cargo' ? 'Global Cargo' : ctx?.activeCustomer} <ChevronDown className="w-3 h-3 ml-2 opacity-70" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-72">
@@ -89,8 +89,8 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
                 <span className="font-semibold">Skymark Airlines</span>
                 <span className="text-xs text-muted-foreground">2 AC</span>
               </DropdownMenuItem>
-              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('jal_cargo')}>
-                <span className="font-semibold">JAL Cargo</span>
+              <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('global_cargo')}>
+                <span className="font-semibold">Global Cargo</span>
                 <span className="text-xs text-muted-foreground">2 AC</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="flex justify-between" onClick={() => ctx?.setActiveCustomer('zipair')}>
@@ -130,9 +130,6 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button variant="ghost" size="sm" onClick={ctx?.logout} className="text-muted-foreground hover:text-foreground hidden md:flex">
-          <LogOut className="w-4 h-4 mr-2" /> Logout
-        </Button>
         <div className="relative hidden xl:block">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input 
@@ -143,6 +140,11 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
           />
         </div>
         
+        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary transition-colors hover:shadow-[0_0_10px_rgba(200,16,46,0.3)] min-w-[48px] min-h-[48px]" aria-label="Notifications">
+          <Bell className="h-5 w-5" />
+          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary border border-background shadow-[0_0_8px_rgba(200,16,46,0.8)]"></span>
+        </Button>
+        
         <Button 
           variant="outline" 
           size="sm" 
@@ -152,11 +154,6 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
         >
           <Globe className="h-4 w-4" />
           <span>{lang}</span>
-        </Button>
-
-        <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary transition-colors hover:shadow-[0_0_10px_rgba(200,16,46,0.3)] min-w-[48px] min-h-[48px]" aria-label="Notifications">
-          <Bell className="h-5 w-5" />
-          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary border border-background shadow-[0_0_8px_rgba(200,16,46,0.8)]"></span>
         </Button>
 
         <Popover>
@@ -260,6 +257,9 @@ export function Header({ title = "JAL MRO Portal" }: { title?: string }) {
             </div>
           </PopoverContent>
         </Popover>
+        <Button variant="ghost" size="sm" onClick={ctx?.logout} className="text-muted-foreground hover:text-foreground hidden md:flex min-w-[48px] min-h-[48px]">
+          <LogOut className="w-4 h-4" /> 
+        </Button>
       </div>
     </header>
   );

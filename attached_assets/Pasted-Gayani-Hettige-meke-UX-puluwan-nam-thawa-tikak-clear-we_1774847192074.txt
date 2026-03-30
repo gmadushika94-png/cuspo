@@ -1,0 +1,43 @@
+Gayani Hettige
+meke UX puluwan nam thawa tikak clear wenna hadamuda. man NAthange feedback anthima tika hadana gaman. ada hawas weddi publish karannam. man samahara dewal pennana widi hodai kiyala hithuna widihata…
+UI/UX changes
+ 
+1. Design System & Scope
+Update entire portal using Web Awesome component library
+Convert portal into a generic platform with common data (not limited to JAL customers)
+2. Customer Filtering
+Add “All” option in the customer dropdown (along with individual customers)
+Ensure filter applies across all pages
+When navigating via dashboard cards → dropdown should update dynamically
+ 3. Header & Navigation Improvements
+Reorder header icons:
+Notifications → Language → Settings → Logout
+4. Dashboard Updates
+Remove:
+“6 Aircraft in Maintenance”
+“2 Critical Alerts”
+Keep and show inside:
+JAL MRO Facilities: Naha, Haneda, Narita, Osaka
+Move Customer Material Responsibility (2 cards) next to top card section
+5. Tables & Data Handling
+Add column sorting for Aircraft in Maintenance tables
+Show record count at top of all tables
+Use table view instead of card view in “View All Invoices”
+Add export option (icon-based) in list/table views
+ 6. Invoicing Improvements
+Remove “Action Required” label if no pending invoices
+ 7. Work Packages Page
+Fix date format:
+Change: 2024-02-10 to Mar 15
+To: 2024-02-10 to 2024-03-10
+Use UTC format consistently
+8. Non-Routines Page
+Move “Show Pending Approvals Only” toggle into filter section
+9. Global Improvements
+Apply UTC time format across entire portal
+ 
+Do following changes and enhance existing MRO customer portal using the Web Awesome component library. The portal should follow a clean, modern, and scalable design system. Convert the portal into a generic multi-customer platform instead of being specific to a single customer (e.g., JAL), supporting dynamic customer filtering with an ‘All’ option.
+Ensure consistent UX patterns across all pages, including sortable tables, record counts, and export functionality using icon-based actions. Replace card-heavy views with structured table layouts where appropriate (e.g., invoicing). Apply UTC-based date and time formatting throughout the system.
+Improve dashboard clarity by simplifying metrics, restructuring card layouts, and ensuring contextual navigation updates filters dynamically. Align header actions in a logical order (Notifications, Language, Settings, Logout). Consolidate filters and toggles into unified filter sections across pages.
+Overall, focus on usability, scalability, consistency, and enterprise-grade UX aligned with modern component-driven design systems
+ 

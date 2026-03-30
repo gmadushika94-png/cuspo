@@ -20,7 +20,7 @@ export default function Dashboard() {
       if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
       if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
       if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
-      if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+      if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'Global Cargo';
       return false;
     }
     return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
@@ -29,11 +29,11 @@ export default function Dashboard() {
   const activeWPIds = activeWPs.map(wp => wp.id);
   
   const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => 
-    nr.approvalStatus === 'Pending' && activeWPIds.includes(nr.workPackageId.replace('JAL-', ''))
+    nr.approvalStatus === 'Pending' && activeWPIds.includes(nr.workPackageId.replace('GC-', ''))
   );
   const criticalAlerts = MOCK_DATA.alerts.filter(alert => {
     if (alert.workPackageId) {
-      return activeWPIds.includes(alert.workPackageId.replace('JAL-', ''));
+      return activeWPIds.includes(alert.workPackageId.replace('GC-', ''));
     }
     return false;
   });
@@ -42,7 +42,7 @@ export default function Dashboard() {
       if (ctx?.activeCustomer === 'ana') return c.customer === 'ANA Group';
       if (ctx?.activeCustomer === 'peach') return c.customer === 'Peach Aviation';
       if (ctx?.activeCustomer === 'skymark') return c.customer === 'Skymark Airlines';
-      if (ctx?.activeCustomer === 'jal_cargo') return c.customer === 'JAL Cargo';
+      if (ctx?.activeCustomer === 'global_cargo') return c.customer === 'Global Cargo';
       return false;
     }
     return c.customer === 'ANA Group';
@@ -72,7 +72,7 @@ export default function Dashboard() {
   const snapshot = {
     wpsInMaintenance: activeWPs.length,
     wpsDelayed: activeWPs.filter(wp => wp.status === 'DELAYED').length,
-    openNRs: MOCK_DATA.nonRoutines.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')) && nr.executionStatus !== 'Closed').length,
+    openNRs: MOCK_DATA.nonRoutines.filter(nr => activeWPIds.includes(nr.workPackageId.replace('GC-', '')) && nr.executionStatus !== 'Closed').length,
     pendingApprovals: pendingActionItems.length
   };
 
@@ -138,8 +138,8 @@ export default function Dashboard() {
       <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
         <div className="z-10">
-          <h3 className="font-heading font-bold text-lg text-white">{activeWPs.length} Aircraft in Maintenance | {criticalAlerts.length} Critical Alerts</h3>
-          <p className="text-sm text-white/70">JAL MRO Facilities: Naha, Haneda, Narita, Osaka</p>
+          <h3 className="font-heading font-bold text-lg text-white">MRO Facilities</h3>
+          <p className="text-sm text-white/70">Naha, Haneda, Narita, Osaka</p>
         </div>
       </div>
 
@@ -189,6 +189,39 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </Link>
+      </div>
+
+      {/* Customer Material Responsibility Section (Moved up) */}
+      <div className="mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+           <Link href="/customer-materials/received">
+             <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-success">
+               <CardContent className="p-6 flex items-center justify-between">
+                 <div className="flex flex-col">
+                   <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Received</span>
+                   <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Received').length}</span>
+                 </div>
+                 <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success">
+                   <Package className="w-6 h-6" />
+                 </div>
+               </CardContent>
+             </Card>
+           </Link>
+           
+           <Link href="/customer-materials/awaiting">
+             <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-warning">
+               <CardContent className="p-6 flex items-center justify-between">
+                 <div className="flex flex-col">
+                   <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Awaiting</span>
+                   <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Awaiting').length}</span>
+                 </div>
+                 <div className="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning">
+                   <Clock className="w-6 h-6" />
+                 </div>
+               </CardContent>
+             </Card>
+           </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -457,43 +490,6 @@ export default function Dashboard() {
               );
             })}
           </div>
-
-          {/* Customer Material Responsibility Section (New Dashboard Section) */}
-          <div className="mt-8">
-            <h2 className="text-lg font-heading font-semibold flex items-center gap-2 mb-4">
-              <Package className="w-5 h-5 text-primary" />
-              Customer Material Responsibility
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-               <Link href="/customer-materials/received">
-                 <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-success">
-                   <CardContent className="p-6 flex items-center justify-between">
-                     <div className="flex flex-col">
-                       <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Received</span>
-                       <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Received').length}</span>
-                     </div>
-                     <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success">
-                       <Package className="w-6 h-6" />
-                     </div>
-                   </CardContent>
-                 </Card>
-               </Link>
-               
-               <Link href="/customer-materials/awaiting">
-                 <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-warning">
-                   <CardContent className="p-6 flex items-center justify-between">
-                     <div className="flex flex-col">
-                       <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Awaiting</span>
-                       <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Awaiting').length}</span>
-                     </div>
-                     <div className="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning">
-                       <Clock className="w-6 h-6" />
-                     </div>
-                   </CardContent>
-                 </Card>
-               </Link>
-            </div>
-          </div>
         </div>
 
         {/* Right Column: Alerts, Activity & Invoicing */}
@@ -506,13 +502,15 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2 text-white">
                   <DollarSign className="w-5 h-5" /> Invoicing Overview
                 </div>
-                <Badge variant="destructive" className="font-mono text-xs">Action Required</Badge>
+                {(MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && (i.status === 'Pending Approval' || i.isOverdue)).length > 0) && (
+                  <Badge variant="destructive" className="font-mono text-xs">Action Required</Badge>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
                 <span className="text-2xl font-mono font-bold text-destructive">
-                  ¥{(MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'PENDING APPROVAL').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                  ¥{(MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'Pending Approval').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
                 </span>
                 <span className="text-sm font-medium text-muted-foreground">Pending</span>
               </div>
@@ -522,16 +520,20 @@ export default function Dashboard() {
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">
-                  {MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'PENDING APPROVAL').length} Open
+                  {MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'Pending Approval').length} Open
                 </span>
                 <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> 8 Paid</span>
               </div>
               
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button className="w-full mt-2 group-hover:bg-primary group-hover:text-white transition-colors hover:shadow-[0_0_15px_rgba(200,16,46,0.3)] border border-primary text-primary bg-transparent hover:bg-primary hover:text-white rounded-md h-9">View All Invoices <ArrowRight className="w-4 h-4 ml-2" /></Button>
+                  <Link href="/invoices">
+                    <Button className="w-full mt-2 group-hover:bg-primary group-hover:text-white transition-colors hover:shadow-[0_0_15px_rgba(200,16,46,0.3)] border border-primary text-primary bg-transparent hover:bg-primary hover:text-white rounded-md h-9">
+                      View All Invoices <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[600px] border-border/50 bg-background/95 backdrop-blur-xl">
+                <DialogContent className="sm:max-w-[600px] border-border/50 bg-background/95 backdrop-blur-xl hidden">
                   <DialogHeader className="border-b border-border/50 pb-4">
                     <DialogTitle className="flex items-center gap-2 text-xl font-heading">
                       <DollarSign className="w-5 h-5 text-primary" /> Invoice Review
@@ -545,9 +547,12 @@ export default function Dashboard() {
                             <div>
                               <div className="flex items-center gap-2 mb-1">
                                 <span className="font-mono font-bold text-primary">{inv.id}</span>
-                                <Badge variant="outline" className={`text-[10px] uppercase border-transparent ${inv.status === 'OVERDUE' ? 'bg-destructive text-destructive-foreground' : 'bg-warning text-warning-foreground'}`}>
+                                <Badge variant="outline" className={`text-[10px] uppercase border-transparent ${inv.isOverdue ? 'bg-destructive text-destructive-foreground' : 'bg-warning text-warning-foreground'}`}>
                                   {inv.status}
                                 </Badge>
+                                {inv.isOverdue && (
+                                  <Badge variant="outline" className="text-[10px] uppercase bg-destructive text-destructive-foreground">Overdue</Badge>
+                                )}
                               </div>
                               <div className="text-sm font-medium">{inv.aircraftId} • {inv.title}</div>
                             </div>

@@ -1,0 +1,44 @@
+UI/UX changes
+ 
+1. Design System & Scope
+Update entire portal using Web Awesome component library
+Convert portal into a generic platform with common realistic data for aviation heavy maintenance (not limited to JAL customers)
+2. Header & Navigation Improvements
+Reorder header icons:
+Notifications → Language → Settings → Logout
+3. Dashboard Updates
+Remove:
+“6 Aircraft in Maintenance”
+“2 Critical Alerts”
+Keep and show inside:
+JAL MRO Facilities: Naha, Haneda, Narita, Osaka
+Move Customer Material Responsibility (2 cards) next to top card section
+4. All Customers page: 
+remove the Active Customer selection dropdown from this page only.
+In Customer Fleets in Maintenance section when the "View Portal" button is clicked on a customer card, it always navigate to the same customer's dashboard. Fix it and navigate it to the dashboard showing details specific to each customer. when navigating, update the Active Customer dropdown in the header accordingly with the customer of the selected customer card.
+Once navigated to the dashboard from the "View Portal" button show the back button and once clicked, go back to All customers page.
+In All Customer Summary section, remove the letters "WP" from Work Packages column and "AC" from Aircraft column and only should the numbers.
+5. Tables & Data Handling
+Add column sorting for Aircraft in Maintenance tables
+Show record count at top of all tables
+“View All Invoices” button should navigate to the Invoices page.
+Add export option (icon-based) in list/table views
+ 6. Invoicing Improvements
+Invoices statuses should only be Approved, Pending Approval, Challenged. Overdue is not a status, show it near the due date in a Red label blinking.
+Keep a invoice with Challenged status and Challenge Note and attached document always. By default always there should be at least one record per each status for all different state invoices in the Invoices page. When a pending approval invoice is challenged by the customer in customer view it should sync and reflect in the MRO view Invoices page. 
+Remove “Action Required” label in Invoicing Overview section of the Dashboard if there are no pending invoices or overdue invoices.by default keep it as it is for demo purposes.
+ 7. Work Packages Page
+Fix date format:
+Change: 2024-02-10 to Mar 15
+To: 2024-02-10 to 2024-03-10
+Use UTC format consistently
+8. Non-Routines Page
+Move “Show Pending Approvals Only” toggle into filter section
+9. Global Improvements
+Apply UTC time format across entire portal
+ 
+Do following changes and enhance existing MRO customer portal using the Web Awesome component library. The portal should follow a clean, modern, and scalable design system. Convert the portal into a generic multi-customer platform instead of being specific to a single customer (e.g., JAL). which means since all the current data is specific to JAL, use a made up generic 3rd party MRO company instead of JAL and convert all the JAL specific data in the portal into generic realistic 3rd party MRO heavy maintenance data. 
+Ensure consistent UX patterns across all pages, including sortable tables, record counts, and export functionality using icon-based actions. Apply UTC-based date and time formatting throughout the system.
+Improve dashboard clarity by simplifying metrics, restructuring card layouts, and ensuring contextual navigation updates filters dynamically. Align header actions in a logical order (Notifications, Language, Settings, Logout). Consolidate filters and toggles into unified filter sections across pages.
+Overall, focus on usability, scalability, consistency, and enterprise-grade UX aligned with modern component-driven design systems.
+ 
