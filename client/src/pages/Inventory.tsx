@@ -9,6 +9,7 @@ import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { Package, MapPin, Plane, Settings, AlertTriangle, CheckCircle2, Clock, Search, ArrowUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+import { Link, useLocation } from "wouter";
 export default function Inventory() {
   const ctx = useContext(AppContext);
 
@@ -21,10 +22,13 @@ export default function Inventory() {
     return false;
   });
 
+  const [searchParams] = useLocation();
+  const searchFilter = new URLSearchParams(window.location.search).get('search') || "";
+
   const [filters, setFilters] = useState({
     warehouse: "",
     partNumber: "",
-    part: "",
+    part: searchFilter,
     stockLevel: "",
     threshold: "",
     expiryDate: ""

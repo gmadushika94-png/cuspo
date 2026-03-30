@@ -106,8 +106,7 @@ export default function NonRoutineDetail() {
     }
     
     toast({ 
-      title: `${isMRO ? 'MRO' : 'Customer'} NR ${newStatus}`, 
-      description: `${nr.id} has been ${newStatus.toLowerCase()}.`, 
+      title: `NR ${nr.id} ${modalAction === 'Approve' ? 'Approved' : 'Rejected'}`,
       variant: modalAction === 'Approve' ? "default" : "destructive" 
     });
     
@@ -255,12 +254,19 @@ export default function NonRoutineDetail() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="rounded-md border border-border/50 overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors">
                     <img 
-                      src={nr.description === 'Skin Corrosion' ? "/images/crack-inspection.png" : "/images/wiring-damage.png"} 
+                      src={
+                        nr.description === 'Skin Corrosion' ? "/images/crack-inspection.png" : 
+                        nr.description === 'Wiring Damage' ? "/images/wiring-damage.png" : 
+                        nr.description === 'Hydraulic Leak' ? "https://images.unsplash.com/photo-1544724569-5f546fd6f2b6?auto=format&fit=crop&q=80&w=800" :
+                        "https://images.unsplash.com/photo-1580983546059-d8c9735dce39?auto=format&fit=crop&q=80&w=800"
+                      } 
                       alt={nr.description} 
                       className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="p-2 bg-muted/30 text-xs text-muted-foreground truncate border-t border-border/50">
-                      {nr.description === 'Skin Corrosion' ? "IMG_INSP_0924.jpg" : "IMG_ELEC_1142.jpg"}
+                      {nr.description === 'Skin Corrosion' ? "IMG_INSP_0924.jpg" : 
+                       nr.description === 'Wiring Damage' ? "IMG_ELEC_1142.jpg" : 
+                       nr.description === 'Hydraulic Leak' ? "IMG_HYD_4421.jpg" : "IMG_ENG_8890.jpg"}
                     </div>
                   </div>
                 </div>

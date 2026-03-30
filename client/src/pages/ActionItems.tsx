@@ -272,7 +272,21 @@ export default function ActionItems() {
                         {item.dueDate} 14:00
                       </td>
                       <td className="px-4 py-4 text-right">
-                        {item.type.includes('NR') ? (
+                        {item.type === 'Provide part ETA passed' ? (
+                          <div className="flex justify-end gap-2">
+                            <Link href={`/customer-materials?search=${encodeURIComponent(item.relatedItemId || '')}`}>
+                                <Button size="sm" variant="outline">Review</Button>
+                            </Link>
+                            <Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
+                          </div>
+                        ) : item.type === 'Restock part' ? (
+                          <div className="flex justify-end gap-2">
+                            <Link href={`/inventory?search=${encodeURIComponent(item.relatedItemId || '')}`}>
+                                <Button size="sm" variant="outline">Review</Button>
+                            </Link>
+                            <Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
+                          </div>
+                        ) : item.type.includes('NR') ? (
                           <Link href={`/non-routines/${item.relatedItemId}`}>
                             <Button size="sm" variant="outline">Review</Button>
                           </Link>

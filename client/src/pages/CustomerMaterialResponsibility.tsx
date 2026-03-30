@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MOCK_DATA } from "@/lib/mockData";
 import { Badge } from "@/components/ui/badge";
 import { Package, ArrowLeft, Search, ArrowUpDown } from "lucide-react";
-import { Link, useRoute } from "wouter";
+import { Link, useRoute, useLocation } from "wouter";
 import { useContext, useState, useMemo } from "react";
 import { DynamicFilters, FilterField } from "@/components/DynamicFilters";
 import { AppContext } from "@/App";
@@ -17,10 +17,13 @@ export default function CustomerMaterialResponsibility() {
   const statusParam = match ? params.status : null;
   const statusFilter = statusParam === 'awaiting' ? 'Awaiting' : statusParam === 'received' ? 'Received' : null;
 
+  const [searchParams] = useLocation();
+  const searchFilter = new URLSearchParams(window.location.search).get('search') || "";
+
   const [filters, setFilters] = useState({
     aircraftId: "",
     workPackageId: "",
-    part: "",
+    part: searchFilter,
     partNumber: "",
     qty: "",
     fulfillmentMethod: "",

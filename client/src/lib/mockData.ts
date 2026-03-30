@@ -255,8 +255,8 @@ export const MOCK_DATA = {
         {
           id: "Line 3", name: "Mixed Coverage",
           rules: [
-            { id: "CR-003", name: "Labor", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Work Package", unit: "hours", total: 50000, consumed: 0 },
-            { id: "CR-004", name: "Materials", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 30000000, consumed: 0 }
+            { id: "CR-003", name: "Labor", type: "Resource", capType: "Free Quantity Cap", groupingLevel: "Non-Routine", unit: "hours", total: 4, consumed: 0 },
+            { id: "CR-004", name: "Materials", type: "Material", capType: "Free Price Cap", groupingLevel: "Non-Routine", unit: "JPY", total: 10000, consumed: 0 }
           ]
         }
       ]
@@ -286,33 +286,47 @@ export const MOCK_DATA = {
       ]
     }
   ] as Contract[],
-  nonRoutines: generatedWPs.flatMap(wp => [
+  nonRoutines: generatedWPs.flatMap((wp, i) => {
+    // Generate unique descriptions
+    const nrDescriptions = [
+      { desc: "Skin Corrosion", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", type: "Quantity Cap Exceeded", laborImpact: 2 },
+      { desc: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", type: "Material Cap Exceedance", laborImpact: 3 },
+      { desc: "Hydraulic Leak", contractLineId: "Line 3", contractRuleId: "CR-003", type: "Quantity Cap Exceeded", laborImpact: 5 },
+      { desc: "Engine Fan Blade Wear", contractLineId: "Line 3", contractRuleId: "CR-004", type: "Material Cap Exceedance", laborImpact: 4 }
+    ];
+    
+    const desc1 = nrDescriptions[(i * 2) % nrDescriptions.length];
+    const desc2 = nrDescriptions[(i * 2 + 1) % nrDescriptions.length];
+
+    return [
     { 
-      id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: "Skin Corrosion", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "In Work", approvalStatus: "Approved", mroApprovalStatus: "Approved", customerApprovalStatus: "Approved", approvalType: "Quantity Cap Exceeded", raisedDate: "2026-03-01", aircraftId: wp.aircraft.id, estimatedLaborImpact: 2,
+      id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: desc1.desc, contractLineId: desc1.contractLineId, contractRuleId: desc1.contractRuleId, estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "In Work", approvalStatus: "Approved", mroApprovalStatus: "Approved", customerApprovalStatus: "Approved", approvalType: desc1.type, raisedDate: "2026-03-01", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc1.laborImpact,
       partsDetails: [
-        { name: "Aluminium Sheet 2mm", number: "AL-2MM-SHT", qty: 2, cost: 45000 },
-        { name: "Rivet Set", number: "RVT-ST-100", qty: 1, cost: 15000 }
+        { name: "Aluminium Sheet 2mm", number: "AL-2MM-SHT", qty: 2, cost: 45000 }
       ],
       laborDetails: [
-        { skill: "Sheet Metal Worker", hours: 4, rate: 8500 },
-        { skill: "Inspector", hours: 1, rate: 11000 }
+        { skill: "Mechanic", hours: 4, rate: 8500 },
+        { skill: "Avionics", hours: 1, rate: 11000 }
       ],
       customerPartsDetails: [
         { name: "Specialized Primer", number: "PRM-SP-01" }
       ]
     },
     { 
-      id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "Open", approvalStatus: "Pending", mroApprovalStatus: "Pending", customerApprovalStatus: "Pending", approvalType: "Material Cap Exceedance", raisedDate: "2026-03-05", aircraftId: wp.aircraft.id, estimatedLaborImpact: 3,
+      id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: desc2.desc, contractLineId: desc2.contractLineId, contractRuleId: desc2.contractRuleId, estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "Open", approvalStatus: "Pending", mroApprovalStatus: "Pending", customerApprovalStatus: "Pending", approvalType: desc2.type, raisedDate: "2026-03-05", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc2.laborImpact,
       partsDetails: [
-        { name: "Wiring Harness Segment", number: "WH-SEG-44", qty: 1, cost: 25000 },
-        { name: "Connector Pin Set", number: "CONN-PIN-20", qty: 2, cost: 4000 }
+        { name: "Wiring Harness Segment", number: "WH-SEG-44", qty: 1, cost: 25000 }
       ],
       laborDetails: [
-        { skill: "Avionics Technician", hours: 3, rate: 9500 }
+        { skill: "Mechanic", hours: 2, rate: 8500 },
+        { skill: "Avionics", hours: 3, rate: 9500 }
       ],
-      customerPartsDetails: []
+      customerPartsDetails: [
+        { name: "Connector Pin Set", number: "CONN-PIN-20" }
+      ]
     }
-  ]) as NonRoutine[],
+  ]
+  }) as NonRoutine[],
   actionItems: generatedWPs.flatMap((wp, idx) => {
     const items: any[] = [
       { id: `ACT-${wp.id}-1`, type: "NR Approval", aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: "2026-03-10", priority: "High", status: "Pending", relatedItemId: `NR-${wp.id}-2` },

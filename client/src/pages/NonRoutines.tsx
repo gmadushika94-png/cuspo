@@ -146,15 +146,8 @@ export default function NonRoutines() {
       } else {
         result = result.filter(nr => nr.customerApprovalStatus === 'Pending' || (!nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));
       }
-    } else {
-      // When toggle is OFF, show ONLY items that have Approved or Not Required in either status
-      result = result.filter(nr => 
-        nr.mroApprovalStatus === 'Approved' || 
-        nr.mroApprovalStatus === 'Not Required' || 
-        nr.customerApprovalStatus === 'Approved' || 
-        nr.customerApprovalStatus === 'Not Required'
-      );
     }
+    // If showPendingOnly is false, do not filter out anything based on status, so all records remain.
     
     // Search across specific columns
     const hasFilters = Object.values(filters).some(val => val !== "");

@@ -268,7 +268,7 @@ export default function Dashboard() {
                              </div>
                            ) : (
                              <div className="mt-3">
-                               <div className="text-2xl font-bold text-success uppercase tracking-wide">
+                               <div className="text-lg font-bold text-success uppercase tracking-wide">
                                  {statusInfo.days} DAYS REMAINING
                                </div>
                              </div>
