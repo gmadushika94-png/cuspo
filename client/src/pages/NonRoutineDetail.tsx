@@ -255,18 +255,27 @@ export default function NonRoutineDetail() {
                   <div className="rounded-md border border-border/50 overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors">
                     <img 
                       src={
-                        nr.description === 'Skin Corrosion' ? "/images/crack-inspection.png" : 
-                        nr.description === 'Wiring Damage' ? "/images/wiring-damage.png" : 
-                        nr.description === 'Hydraulic Leak' ? "https://images.unsplash.com/photo-1544724569-5f546fd6f2b6?auto=format&fit=crop&q=80&w=800" :
-                        "https://images.unsplash.com/photo-1580983546059-d8c9735dce39?auto=format&fit=crop&q=80&w=800"
+                        nr.description.includes('Skin Corrosion') ? "/images/crack-inspection.png" : 
+                        nr.description.includes('Wiring Damage') ? "/images/wiring-damage.png" : 
+                        nr.description.includes('Hydraulic Leak') ? "https://images.unsplash.com/photo-1544724569-5f546fd6f2b6?auto=format&fit=crop&q=80&w=800" :
+                        nr.description.includes('Engine Fan Blade Wear') ? "https://images.unsplash.com/photo-1580983546059-d8c9735dce39?auto=format&fit=crop&q=80&w=800" :
+                        nr.description.includes('Landing Gear Wear') ? "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&q=80&w=800" :
+                        nr.description.includes('Avionics Fault') ? "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800" :
+                        nr.description.includes('Fuel System Check') ? "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=800" :
+                        "https://images.unsplash.com/photo-1563260797-cb5cd70254c8?auto=format&fit=crop&q=80&w=800"
                       } 
                       alt={nr.description} 
                       className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="p-2 bg-muted/30 text-xs text-muted-foreground truncate border-t border-border/50">
-                      {nr.description === 'Skin Corrosion' ? "IMG_INSP_0924.jpg" : 
-                       nr.description === 'Wiring Damage' ? "IMG_ELEC_1142.jpg" : 
-                       nr.description === 'Hydraulic Leak' ? "IMG_HYD_4421.jpg" : "IMG_ENG_8890.jpg"}
+                      {nr.description.includes('Skin Corrosion') ? "IMG_INSP_0924.jpg" : 
+                       nr.description.includes('Wiring Damage') ? "IMG_ELEC_1142.jpg" : 
+                       nr.description.includes('Hydraulic Leak') ? "IMG_HYD_4421.jpg" : 
+                       nr.description.includes('Engine Fan Blade Wear') ? "IMG_ENG_8890.jpg" :
+                       nr.description.includes('Landing Gear Wear') ? "IMG_LDG_3321.jpg" :
+                       nr.description.includes('Avionics Fault') ? "IMG_AVN_5541.jpg" :
+                       nr.description.includes('Fuel System Check') ? "IMG_FUL_9981.jpg" :
+                       "IMG_GEN_0001.jpg"}
                     </div>
                   </div>
                 </div>

@@ -287,20 +287,25 @@ export const MOCK_DATA = {
     }
   ] as Contract[],
   nonRoutines: generatedWPs.flatMap((wp, i) => {
-    // Generate unique descriptions
-    const nrDescriptions = [
-      { desc: "Skin Corrosion", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", type: "Quantity Cap Exceeded", laborImpact: 2 },
-      { desc: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", type: "Material Cap Exceedance", laborImpact: 3 },
-      { desc: "Hydraulic Leak", contractLineId: "Line 3", contractRuleId: "CR-003", type: "Quantity Cap Exceeded", laborImpact: 5 },
-      { desc: "Engine Fan Blade Wear", contractLineId: "Line 3", contractRuleId: "CR-004", type: "Material Cap Exceedance", laborImpact: 4 }
+    // Generate unique descriptions ensuring all combinations are well dispersed
+    const baseDescriptions = [
+      { desc: "Skin Corrosion", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", type: "Quantity Cap Exceeded", laborImpact: 2, mroStatus: "Approved", custStatus: "Approved", exec: "In Work" },
+      { desc: "Wiring Damage", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", type: "Material Cap Exceedance", laborImpact: 3, mroStatus: "Pending", custStatus: "Pending", exec: "Open" },
+      { desc: "Hydraulic Leak", contractLineId: "Line 3", contractRuleId: "CR-003", type: "Quantity Cap Exceeded", laborImpact: 5, mroStatus: "Rejected", custStatus: "Rejected", exec: "Closed" },
+      { desc: "Engine Fan Blade Wear", contractLineId: "Line 3", contractRuleId: "CR-004", type: "Material Cap Exceedance", laborImpact: 4, mroStatus: "Not Required", custStatus: "Not Required", exec: "Closed" },
+      { desc: "Landing Gear Wear", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-001", type: "Quantity Cap Exceeded", laborImpact: 8, mroStatus: "Approved", custStatus: "Pending", exec: "Open" },
+      { desc: "Avionics Fault", contractLineId: "CL-AIRFRAME", contractRuleId: "CR-002", type: "Material Cap Exceedance", laborImpact: 4, mroStatus: "Pending", custStatus: "Pending", exec: "Open" },
+      { desc: "Fuel System Check", contractLineId: "Line 3", contractRuleId: "CR-003", type: "Quantity Cap Exceeded", laborImpact: 3, mroStatus: "Not Required", custStatus: "Not Required", exec: "Closed" },
+      { desc: "Cargo Door Alignment", contractLineId: "Line 3", contractRuleId: "CR-004", type: "Material Cap Exceedance", laborImpact: 6, mroStatus: "Approved", custStatus: "Approved", exec: "In Work" }
     ];
     
-    const desc1 = nrDescriptions[(i * 2) % nrDescriptions.length];
-    const desc2 = nrDescriptions[(i * 2 + 1) % nrDescriptions.length];
+    // We want unique descriptions, no repetition for the same WP, and to use various statuses to satisfy requirements
+    const desc1 = baseDescriptions[(i * 2) % baseDescriptions.length];
+    const desc2 = baseDescriptions[(i * 2 + 1) % baseDescriptions.length];
 
     return [
     { 
-      id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: desc1.desc, contractLineId: desc1.contractLineId, contractRuleId: desc1.contractRuleId, estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "In Work", approvalStatus: "Approved", mroApprovalStatus: "Approved", customerApprovalStatus: "Approved", approvalType: desc1.type, raisedDate: "2026-03-01", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc1.laborImpact,
+      id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: `${desc1.desc} at Section ${i + 1}A`, contractLineId: desc1.contractLineId, contractRuleId: desc1.contractRuleId, estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: desc1.exec, approvalStatus: desc1.custStatus, mroApprovalStatus: desc1.mroStatus, customerApprovalStatus: desc1.custStatus, approvalType: desc1.type, raisedDate: "2026-03-01", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc1.laborImpact,
       partsDetails: [
         { name: "Aluminium Sheet 2mm", number: "AL-2MM-SHT", qty: 2, cost: 45000 }
       ],
@@ -313,7 +318,7 @@ export const MOCK_DATA = {
       ]
     },
     { 
-      id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: desc2.desc, contractLineId: desc2.contractLineId, contractRuleId: desc2.contractRuleId, estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: "Open", approvalStatus: "Pending", mroApprovalStatus: "Pending", customerApprovalStatus: "Pending", approvalType: desc2.type, raisedDate: "2026-03-05", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc2.laborImpact,
+      id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: `${desc2.desc} at Section ${i + 1}B`, contractLineId: desc2.contractLineId, contractRuleId: desc2.contractRuleId, estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: desc2.exec, approvalStatus: desc2.custStatus, mroApprovalStatus: desc2.mroStatus, customerApprovalStatus: desc2.custStatus, approvalType: desc2.type, raisedDate: "2026-03-05", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc2.laborImpact,
       partsDetails: [
         { name: "Wiring Harness Segment", number: "WH-SEG-44", qty: 1, cost: 25000 }
       ],

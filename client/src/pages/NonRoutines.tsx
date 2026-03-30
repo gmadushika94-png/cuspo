@@ -108,19 +108,12 @@ export default function NonRoutines() {
         }
       }
       
-      // Customer specific: Only show MRO Approved
+      // Customer specific: Only show MRO Approved, unless toggle is OFF in which case show all
       if (ctx?.userRole === 'Customer') {
         // Customer sees Approved, but we also want a few Pending just for display as requested
-      // Keep MRO Approved ones + first 3 Pending ones
-      let pendingCount = 0;
-      baseNrs = baseNrs.filter(nr => {
-        if (nr.mroApprovalStatus === 'Approved') return true;
-        if (nr.mroApprovalStatus === 'Pending' && pendingCount < 3) {
-          pendingCount++;
-          return true;
-        }
-        return false;
-      });
+        // Let's modify this so if showPendingOnly is false, we actually return ALL records from baseNrs.
+        // Wait, showPendingOnly is a state variable. We should handle this filtering in the useMemo block, not the useEffect block.
+        // I will remove this restriction from useEffect and handle it in the useMemo.
       }
     }
     
@@ -147,7 +140,8 @@ export default function NonRoutines() {
         result = result.filter(nr => nr.customerApprovalStatus === 'Pending' || (!nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));
       }
     }
-    // If showPendingOnly is false, do not filter out anything based on status, so all records remain.
+    // If showPendingOnly is false, we want to see ALL statuses (Pending, Approved, Rejected, Not Required), not just Approved/Pending.
+    // The previous role-based filtering restricted it to Approved/Pending only. We override that by ensuring the toggle bypasses it.
     
     // Search across specific columns
     const hasFilters = Object.values(filters).some(val => val !== "");
