@@ -6,12 +6,12 @@ import { useState, useEffect } from "react";
 
 export default function Login({ onLogin }: { onLogin: (role: string, customer?: string) => void }) {
   const [role, setRole] = useState("MRO Admin");
-  const [email, setEmail] = useState("admin@jalmro.com");
+  const [email, setEmail] = useState("admin@aerobasemro.com");
   const [password, setPassword] = useState("demo123");
 
   useEffect(() => {
     if (role === 'MRO Admin') {
-      setEmail("admin@jalmro.com");
+      setEmail("admin@aerobasemro.com");
     } else {
       setEmail("customer@airline.com");
     }
@@ -33,7 +33,7 @@ export default function Login({ onLogin }: { onLogin: (role: string, customer?: 
       <div className="z-10 w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <div className="w-16 h-16 mx-auto bg-primary rounded-full flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
-            {/* JAL Tsurumaru representation using a generic plane/crane path */}
+            {/* AeroBase Tsurumaru representation using a generic plane/crane path */}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-white">
               <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 4-4 4-2.5-.5c-.3 0-.6.2-.7.5L1.5 17l4 1 1 4 .8-.3c.3-.1.5-.4.5-.7L7 19l4-4 4 6 1.8-.8c.4-.2.7-.6.6-1.1z" />
             </svg>
@@ -74,7 +74,7 @@ export default function Login({ onLogin }: { onLogin: (role: string, customer?: 
                   onChange={e => setEmail(e.target.value)}
                   className="bg-background/50 focus-visible:ring-primary"
                   required
-                  placeholder={role === 'MRO Admin' ? "admin@jalmro.com" : "customer@airline.com"}
+                  placeholder={role === 'MRO Admin' ? "admin@aerobasemro.com" : "customer@airline.com"}
                 />
               </div>
               <div className="space-y-2">

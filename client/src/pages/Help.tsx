@@ -22,7 +22,7 @@ const HELP_TOPICS = [
     icon: <Users className="w-5 h-5 text-primary" />,
     content: (
       <div className="space-y-4 text-sm text-muted-foreground">
-        <p>The All Customers view provides a high-level summary across multiple airlines (e.g., ANA, Peach, Skymark, JAL Cargo).</p>
+        <p>The All Customers view provides a high-level summary across multiple airlines (e.g., ANA, Peach, Skymark, AeroBase Cargo).</p>
         <p><strong>Summary Grid</strong>: Shows total work packages, AOG count, overall contract value, and pending invoices.</p>
         <p><strong>Fleet Cards</strong>: Individual cards per airline detailing each aircraft's current location, check type, and maintenance progress.</p>
       </div>
@@ -82,7 +82,7 @@ export default function Help() {
     <AppShell title="Help & Training Guide">
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="text-center space-y-4 mb-8">
-          <h1 className="text-3xl font-heading font-bold">JAL MRO Portal Documentation</h1>
+          <h1 className="text-3xl font-heading font-bold">AeroBase MRO Portal Documentation</h1>
           <p className="text-muted-foreground">Search to learn more about widgets, statuses, and invoicing workflows.</p>
           
           <div className="relative max-w-md mx-auto">

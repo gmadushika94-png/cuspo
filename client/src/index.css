@@ -71,7 +71,7 @@
   --popover: 217 45% 20%;
   --popover-foreground: 0 0% 100%;
 
-  --primary: 350 85% 42%; /* #c8102e JAL Red */
+  --primary: 217 91% 60%; /* Blue */
   --primary-foreground: 0 0% 100%;
 
   --secondary: 217 33% 25%;
@@ -80,7 +80,7 @@
   --muted: 217 33% 25%;
   --muted-foreground: 215 20% 75%;
 
-  --accent: 350 85% 42%; /* Hover states */
+  --accent: 217 91% 60%; /* Hover states */
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 62% 50%;
@@ -88,19 +88,19 @@
 
   --border: 217 33% 25%;
   --input: 217 33% 25%;
-  --ring: 350 85% 42%; /* Red glow */
+  --ring: 217 91% 60%; /* Blue glow */
 
   --success: 142 71% 45%;
   --warning: 38 92% 55%;
 
   --sidebar: 217 50% 12%; /* Even darker navy for sidebar */
   --sidebar-foreground: 0 0% 100%;
-  --sidebar-primary: 350 85% 42%;
+  --sidebar-primary: 217 91% 60%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 217 45% 20%;
   --sidebar-accent-foreground: 0 0% 100%;
   --sidebar-border: 217 45% 20%;
-  --sidebar-ring: 350 85% 42%;
+  --sidebar-ring: 217 91% 60%;
 }
 
 .light {
@@ -110,29 +110,29 @@
   --card-foreground: 217 45% 18%;
   --popover: 0 0% 100%;
   --popover-foreground: 217 45% 18%;
-  --primary: 350 85% 42%;
+  --primary: 217 91% 60%;
   --primary-foreground: 0 0% 100%;
   --secondary: 210 20% 96%;
   --secondary-foreground: 217 45% 18%;
   --muted: 210 20% 96%;
   --muted-foreground: 215 16% 47%;
-  --accent: 350 85% 42%;
+  --accent: 217 91% 60%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --border: 214 32% 91%;
   --input: 214 32% 91%;
-  --ring: 350 85% 42%;
+  --ring: 217 91% 60%;
   --success: 142 76% 36%;
   --warning: 38 92% 50%;
   --sidebar: 210 20% 98%;
   --sidebar-foreground: 217 45% 18%;
-  --sidebar-primary: 350 85% 42%;
+  --sidebar-primary: 217 91% 60%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 210 20% 96%;
   --sidebar-accent-foreground: 217 45% 18%;
   --sidebar-border: 214 32% 91%;
-  --sidebar-ring: 350 85% 42%;
+  --sidebar-ring: 217 91% 60%;
 }
 
 .high-contrast {

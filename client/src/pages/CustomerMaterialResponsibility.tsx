@@ -45,7 +45,7 @@ export default function CustomerMaterialResponsibility() {
 
   // Filter based on active customer for Admin, or show all (mock logic) for Customer
   let activeWPs = MOCK_DATA.activeWorkPackages;
-  if (ctx?.userRole === 'MRO Admin' && ctx.activeCustomer !== 'jal_cargo') {
+  if (ctx?.userRole === 'MRO Admin' && ctx.activeCustomer !== 'global_cargo') {
     const customerMap: Record<string, string> = {
       'ana': 'ANA Group',
       'peach': 'Peach Aviation',
@@ -53,8 +53,8 @@ export default function CustomerMaterialResponsibility() {
     };
     const cName = customerMap[ctx.activeCustomer || 'ana'];
     activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === cName);
-  } else if (ctx?.userRole === 'MRO Admin' && ctx.activeCustomer === 'jal_cargo') {
-    activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'JAL Cargo');
+  } else if (ctx?.userRole === 'MRO Admin' && ctx.activeCustomer === 'global_cargo') {
+    activeWPs = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'AeroBase Cargo');
   }
 
   let baseMaterials = MOCK_DATA.customerMaterials.filter(mat => 

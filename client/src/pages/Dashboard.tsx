@@ -134,15 +134,6 @@ export default function Dashboard() {
   return (
     <AppShell title="Fleet Maintenance Dashboard">
       
-      {/* Customer Context Banner */}
-      <div className="bg-[#1a2a44] border border-[#1e3459] rounded-lg p-4 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md relative overflow-hidden">
-        <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-primary/20 to-transparent pointer-events-none"></div>
-        <div className="z-10">
-          <h3 className="font-heading font-bold text-lg text-white">MRO Facilities</h3>
-          <p className="text-sm text-white/70">Naha, Haneda, Narita, Osaka</p>
-        </div>
-      </div>
-
       {/* Measurable KPIs Snapshot */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <Link href="/work-packages">
@@ -191,50 +182,32 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {/* Customer Material Responsibility Section (Moved up) */}
-      <div className="mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-           <Link href="/customer-materials/received">
-             <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-success">
-               <CardContent className="p-6 flex items-center justify-between">
-                 <div className="flex flex-col">
-                   <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Received</span>
-                   <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Received').length}</span>
-                 </div>
-                 <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success">
-                   <Package className="w-6 h-6" />
-                 </div>
-               </CardContent>
-             </Card>
-           </Link>
-           
-           <Link href="/customer-materials/awaiting">
-             <Card className="card-technical hover:border-primary/50 transition-colors cursor-pointer border-l-4 border-l-warning">
-               <CardContent className="p-6 flex items-center justify-between">
-                 <div className="flex flex-col">
-                   <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Material Awaiting</span>
-                   <span className="text-3xl font-mono font-bold mt-1">{customerMaterials.filter(m => m.status === 'Awaiting').length}</span>
-                 </div>
-                 <div className="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning">
-                   <Clock className="w-6 h-6" />
-                 </div>
-               </CardContent>
-             </Card>
-           </Link>
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Main Feed: Aircraft in Maintenance & Customer Materials */}
         <div className="lg:col-span-2 space-y-6">
-          <h2 className="text-lg font-heading font-semibold flex items-center gap-2">
-            <Plane className="w-5 h-5 text-primary" />
-            Aircraft in Maintenance
-          </h2>
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <h2 className="text-lg font-heading font-semibold flex items-center gap-2">
+              <Plane className="w-5 h-5 text-primary" />
+              Aircraft in Maintenance
+            </h2>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="font-mono">
+                {Object.keys(uniqueAircraftWPs).length} Aircraft
+              </Badge>
+            </div>
+          </div>
           
           <div className="space-y-4">
-            {Object.entries(uniqueAircraftWPs).map(([aircraftId, wps]) => {
+            {Object.entries(uniqueAircraftWPs)
+              .sort(([idA, wpsA], [idB, wpsB]) => {
+                const statusA = getAircraftStatus(wpsA).status;
+                const statusB = getAircraftStatus(wpsB).status;
+                if (statusA === 'DELAYED' && statusB !== 'DELAYED') return -1;
+                if (statusB === 'DELAYED' && statusA !== 'DELAYED') return 1;
+                return idA.localeCompare(idB);
+              })
+              .map(([aircraftId, wps]) => {
               const aircraft = wps[0].aircraft;
               const statusInfo = getAircraftStatus(wps);
               

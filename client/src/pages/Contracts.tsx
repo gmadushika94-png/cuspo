@@ -15,7 +15,7 @@ export default function Contracts() {
       if (ctx?.activeCustomer === 'ana') return c.customer === 'ANA Group';
       if (ctx?.activeCustomer === 'peach') return c.customer === 'Peach Aviation';
       if (ctx?.activeCustomer === 'skymark') return c.customer === 'Skymark Airlines';
-      if (ctx?.activeCustomer === 'jal_cargo') return c.customer === 'JAL Cargo';
+      if (ctx?.activeCustomer === 'global_cargo') return c.customer === 'AeroBase Cargo';
       return false;
     }
     return c.customer === 'ANA Group'; // Default customer
@@ -30,6 +30,18 @@ export default function Contracts() {
   return (
     <AppShell title="Contracts">
       <div className="space-y-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+          <h2 className="text-xl font-heading font-semibold">Active Contracts</h2>
+          <div className="flex items-center gap-4">
+             <Badge variant="secondary" className="font-mono">
+              {activeContracts.length} Records
+            </Badge>
+            <Button variant="outline" size="sm" className="gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export
+            </Button>
+          </div>
+        </div>
         {activeContracts.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground border rounded-lg bg-muted/10">
             No active contracts found for this customer.

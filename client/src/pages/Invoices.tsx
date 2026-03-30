@@ -46,7 +46,7 @@ export default function Invoices() {
       if (ctx?.activeCustomer === 'ana') return inv.id.includes('ANA') || inv.id === 'INV-1099';
       if (ctx?.activeCustomer === 'peach') return inv.id.includes('PCH') || inv.id.includes('PEACH') || false; 
       if (ctx?.activeCustomer === 'skymark') return inv.id.includes('SKY');
-      if (ctx?.activeCustomer === 'global_cargo') return inv.id.includes('JAL');
+      if (ctx?.activeCustomer === 'global_cargo') return inv.id.includes('AeroBase');
       return false; 
     }
     return inv.id.includes('ANA') || inv.id === 'INV-1099'; // Default for Customer role
@@ -163,7 +163,19 @@ export default function Invoices() {
 
         <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />
 
-        <h2 className="text-xl font-heading font-semibold mt-8 mb-4">Invoices</h2>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mt-8 mb-4">
+          <h2 className="text-xl font-heading font-semibold">Invoices</h2>
+          <div className="flex items-center gap-4">
+             <Badge variant="secondary" className="font-mono">
+              {invoices.length} Records
+            </Badge>
+            <Button variant="outline" size="sm" className="gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export
+            </Button>
+          </div>
+        </div>
+        
         <div className="space-y-4">
           {invoices.map((inv) => (
             <Card key={inv.id} className={`card-technical overflow-hidden border-l-4 ${inv.status === 'Pending Approval' ? 'border-l-destructive' : inv.status === 'Approved' ? 'border-l-success' : inv.status === 'Challenged' ? 'border-l-warning' : 'border-l-warning'}`}>

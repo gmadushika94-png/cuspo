@@ -51,7 +51,7 @@ export function DynamicFilters({ fields, filters, setFilters }: DynamicFiltersPr
   const visibleFields = fields.filter(f => visibleKeys.has(f.key));
 
   return (
-    <div className="flex flex-col gap-3 p-4 bg-muted/10 border border-border/50 rounded-lg mb-6">
+    <div className="flex flex-col gap-3 p-4 bg-muted/10 border border-border/50 rounded-lg mb-6 relative">
       <div className="flex items-center gap-2 text-sm font-semibold">
         <Filter className="w-4 h-4" /> Filters
       </div>

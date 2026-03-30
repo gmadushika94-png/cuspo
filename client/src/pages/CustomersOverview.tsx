@@ -98,7 +98,7 @@ export default function CustomersOverview() {
             </div>
           </div>
         );
-      case 'jal_cargo':
+      case 'global_cargo':
         return (
           <div className="w-10 h-10 rounded bg-white flex items-center justify-center mr-3 shadow-md border border-gray-200">
             <svg viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">

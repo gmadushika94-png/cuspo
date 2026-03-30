@@ -32,7 +32,7 @@ export function Sidebar() {
             </svg>
           </div>
           <div className="flex flex-col">
-            <span className="font-heading font-bold text-xl tracking-tight text-white leading-tight">JAL</span>
+            <span className="font-heading font-bold text-xl tracking-tight text-white leading-tight">AeroBase</span>
             <span className="text-[10px] font-medium text-white/70 uppercase tracking-widest leading-none">MRO Japan</span>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function Sidebar() {
             <span className="font-medium text-sm text-white">{ctx?.userRole === 'MRO Admin' ? 'MJ' : 'CU'}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-white">{ctx?.userRole === 'MRO Admin' ? 'JAL Engineering &' : ctx?.activeCustomer === 'ana' ? 'ANA Group' : ctx?.activeCustomer === 'peach' ? 'Peach Aviation' : ctx?.activeCustomer === 'skymark' ? 'Skymark Airlines' : 'Customer'}</span>
+            <span className="text-sm font-medium text-white">{ctx?.userRole === 'MRO Admin' ? 'AeroBase Engineering &' : ctx?.activeCustomer === 'ana' ? 'ANA Group' : ctx?.activeCustomer === 'peach' ? 'Peach Aviation' : ctx?.activeCustomer === 'skymark' ? 'Skymark Airlines' : 'Customer'}</span>
             <span className="text-xs text-white/50">{ctx?.userRole === 'MRO Admin' ? 'MRO Japan | Naha Airport' : 'Customer Portal'}</span>
           </div>
         </div>

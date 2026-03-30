@@ -79,18 +79,18 @@ export default function NonRoutines() {
             if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
             if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
             if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
-            if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+            if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'AeroBase Cargo';
             return false;
           }
           return wp.aircraft.operator === 'ANA Group'; // Default for Customer role
         });
         const activeWPIds = activeWPs.map(wp => wp.id);
-        baseNrs = baseNrs.filter(nr => activeWPIds.includes(nr.workPackageId.replace('JAL-', '')));
+        baseNrs = baseNrs.filter(nr => activeWPIds.includes(nr.workPackageId.replace('AeroBase-', '')));
       }
 
       // Explicit WP filter from query string
       if (wpFilter) {
-        baseNrs = baseNrs.filter(nr => nr.workPackageId === `JAL-${wpFilter}` || nr.workPackageId === wpFilter);
+        baseNrs = baseNrs.filter(nr => nr.workPackageId === `AeroBase-${wpFilter}` || nr.workPackageId === wpFilter);
       }
       
       if (statusFilter) {
@@ -308,24 +308,52 @@ export default function NonRoutines() {
     <AppShell title="Non-Routines">
       <div className="space-y-6">
         
-        <div className="flex flex-col md:flex-row justify-end items-center gap-4 bg-muted/30 p-4 rounded-lg border border-border">
-          <div className="flex items-center gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+          <h2 className="text-xl font-heading font-semibold">Non-Routines</h2>
+          <div className="flex items-center gap-4">
+             <Badge variant="secondary" className="font-mono">
+              {processedNrs.length} Records
+            </Badge>
+            <Button variant="outline" size="sm" className="gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export
+            </Button>
+          </div>
+        </div>
+        
+        <div className="flex flex-col gap-3 p-4 bg-muted/10 border border-border/50 rounded-lg mb-6 relative">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Filter className="w-4 h-4" /> Filters
+            </div>
             <div className="flex items-center space-x-2">
               <Switch 
                 id="show-pending" 
                 checked={showPendingOnly}
                 onCheckedChange={setShowPendingOnly}
               />
-              <Label htmlFor="show-pending" className="cursor-pointer">Show Pending Approvals Only</Label>
+              <Label htmlFor="show-pending" className="cursor-pointer text-sm font-medium">Show Pending Approvals Only</Label>
             </div>
-            
-            <Badge variant="secondary" className="font-mono">
-              {processedNrs.length} Records
-            </Badge>
+          </div>
+          <div className="flex flex-nowrap overflow-x-auto pb-2 items-end gap-3 whitespace-nowrap hide-scrollbar">
+            {filterFields.filter(f => f.defaultVisible || Object.keys(filters).includes(f.key) && filters[f.key as keyof typeof filters] !== "").map(field => (
+              <div key={field.key} className="space-y-1.5 w-[200px] shrink-0">
+                <Label className="text-xs text-muted-foreground uppercase font-semibold flex justify-between items-center">
+                  {field.label}
+                </Label>
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder={`Search...`}
+                    className="pl-9 h-9 text-sm bg-background"
+                    value={(filters as any)[field.key] || ""}
+                    onChange={(e) => setFilters({ ...filters, [field.key]: e.target.value })}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-
-        <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />
 
         <Card className="card-technical">
           <div className="overflow-x-auto max-h-[650px] overflow-y-auto">

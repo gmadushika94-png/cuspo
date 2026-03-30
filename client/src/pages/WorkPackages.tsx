@@ -25,7 +25,7 @@ export default function WorkPackages() {
       if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'ANA Group';
       if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Peach Aviation';
       if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Skymark Airlines';
-      if (ctx?.activeCustomer === 'jal_cargo') return wp.aircraft.operator === 'JAL Cargo';
+      if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'AeroBase Cargo';
       return false;
     }
     return wp.aircraft.operator === 'ANA Group';
@@ -85,11 +85,24 @@ export default function WorkPackages() {
   return (
     <AppShell title={id ? `Work Package: ${id}` : "Work Packages"}>
       <div className="grid gap-4">
-        {id && (
+        {id ? (
           <div className="mb-2">
             <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground" onClick={() => window.history.back()}>
               <ArrowLeft className="mr-2 h-4 w-4" /> Back
             </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+            <h2 className="text-xl font-heading font-semibold">Work Packages</h2>
+            <div className="flex items-center gap-4">
+               <Badge variant="secondary" className="font-mono">
+                {processedWPs.length} Records
+              </Badge>
+              <Button variant="outline" size="sm" className="gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Export
+              </Button>
+            </div>
           </div>
         )}
         {!id && <DynamicFilters fields={filterFields} filters={filters} setFilters={setFilters} />}
@@ -140,9 +153,9 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
               <Badge variant="outline" className="font-mono">{wp.aircraft.id}</Badge>
             </div>
             <div className="flex gap-4 text-sm text-muted-foreground flex-wrap">
-              <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {wp.startDate} to {wp.plannedEndDate}</span>
+              <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {wp.startDate.split('T')[0]} to {wp.plannedEndDate.split('T')[0]}</span>
               <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {wp.location}</span>
-              <span className="flex items-center gap-1 font-mono text-xs"><PackageIcon className="w-3 h-3" /> Contract: {wp.contractReference || 'JAL-Q1-2026 (Base Maintenance)'}</span>
+              <span className="flex items-center gap-1 font-mono text-xs"><PackageIcon className="w-3 h-3" /> Contract: {wp.contractReference || 'AeroBase-Q1-2026 (Base Maintenance)'}</span>
             </div>
           </div>
 
@@ -238,8 +251,8 @@ function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
                 AC: {wp.aircraft.id}
               </span>
               <span className="text-sm border-l pl-4 flex items-center gap-1"><MapPin className="w-3.5 h-3.5"/> {wp.location}</span>
-              <span className="text-sm border-l pl-4 flex items-center gap-1"><Calendar className="w-3.5 h-3.5"/> Start: {wp.startDate} | Planned End: {wp.plannedEndDate}</span>
-              <span className="text-sm border-l pl-4 flex items-center gap-1 font-mono"><PackageIcon className="w-3.5 h-3.5" /> Contract: {wp.contractReference || 'JAL-Q1-2026 (Base Maintenance)'}</span>
+              <span className="text-sm border-l pl-4 flex items-center gap-1"><Calendar className="w-3.5 h-3.5"/> Start: {wp.startDate.split('T')[0]} | Planned End: {wp.plannedEndDate.split('T')[0]}</span>
+              <span className="text-sm border-l pl-4 flex items-center gap-1 font-mono"><PackageIcon className="w-3.5 h-3.5" /> Contract: {wp.contractReference || 'AeroBase-Q1-2026 (Base Maintenance)'}</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
