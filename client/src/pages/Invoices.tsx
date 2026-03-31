@@ -21,6 +21,10 @@ export default function Invoices() {
   const [challengeNote, setChallengeNote] = useState("");
   const [challengeFile, setChallengeFile] = useState<File | null>(null);
 
+  const [isRespondModalOpen, setIsRespondModalOpen] = useState(false);
+  const [respondNote, setRespondNote] = useState("");
+  const [respondFile, setRespondFile] = useState<File | null>(null);
+
   // URL param filtering
   const searchParams = new URLSearchParams(window.location.search);
   const urlIdFilter = searchParams.get('id');
@@ -105,6 +109,28 @@ export default function Invoices() {
       }
       
       setIsChallengeModalOpen(false);
+    }
+  };
+
+  const openRespondModal = (id: string) => {
+    setSelectedInvoiceId(id);
+    setRespondNote("");
+    setRespondFile(null);
+    setIsRespondModalOpen(true);
+  };
+
+  const submitResponse = () => {
+    if (selectedInvoiceId) {
+      setInvoicesState(prev => prev.map(inv => inv.id === selectedInvoiceId ? { ...inv, status: 'Pending Approval' as any, mroResponseNote: respondNote, mroUploadedFile: respondFile?.name || undefined } : inv));
+      
+      const invIndex = MOCK_DATA.invoices.findIndex(inv => inv.id === selectedInvoiceId);
+      if (invIndex >= 0) {
+        MOCK_DATA.invoices[invIndex].status = 'Pending Approval';
+        MOCK_DATA.invoices[invIndex].mroResponseNote = respondNote;
+        MOCK_DATA.invoices[invIndex].mroUploadedFile = respondFile?.name || undefined;
+      }
+      
+      setIsRespondModalOpen(false);
     }
   };
 
@@ -233,6 +259,25 @@ export default function Invoices() {
                         </div>
                       </div>
                     )}
+                    {inv.mroResponseNote && (
+                      <div className="mt-2 pt-2 border-t border-border/50">
+                        <div className="flex items-start gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-success mt-0.5" />
+                          <div>
+                            <span className="font-semibold">MRO Response Note:</span> {inv.mroResponseNote}
+                          </div>
+                        </div>
+                        {inv.mroUploadedFile && (
+                          <div className="flex items-start gap-2 text-primary mt-1">
+                            <ExternalLink className="w-4 h-4 mt-0.5" />
+                            <div>
+                              <span className="font-semibold text-foreground">Supporting Document:</span> 
+                              <a href="#" className="hover:underline ml-1" onClick={(e) => e.preventDefault()}>{inv.mroUploadedFile}</a>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
                 
@@ -254,9 +299,9 @@ export default function Invoices() {
                         </Button>
                       </>
                     )}
-                    {ctx?.userRole === 'Customer' && (inv.status === 'Approved' || inv.status === 'Challenged') && (
-                        <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openChallengeModal(inv.id)}>
-                          <AlertCircle className="w-4 h-4" /> Challenge
+                    {ctx?.userRole === 'MRO Admin' && inv.status === 'Challenged' && (
+                        <Button variant="outline" className="gap-2 text-primary border-primary/30 hover:bg-primary/10" onClick={() => openRespondModal(inv.id)}>
+                          <AlertCircle className="w-4 h-4" /> Respond to Challenge
                         </Button>
                     )}
                     {ctx?.userRole === 'MRO Admin' && (
@@ -307,6 +352,47 @@ export default function Invoices() {
                 disabled={!challengeNote.trim()}
               >
                 Submit Challenge
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Respond Modal */}
+        <Dialog open={isRespondModalOpen} onOpenChange={setIsRespondModalOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-success" /> Respond to Challenge {selectedInvoiceId}
+              </DialogTitle>
+              <DialogDescription>
+                Provide a response note and any supporting documentation to resolve this challenge.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4 space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="respond-upload">Supporting Document</Label>
+                <Input id="respond-upload" type="file" onChange={(e) => setRespondFile(e.target.files?.[0] || null)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="respond-note">Response Note</Label>
+                <Textarea
+                  id="respond-note"
+                  placeholder="Enter details about your response..."
+                  value={respondNote}
+                  onChange={(e) => setRespondNote(e.target.value)}
+                  className="resize-none"
+                  rows={4}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsRespondModalOpen(false)}>Cancel</Button>
+              <Button 
+                className="bg-success hover:bg-success/90 text-white"
+                onClick={submitResponse}
+                disabled={!respondNote.trim()}
+              >
+                Submit Response
               </Button>
             </DialogFooter>
           </DialogContent>

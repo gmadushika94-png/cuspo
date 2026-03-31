@@ -49,6 +49,8 @@ export interface Invoice {
   nrAmount: number;
   customerNote?: string;
   uploadedFile?: string;
+  mroResponseNote?: string;
+  mroUploadedFile?: string;
 }
 
 export interface ContractRule {
