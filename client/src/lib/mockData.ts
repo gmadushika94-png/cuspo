@@ -307,7 +307,7 @@ export const MOCK_DATA = {
 
     return [
     { 
-      id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: `${desc1.desc} at Section ${i + 1}A`, contractLineId: desc1.contractLineId, contractRuleId: desc1.contractRuleId, estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: desc1.exec, approvalStatus: desc1.custStatus, mroApprovalStatus: desc1.mroStatus, customerApprovalStatus: desc1.custStatus, approvalType: desc1.type, raisedDate: "2026-03-01", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc1.laborImpact,
+      id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: "TSK-01", description: `${desc1.desc} at Section ${i + 1}A`, contractLineId: desc1.contractLineId, contractRuleId: desc1.contractRuleId, estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: desc1.exec, approvalStatus: desc1.mroStatus === 'Pending' ? 'Not Required' : desc1.custStatus, mroApprovalStatus: desc1.mroStatus, customerApprovalStatus: desc1.mroStatus === 'Pending' ? 'Not Required' : desc1.custStatus, approvalType: desc1.type, raisedDate: "2026-03-01", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc1.laborImpact,
       partsDetails: [
         { name: "Aluminium Sheet 2mm", number: "AL-2MM-SHT", qty: 2, cost: 45000 }
       ],
@@ -320,7 +320,7 @@ export const MOCK_DATA = {
       ]
     },
     { 
-      id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: `${desc2.desc} at Section ${i + 1}B`, contractLineId: desc2.contractLineId, contractRuleId: desc2.contractRuleId, estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: desc2.exec, approvalStatus: desc2.custStatus, mroApprovalStatus: desc2.mroStatus, customerApprovalStatus: desc2.custStatus, approvalType: desc2.type, raisedDate: "2026-03-05", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc2.laborImpact,
+      id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: "TSK-02", description: `${desc2.desc} at Section ${i + 1}B`, contractLineId: desc2.contractLineId, contractRuleId: desc2.contractRuleId, estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: "2026-03-30", executionStatus: desc2.exec, approvalStatus: desc2.mroStatus === 'Pending' ? 'Not Required' : desc2.custStatus, mroApprovalStatus: desc2.mroStatus, customerApprovalStatus: desc2.mroStatus === 'Pending' ? 'Not Required' : desc2.custStatus, approvalType: desc2.type, raisedDate: "2026-03-05", aircraftId: wp.aircraft.id, estimatedLaborImpact: desc2.laborImpact,
       partsDetails: [
         { name: "Wiring Harness Segment", number: "WH-SEG-44", qty: 1, cost: 25000 }
       ],

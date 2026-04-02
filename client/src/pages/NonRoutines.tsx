@@ -239,6 +239,13 @@ export default function NonRoutines() {
         if (isMRO) {
           updatedNr.mroApprovalStatus = newStatus as any;
           updatedNr.mroApprovalNote = noteText;
+          
+          // If MRO approves, move customer status from Not Required to Pending
+          if (newStatus === 'Approved' && (nr.customerApprovalStatus === 'Not Required' || !nr.customerApprovalStatus)) {
+            updatedNr.customerApprovalStatus = 'Pending';
+            updatedNr.approvalStatus = 'Pending';
+          }
+          
           // Apply labor hours updates
           if (laborEdits.length > 0 && updatedNr.laborDetails) {
             updatedNr.laborDetails = updatedNr.laborDetails.map(l => {
@@ -269,6 +276,12 @@ export default function NonRoutines() {
       if (isMRO) {
         MOCK_DATA.nonRoutines[index].mroApprovalStatus = newStatus as any;
         MOCK_DATA.nonRoutines[index].mroApprovalNote = noteText;
+        
+        if (newStatus === 'Approved' && (MOCK_DATA.nonRoutines[index].customerApprovalStatus === 'Not Required' || !MOCK_DATA.nonRoutines[index].customerApprovalStatus)) {
+            MOCK_DATA.nonRoutines[index].customerApprovalStatus = 'Pending';
+            MOCK_DATA.nonRoutines[index].approvalStatus = 'Pending';
+        }
+        
         if (laborEdits.length > 0 && MOCK_DATA.nonRoutines[index].laborDetails) {
             MOCK_DATA.nonRoutines[index].laborDetails = MOCK_DATA.nonRoutines[index].laborDetails!.map(l => {
               const edit = laborEdits.find(e => e.skill === l.skill);

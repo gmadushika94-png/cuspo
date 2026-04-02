@@ -81,6 +81,12 @@ export default function NonRoutineDetail() {
     if (isMRO) {
       updatedNr.mroApprovalStatus = newStatus as any;
       updatedNr.mroApprovalNote = noteText;
+      
+      if (newStatus === 'Approved' && (nr.customerApprovalStatus === 'Not Required' || !nr.customerApprovalStatus)) {
+        updatedNr.customerApprovalStatus = 'Pending';
+        updatedNr.approvalStatus = 'Pending';
+      }
+      
       if (laborEdits.length > 0 && updatedNr.laborDetails) {
         updatedNr.laborDetails = updatedNr.laborDetails.map(l => {
           const edit = laborEdits.find(e => e.skill === l.skill);
@@ -436,7 +442,7 @@ export default function NonRoutineDetail() {
         </div>
 
         {/* Action Buttons */}
-        {((isMRO && (nr.mroApprovalStatus === 'Pending' || nr.mroApprovalStatus === undefined)) || (!isMRO && (nr.customerApprovalStatus === 'Pending' || nr.customerApprovalStatus === undefined))) && (
+        {((isMRO && (nr.mroApprovalStatus === 'Pending' || nr.mroApprovalStatus === undefined)) || (!isMRO && (nr.customerApprovalStatus === 'Pending' || nr.customerApprovalStatus === undefined) && nr.mroApprovalStatus !== 'Pending')) && (
           <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
             <div className="flex justify-end gap-4">
               <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => openModal('Reject')}>

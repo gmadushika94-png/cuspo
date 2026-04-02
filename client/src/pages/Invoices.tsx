@@ -304,11 +304,6 @@ export default function Invoices() {
                           <AlertCircle className="w-4 h-4" /> Respond to Challenge
                         </Button>
                     )}
-                    {ctx?.userRole === 'MRO Admin' && (
-                        <Button className="gap-2 bg-success hover:bg-success/90 text-success-foreground" onClick={() => handleMarkAsPaid(inv.id)}>
-                          <CheckCircle2 className="w-4 h-4" /> Mark As Paid
-                        </Button>
-                    )}
                   </div>
                 </div>
               </CardContent>

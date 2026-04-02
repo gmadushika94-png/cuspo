@@ -279,14 +279,12 @@ export default function ActionItems() {
                             <Link href={`/customer-materials?search=${encodeURIComponent(item.relatedItemId || '')}`}>
                                 <Button size="sm" variant="outline">Review</Button>
                             </Link>
-                            <Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
                           </div>
                         ) : item.type === 'Restock part' ? (
                           <div className="flex justify-end gap-2">
                             <Link href={`/inventory?search=${encodeURIComponent(item.relatedItemId.replace(' low stock', '').replace(' expired', '').replace(' missing', '') || '')}`}>
                                 <Button size="sm" variant="outline">Review</Button>
                             </Link>
-                            <Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button>
                           </div>
                         ) : item.type.includes('NR') ? (
                           <Link href={`/non-routines/${item.relatedItemId}`}>
@@ -299,7 +297,7 @@ export default function ActionItems() {
                             </Link>
                           </div>
                         ) : (
-                          <div className="flex justify-end"><Button size="sm" className="bg-success text-success-foreground hover:bg-success/90" onClick={() => setDoneItems(prev => [...prev, item.id])}>Mark as Done</Button></div>
+                          <div className="flex justify-end"></div>
                         )}
                       </td>
                     </tr>
