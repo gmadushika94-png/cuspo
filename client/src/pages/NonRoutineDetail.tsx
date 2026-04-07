@@ -27,6 +27,23 @@ export default function NonRoutineDetail() {
   const [modalAction, setModalAction] = useState<'Approve' | 'Reject'>('Approve');
   const [noteText, setNoteText] = useState("");
   const [laborEdits, setLaborEdits] = useState<{skill: string, hours: number}[]>([]);
+
+  const getOverallApprovalStatus = (mroStatus?: string, customerStatus?: string) => {
+    if (mroStatus === 'Rejected' || customerStatus === 'Rejected') return 'Rejected';
+    if (mroStatus === 'Approved' && customerStatus === 'Approved') return 'Approved';
+    return 'Pending Approval';
+  };
+
+  const getDecisionTimestamp = () => {
+    return new Date().toLocaleString('en-GB', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  };
   
   if (!nr) {
     return (
@@ -74,6 +91,8 @@ export default function NonRoutineDetail() {
   const handleModalSave = () => {
     const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
     const isMRO = ctx?.userRole === 'MRO Admin';
+    const decisionTimestamp = getDecisionTimestamp();
+    const decisionUser = ctx?.username || (isMRO ? 'admin@aerobasemro.com' : 'customer@airline.com');
     
     if(!nr) return;
     let updatedNr = { ...nr };
@@ -81,11 +100,9 @@ export default function NonRoutineDetail() {
     if (isMRO) {
       updatedNr.mroApprovalStatus = newStatus as any;
       updatedNr.mroApprovalNote = noteText;
-      
-      if (newStatus === 'Approved' && (nr.customerApprovalStatus === 'Not Required' || !nr.customerApprovalStatus)) {
-        updatedNr.customerApprovalStatus = 'Pending';
-        updatedNr.approvalStatus = 'Pending';
-      }
+      updatedNr.mroApprovedRejectedBy = decisionUser;
+      updatedNr.mroApprovedRejectedDate = decisionTimestamp;
+      updatedNr.approvalStatus = getOverallApprovalStatus(newStatus, updatedNr.customerApprovalStatus);
       
       if (laborEdits.length > 0 && updatedNr.laborDetails) {
         updatedNr.laborDetails = updatedNr.laborDetails.map(l => {
@@ -100,12 +117,13 @@ export default function NonRoutineDetail() {
     } else {
       updatedNr.customerApprovalStatus = newStatus as any;
       updatedNr.customerApprovalNote = noteText;
-      updatedNr.approvalStatus = newStatus as any; // global
+      updatedNr.customerApprovedRejectedBy = decisionUser;
+      updatedNr.customerApprovedRejectedDate = decisionTimestamp;
+      updatedNr.approvalStatus = getOverallApprovalStatus(updatedNr.mroApprovalStatus, newStatus);
     }
     
     setRefresh(r => r + 1);
 
-    // Update global store
     const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === nr.id);
     if(index > -1) {
       MOCK_DATA.nonRoutines[index] = updatedNr;
@@ -120,11 +138,10 @@ export default function NonRoutineDetail() {
   };
 
   const getApprovalBadge = (status: string) => {
-    if (status === 'Pending') return <Badge variant="outline" className="text-base py-1 px-4 bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-4 h-4 mr-2"/> Pending</Badge>;
-    if (status === 'Approved') return <Badge variant="outline" className="text-base py-1 px-4 bg-success/10 text-success border-success/30"><CheckCircle2 className="w-4 h-4 mr-2"/> Approved</Badge>;
+    if (status === 'Pending' || status === 'Pending Approval') return <Badge variant="outline" className="text-base py-1 px-4 bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-4 h-4 mr-2"/> Pending Approval</Badge>;
+    if (status === 'Approved' || status === 'Not Required') return <Badge variant="outline" className="text-base py-1 px-4 bg-success/10 text-success border-success/30"><CheckCircle2 className="w-4 h-4 mr-2"/> Approved</Badge>;
     if (status === 'Rejected') return <Badge variant="outline" className="text-base py-1 px-4 bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-4 h-4 mr-2"/> Rejected</Badge>;
-    if (status === 'Not Required') return <Badge variant="outline" className="text-base py-1 px-4 bg-muted text-muted-foreground border-border">Not Required</Badge>;
-    return <Badge variant="secondary" className="text-base py-1 px-4">{status || 'Pending'}</Badge>;
+    return <Badge variant="secondary" className="text-base py-1 px-4">{status || 'Pending Approval'}</Badge>;
   };
   
   const getExecutionBadge = (status: string) => {
@@ -232,20 +249,44 @@ export default function NonRoutineDetail() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {isMRO && (
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Approval Status:</span>
-                      {getApprovalBadge(nr.mroApprovalStatus || 'Pending')}
+                  <div className="space-y-3">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs text-muted-foreground uppercase font-semibold">MRO Approval Status:</span>
+                        {getApprovalBadge(nr.mroApprovalStatus || 'Pending Approval')}
+                      </div>
+                      {nr.mroApprovalNote && <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.mroApprovalNote}</p>}
                     </div>
-                    {nr.mroApprovalNote && <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.mroApprovalNote}</p>}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">MRO Approved/Rejected By</p>
+                        <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.mroApprovedRejectedBy || '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">MRO Approved/Rejected Date</p>
+                        <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.mroApprovedRejectedDate || '-'}</p>
+                      </div>
+                    </div>
                   </div>
                 )}
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Approval Status:</span>
-                    {getApprovalBadge(nr.customerApprovalStatus || 'Pending')}
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs text-muted-foreground uppercase font-semibold">Customer Approval Status:</span>
+                      {getApprovalBadge(nr.customerApprovalStatus || 'Pending Approval')}
+                    </div>
+                    {nr.customerApprovalNote && <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.customerApprovalNote}</p>}
                   </div>
-                  {nr.customerApprovalNote && <p className="text-sm mt-1 p-2 bg-background border border-border/50 rounded">{nr.customerApprovalNote}</p>}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Customer Approved/Rejected By</p>
+                      <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.customerApprovedRejectedBy || '-'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Customer Approved/Rejected Date</p>
+                      <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.customerApprovedRejectedDate || '-'}</p>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -346,49 +387,23 @@ export default function NonRoutineDetail() {
 
                        <div className="pt-2 border-t border-border/50 mt-2 space-y-2">
                          {(() => {
-    const laborTotal = nr.laborDetails ? nr.laborDetails.reduce((sum, l) => sum + l.hours, 0) : 0;
-    const partsTotal = nr.partsDetails ? nr.partsDetails.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0;
-    
-    let qtyExceedanceText = 'None';
-    let priceExceedanceText = 'None';
-    let hasQtyExceed = false;
-    let hasPriceExceed = false;
-    
-    if (appliedRule && appliedRule.groupingLevel === 'Non-Routine') {
-      const qtyCap = appliedLine?.rules.find(r => r.capType === 'Free Quantity Cap' && r.groupingLevel === 'Non-Routine')?.total || 0;
-      const priceCap = appliedLine?.rules.find(r => r.capType === 'Free Price Cap' && r.groupingLevel === 'Non-Routine')?.total || 0;
-      
-      if (qtyCap > 0 && laborTotal > qtyCap) {
-        hasQtyExceed = true;
-        qtyExceedanceText = `${laborTotal - qtyCap} hours`;
-      }
-      if (priceCap > 0 && partsTotal > priceCap) {
-        hasPriceExceed = true;
-        priceExceedanceText = `¥${(partsTotal - priceCap).toLocaleString()}`;
-      }
-    } else if (appliedRule && appliedRule.groupingLevel === 'Work Package') {
-      if (nr.approvalType === 'Quantity Cap Exceeded') {
-        hasQtyExceed = true;
-        qtyExceedanceText = `${Math.max(1, Math.round(nr.estimatedLaborImpact * 0.4))} hours`;
-      }
-      if (nr.approvalType === 'Material Cap Exceedance') {
-        hasPriceExceed = true;
-        priceExceedanceText = `¥${(nr.capExceededAmount || Math.max(5000, Math.round(nr.estimatedCost * 0.15))).toLocaleString()}`;
-      }
-    }
+    const quantityCapExceedance = nr.quantityCapExceedance || 0;
+    const priceCapExceedance = nr.priceCapExceedance || 0;
+    const hasQtyExceed = quantityCapExceedance > 0;
+    const hasPriceExceed = priceCapExceedance > 0;
 
     return (
       <>
         <div className="flex justify-between font-medium">
           <span className="text-foreground">Quantity Cap Exceedance:</span> 
           <span className={`font-mono text-base ${hasQtyExceed ? 'text-destructive' : 'text-foreground'}`}>
-            {qtyExceedanceText}
+            {quantityCapExceedance.toLocaleString()} hours
           </span>
         </div>
         <div className="flex justify-between font-medium">
           <span className="text-foreground">Price Cap Exceedance:</span> 
           <span className={`font-mono text-base ${hasPriceExceed ? 'text-destructive' : 'text-foreground'}`}>
-            {priceExceedanceText}
+            ¥{priceCapExceedance.toLocaleString()}
           </span>
         </div>
       </>
@@ -442,7 +457,7 @@ export default function NonRoutineDetail() {
         </div>
 
         {/* Action Buttons */}
-        {((isMRO && (nr.mroApprovalStatus === 'Pending' || nr.mroApprovalStatus === undefined)) || (!isMRO && (nr.customerApprovalStatus === 'Pending' || nr.customerApprovalStatus === undefined) && nr.mroApprovalStatus !== 'Pending')) && (
+        {((isMRO && (nr.mroApprovalStatus === 'Pending Approval' || nr.mroApprovalStatus === undefined)) || (!isMRO && (nr.customerApprovalStatus === 'Pending Approval' || nr.customerApprovalStatus === undefined) && nr.mroApprovalStatus !== 'Pending Approval')) && (
           <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
             <div className="flex justify-end gap-4">
               <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => openModal('Reject')}>

@@ -64,6 +64,23 @@ export default function NonRoutines() {
   const [noteText, setNoteText] = useState("");
   const [laborEdits, setLaborEdits] = useState<{skill: string, hours: number}[]>([]);
 
+  const getOverallApprovalStatus = (mroStatus?: string, customerStatus?: string) => {
+    if (mroStatus === 'Rejected' || customerStatus === 'Rejected') return 'Rejected';
+    if (mroStatus === 'Approved' && customerStatus === 'Approved') return 'Approved';
+    return 'Pending Approval';
+  };
+
+  const getDecisionTimestamp = () => {
+    return new Date().toLocaleString('en-GB', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  };
+
   useEffect(() => {
     // Basic role filtering (from MOCK_DATA directly so it stays fresh)
     let baseNrs = [...MOCK_DATA.nonRoutines];
@@ -132,16 +149,13 @@ export default function NonRoutines() {
   const processedNrs = useMemo(() => {
     let result = [...nrs];
     
-    // Show Pending Approvals Only - when toggle is enabled, we completely ignore executionStatus filters and just show pending approval items
     if (showPendingOnly) {
       if (ctx?.userRole === 'MRO Admin') {
-        result = result.filter(nr => nr.mroApprovalStatus === 'Pending' || nr.customerApprovalStatus === 'Pending' || (!nr.mroApprovalStatus && !nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));
+        result = result.filter(nr => nr.mroApprovalStatus === 'Pending Approval' || nr.customerApprovalStatus === 'Pending Approval' || (!nr.mroApprovalStatus && !nr.customerApprovalStatus && nr.approvalStatus === 'Pending Approval'));
       } else {
-        result = result.filter(nr => nr.customerApprovalStatus === 'Pending' || (!nr.customerApprovalStatus && nr.approvalStatus === 'Pending'));
+        result = result.filter(nr => nr.customerApprovalStatus === 'Pending Approval' || (!nr.customerApprovalStatus && nr.approvalStatus === 'Pending Approval'));
       }
     }
-    // If showPendingOnly is false, we want to see ALL statuses (Pending, Approved, Rejected, Not Required), not just Approved/Pending.
-    // The previous role-based filtering restricted it to Approved/Pending only. We override that by ensuring the toggle bypasses it.
     
     // Search across specific columns
     const hasFilters = Object.values(filters).some(val => val !== "");
@@ -164,13 +178,10 @@ export default function NonRoutines() {
     // Sort
     result.sort((a, b) => {
       if (!showPendingOnly && sortField === 'id') {
-        // Default sort behavior when not filtering by pending:
-        // Pending > Approved > Not Required
         const getStatusWeight = (status: string) => {
-          if (status === 'Pending') return 4;
+          if (status === 'Pending Approval') return 4;
           if (status === 'Approved') return 3;
           if (status === 'Rejected') return 2;
-          if (status === 'Not Required') return 1;
           return 0;
         };
         
@@ -231,6 +242,8 @@ export default function NonRoutines() {
     
     const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
     const isMRO = ctx?.userRole === 'MRO Admin';
+    const decisionTimestamp = getDecisionTimestamp();
+    const decisionUser = ctx?.username || (isMRO ? 'admin@aerobasemro.com' : 'customer@airline.com');
     
     setNrs(prev => prev.map(nr => {
       if (nr.id === selectedNrId) {
@@ -239,20 +252,15 @@ export default function NonRoutines() {
         if (isMRO) {
           updatedNr.mroApprovalStatus = newStatus as any;
           updatedNr.mroApprovalNote = noteText;
+          updatedNr.mroApprovedRejectedBy = decisionUser;
+          updatedNr.mroApprovedRejectedDate = decisionTimestamp;
+          updatedNr.approvalStatus = getOverallApprovalStatus(newStatus, updatedNr.customerApprovalStatus);
           
-          // If MRO approves, move customer status from Not Required to Pending
-          if (newStatus === 'Approved' && (nr.customerApprovalStatus === 'Not Required' || !nr.customerApprovalStatus)) {
-            updatedNr.customerApprovalStatus = 'Pending';
-            updatedNr.approvalStatus = 'Pending';
-          }
-          
-          // Apply labor hours updates
           if (laborEdits.length > 0 && updatedNr.laborDetails) {
             updatedNr.laborDetails = updatedNr.laborDetails.map(l => {
               const edit = laborEdits.find(e => e.skill === l.skill);
               return edit ? { ...l, hours: edit.hours } : l;
             });
-            // Recalculate estimated labor impact and cost
             updatedNr.estimatedLaborImpact = updatedNr.laborDetails.reduce((sum, l) => sum + l.hours, 0);
             
             const partCost = updatedNr.partsDetails ? updatedNr.partsDetails.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0;
@@ -262,7 +270,9 @@ export default function NonRoutines() {
         } else {
           updatedNr.customerApprovalStatus = newStatus as any;
           updatedNr.customerApprovalNote = noteText;
-          updatedNr.approvalStatus = newStatus as any; // Global status
+          updatedNr.customerApprovedRejectedBy = decisionUser;
+          updatedNr.customerApprovedRejectedDate = decisionTimestamp;
+          updatedNr.approvalStatus = getOverallApprovalStatus(updatedNr.mroApprovalStatus, newStatus);
         }
         
         return updatedNr;
@@ -270,24 +280,20 @@ export default function NonRoutines() {
       return nr;
     }));
     
-    // Update MOCK_DATA directly for persistence across navigation in the demo
     const index = MOCK_DATA.nonRoutines.findIndex(n => n.id === selectedNrId);
     if(index > -1) {
       if (isMRO) {
         MOCK_DATA.nonRoutines[index].mroApprovalStatus = newStatus as any;
         MOCK_DATA.nonRoutines[index].mroApprovalNote = noteText;
-        
-        if (newStatus === 'Approved' && (MOCK_DATA.nonRoutines[index].customerApprovalStatus === 'Not Required' || !MOCK_DATA.nonRoutines[index].customerApprovalStatus)) {
-            MOCK_DATA.nonRoutines[index].customerApprovalStatus = 'Pending';
-            MOCK_DATA.nonRoutines[index].approvalStatus = 'Pending';
-        }
+        MOCK_DATA.nonRoutines[index].mroApprovedRejectedBy = decisionUser;
+        MOCK_DATA.nonRoutines[index].mroApprovedRejectedDate = decisionTimestamp;
+        MOCK_DATA.nonRoutines[index].approvalStatus = getOverallApprovalStatus(newStatus, MOCK_DATA.nonRoutines[index].customerApprovalStatus);
         
         if (laborEdits.length > 0 && MOCK_DATA.nonRoutines[index].laborDetails) {
             MOCK_DATA.nonRoutines[index].laborDetails = MOCK_DATA.nonRoutines[index].laborDetails!.map(l => {
               const edit = laborEdits.find(e => e.skill === l.skill);
               return edit ? { ...l, hours: edit.hours } : l;
             });
-            // Recalc
             MOCK_DATA.nonRoutines[index].estimatedLaborImpact = MOCK_DATA.nonRoutines[index].laborDetails!.reduce((sum, l) => sum + l.hours, 0);
             const partCost = MOCK_DATA.nonRoutines[index].partsDetails ? MOCK_DATA.nonRoutines[index].partsDetails!.reduce((sum, p) => sum + (p.cost * p.qty), 0) : 0;
             const laborCost = MOCK_DATA.nonRoutines[index].laborDetails!.reduce((sum, l) => sum + (l.hours * l.rate), 0);
@@ -296,7 +302,9 @@ export default function NonRoutines() {
       } else {
         MOCK_DATA.nonRoutines[index].customerApprovalStatus = newStatus as any;
         MOCK_DATA.nonRoutines[index].customerApprovalNote = noteText;
-        MOCK_DATA.nonRoutines[index].approvalStatus = newStatus as any; // Global status sync
+        MOCK_DATA.nonRoutines[index].customerApprovedRejectedBy = decisionUser;
+        MOCK_DATA.nonRoutines[index].customerApprovedRejectedDate = decisionTimestamp;
+        MOCK_DATA.nonRoutines[index].approvalStatus = getOverallApprovalStatus(MOCK_DATA.nonRoutines[index].mroApprovalStatus, newStatus);
       }
     }
     
@@ -310,10 +318,9 @@ export default function NonRoutines() {
   };
 
   const getApprovalBadge = (status: string) => {
-    if (status === 'Pending') return <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-3 h-3 mr-1"/> Pending</Badge>;
-    if (status === 'Approved') return <Badge variant="outline" className="bg-success/10 text-success border-success/30"><CheckCircle2 className="w-3 h-3 mr-1"/> Approved</Badge>;
+    if (status === 'Pending' || status === 'Pending Approval') return <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30"><Clock className="w-3 h-3 mr-1"/> Pending Approval</Badge>;
+    if (status === 'Approved' || status === 'Not Required') return <Badge variant="outline" className="bg-success/10 text-success border-success/30"><CheckCircle2 className="w-3 h-3 mr-1"/> Approved</Badge>;
     if (status === 'Rejected') return <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-3 h-3 mr-1"/> Rejected</Badge>;
-    if (status === 'Not Required') return <Badge variant="outline" className="bg-muted text-muted-foreground border-border">Not Required</Badge>;
     return <Badge variant="secondary">{status}</Badge>;
   };
   
@@ -427,14 +434,14 @@ export default function NonRoutines() {
                       {ctx?.userRole === 'MRO Admin' && (
                         <td className="px-4 py-4">
                           <div className="flex flex-col gap-1">
-                            {getApprovalBadge(nr.mroApprovalStatus || 'Pending')}
+                            {getApprovalBadge(nr.mroApprovalStatus || 'Pending Approval')}
                           </div>
                         </td>
                       )}
                       
                       <td className="px-4 py-4">
                         <div className="flex flex-col gap-1">
-                          {getApprovalBadge(nr.customerApprovalStatus || 'Pending')}
+                          {getApprovalBadge(nr.customerApprovalStatus || 'Pending Approval')}
                         </div>
                       </td>
                       
@@ -442,7 +449,7 @@ export default function NonRoutines() {
                       
                       <td className="px-4 py-4 text-right">
                         <div className="flex justify-end items-center gap-2">
-                          {ctx?.userRole === 'MRO Admin' && nr.mroApprovalStatus === 'Pending' && (
+                          {ctx?.userRole === 'MRO Admin' && nr.mroApprovalStatus === 'Pending Approval' && (
                             <>
                               <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
                                 <XCircle className="w-4 h-4" />
@@ -453,7 +460,7 @@ export default function NonRoutines() {
                             </>
                           )}
                           
-                          {ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Pending' && (
+                          {ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Pending Approval' && (
                              <>
                               <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
                                 <XCircle className="w-4 h-4" />

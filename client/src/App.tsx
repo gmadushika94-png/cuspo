@@ -20,6 +20,7 @@ import Login from "@/pages/Login";
 
 export const AppContext = createContext<{
   userRole: string;
+  username: string;
   activeCustomer: string;
   setActiveCustomer: (c: string) => void;
   logout: () => void;
@@ -27,11 +28,14 @@ export const AppContext = createContext<{
 
 function Router() {
   const [userRole, setUserRole] = useState(localStorage.getItem('userRole'));
+  const [username, setUsername] = useState(localStorage.getItem('username') || 'admin@aerobasemro.com');
   const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('activeCustomer') || 'ana');
   const [, setLocation] = useLocation();
 
-  const login = (role: string, customer?: string) => {
+  const login = (role: string, email: string, customer?: string) => {
     localStorage.setItem('userRole', role);
+    localStorage.setItem('username', email);
+    setUsername(email);
     if (customer) {
       localStorage.setItem('activeCustomer', customer);
       setActiveCustomer(customer);
@@ -50,6 +54,7 @@ function Router() {
 
   const logout = () => {
     localStorage.removeItem('userRole');
+    localStorage.removeItem('username');
     setUserRole(null);
     setLocation('/');
   };
@@ -63,7 +68,7 @@ function Router() {
   }
 
   return (
-    <AppContext.Provider value={{ userRole, activeCustomer, setActiveCustomer, logout }}>
+    <AppContext.Provider value={{ userRole, username, activeCustomer, setActiveCustomer, logout }}>
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/customers" component={CustomersOverview} />

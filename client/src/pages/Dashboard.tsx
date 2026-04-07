@@ -29,7 +29,7 @@ export default function Dashboard() {
   const activeWPIds = activeWPs.map(wp => wp.id);
   
   const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => 
-    nr.approvalStatus === 'Pending' && activeWPIds.includes(nr.workPackageId.replace('GC-', ''))
+    nr.approvalStatus === 'Pending Approval' && activeWPIds.includes(nr.workPackageId.replace('GC-', ''))
   );
   const criticalAlerts = MOCK_DATA.alerts.filter(alert => {
     if (alert.workPackageId) {

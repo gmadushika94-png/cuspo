@@ -202,7 +202,7 @@ function WorkPackageRow({ wp }: { wp: WorkPackage }) {
 function WorkPackageDetail({ wp }: { wp: WorkPackage }) {
   const ctx = useContext(AppContext);
   const wpNRs = MOCK_DATA.nonRoutines.filter(nr => nr.workPackageId === wp.id);
-  const pendingNRs = wpNRs.filter(nr => nr.approvalStatus === 'Pending').length;
+  const pendingNRs = wpNRs.filter(nr => nr.approvalStatus === 'Pending Approval').length;
   const openNRs = wpNRs.filter(nr => nr.executionStatus === 'Open' || nr.executionStatus === 'In Work').length;
 
   const getStatusLabel = (status: WPStatus) => {
