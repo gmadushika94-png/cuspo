@@ -258,6 +258,7 @@ export const getDisplayUserName = (username?: string, fallbackRole?: 'MRO Admin'
 export const DEFAULT_SHARED_ALERT_IDS = ['ALR-001', 'ALR-002', 'ALR-004'];
 
 const NON_ROUTINES_PER_WORK_PACKAGE = 128;
+const MAX_PENDING_APPROVAL_NON_ROUTINES = 20;
 
 export const ALL_CUSTOMERS = [
   {
@@ -413,6 +414,8 @@ const getInitialApprovalStatuses = (
   };
 };
 
+let pendingApprovalCounter = 0;
+
 const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
   const baseDescriptions = [
     { desc: 'Skin Corrosion', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-001', type: 'Quantity Cap Exceeded', laborImpact: 2, quantityCapExceedance: 2, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Approved', exec: 'In Work' },
@@ -441,6 +444,18 @@ const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
     const executionStatus = globalNrIndex < 20
       ? (template.exec === 'Closed' ? (globalNrIndex % 2 === 0 ? 'Open' : 'In Work') : template.exec)
       : 'Closed';
+    let approvalStatuses = statuses;
+
+    if (statuses.approvalStatus === 'Pending Approval') {
+      pendingApprovalCounter += 1;
+      if (pendingApprovalCounter > MAX_PENDING_APPROVAL_NON_ROUTINES) {
+        approvalStatuses = {
+          mroApprovalStatus: 'Approved',
+          customerApprovalStatus: 'Approved',
+          approvalStatus: 'Approved',
+        };
+      }
+    }
 
     return {
       id: `NR-${wp.id}-${nrIndex + 1}`,
@@ -453,9 +468,9 @@ const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
       scheduleImpactDays: nrIndex % 7 === 0 ? 1 : 0,
       scheduledEndDate: `2026-03-${raisedDay}`,
       executionStatus,
-      approvalStatus: statuses.approvalStatus,
-      mroApprovalStatus: statuses.mroApprovalStatus,
-      customerApprovalStatus: statuses.customerApprovalStatus,
+      approvalStatus: approvalStatuses.approvalStatus,
+      mroApprovalStatus: approvalStatuses.mroApprovalStatus,
+      customerApprovalStatus: approvalStatuses.customerApprovalStatus,
       approvalType: template.type as NonRoutine['approvalType'],
       raisedDate: `2026-03-${raisedDay}`,
       aircraftId: wp.aircraft.id,
