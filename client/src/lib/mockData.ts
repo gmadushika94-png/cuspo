@@ -437,6 +437,10 @@ const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
     const sectionBlock = `${i + 1}${String.fromCharCode(65 + (nrIndex % 26))}${Math.floor(nrIndex / 26) + 1}`;
     const raisedDay = String((nrIndex % 28) + 1).padStart(2, '0');
     const capExceededAmount = template.priceCapExceedance === 0 ? 0 : template.priceCapExceedance + (nrIndex % 4) * 1000;
+    const globalNrIndex = i * NON_ROUTINES_PER_WORK_PACKAGE + nrIndex;
+    const executionStatus = globalNrIndex < 20
+      ? (template.exec === 'Closed' ? (globalNrIndex % 2 === 0 ? 'Open' : 'In Work') : template.exec)
+      : 'Closed';
 
     return {
       id: `NR-${wp.id}-${nrIndex + 1}`,
@@ -448,7 +452,7 @@ const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
       estimatedCost: 50000 + ((nrIndex % 8) + 1) * 25000,
       scheduleImpactDays: nrIndex % 7 === 0 ? 1 : 0,
       scheduledEndDate: `2026-03-${raisedDay}`,
-      executionStatus: template.exec as NonRoutine['executionStatus'],
+      executionStatus,
       approvalStatus: statuses.approvalStatus,
       mroApprovalStatus: statuses.mroApprovalStatus,
       customerApprovalStatus: statuses.customerApprovalStatus,
