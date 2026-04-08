@@ -445,9 +445,10 @@ const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
     const raisedDay = String((nrIndex % 28) + 1).padStart(2, '0');
     const capExceededAmount = template.priceCapExceedance === 0 ? 0 : template.priceCapExceedance + (nrIndex % 4) * 1000;
     const globalNrIndex = i * NON_ROUTINES_PER_WORK_PACKAGE + nrIndex;
-    const executionStatus = globalNrIndex < 20
-      ? (template.exec === 'Closed' ? (globalNrIndex % 2 === 0 ? 'Open' : 'In Work') : template.exec)
-      : 'Closed';
+    const activeExecutionStatus = template.exec === 'Closed'
+      ? (globalNrIndex % 2 === 0 ? 'Open' : 'In Work')
+      : template.exec;
+    let executionStatus = globalNrIndex < 20 ? activeExecutionStatus : 'Closed';
     let approvalStatuses = statuses;
 
     if (statuses.approvalStatus === 'Pending Approval') {
@@ -464,9 +465,11 @@ const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
       if (canKeepCustomerPending) {
         customerPendingCounter += 1;
         pendingApprovalCounter += 1;
+        executionStatus = activeExecutionStatus;
       } else if (canKeepMroPending) {
         mroPendingCounter += 1;
         pendingApprovalCounter += 1;
+        executionStatus = activeExecutionStatus;
       } else {
         approvalStatuses = {
           mroApprovalStatus: 'Approved',

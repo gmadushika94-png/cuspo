@@ -452,7 +452,7 @@ export default function NonRoutines() {
                       
                       <td className="px-4 py-4 text-right">
                         <div className="flex justify-end items-center gap-2">
-                          {ctx?.userRole === 'MRO Admin' && nr.mroApprovalStatus === 'Pending Approval' && (
+                          {ctx?.userRole === 'MRO Admin' && nr.mroApprovalStatus === 'Pending Approval' && nr.executionStatus !== 'Closed' && (
                             <>
                               <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
                                 <XCircle className="w-4 h-4" />
@@ -463,7 +463,7 @@ export default function NonRoutines() {
                             </>
                           )}
                           
-                          {ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Pending Approval' && (
+                          {ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Pending Approval' && nr.executionStatus !== 'Closed' && (
                              <>
                               <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => openModal(nr.id, 'Reject')}>
                                 <XCircle className="w-4 h-4" />
