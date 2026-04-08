@@ -487,7 +487,7 @@ export default function NonRoutineDetail() {
         </div>
 
         {/* Action Buttons */}
-        {((isMRO && (nr.mroApprovalStatus === 'Pending Approval' || nr.mroApprovalStatus === undefined) && nr.executionStatus !== 'Closed') || (!isMRO && (nr.customerApprovalStatus === 'Pending Approval' || nr.customerApprovalStatus === undefined) && nr.mroApprovalStatus !== 'Pending Approval' && nr.executionStatus !== 'Closed')) && (
+        {((isMRO && (nr.mroApprovalStatus === 'Pending Approval' || nr.mroApprovalStatus === undefined) && (nr.executionStatus === 'Open' || nr.executionStatus === 'In Work')) || (!isMRO && (nr.customerApprovalStatus === 'Pending Approval' || nr.customerApprovalStatus === undefined) && (nr.executionStatus === 'Open' || nr.executionStatus === 'In Work'))) && (
           <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
             <div className="flex justify-end gap-4">
               <Button variant="outline" size="lg" className="border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => openModal('Reject')}>
