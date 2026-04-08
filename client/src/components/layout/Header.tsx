@@ -107,10 +107,8 @@ export function Header({ title = "MRO Portal" }: { title?: string }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">📊 EXPORT OPTIONS:</DropdownMenuLabel>
-            <DropdownMenuItem>├─ [PDF] Work Package Summary</DropdownMenuItem>
-            <DropdownMenuItem>├─ [Excel] All WP + Approvals</DropdownMenuItem>
-            <DropdownMenuItem>├─ [PDF] Contract Status Report</DropdownMenuItem>
-            <DropdownMenuItem>└─ [CSV] Strip Report</DropdownMenuItem>
+            <DropdownMenuItem>├─ [EXCEL] Work Package Summary</DropdownMenuItem>
+            <DropdownMenuItem>└─ [Excel] All WP + Approvals</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 

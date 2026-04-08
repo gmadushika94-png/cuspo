@@ -1,0 +1,31 @@
+Do NOT redesign existing pages. Extend current MRO and Customer views with the following specific features and data fields.
+
+🔹 1. Aircraft Identification Enhancements (MRO + Customer)
+Modify all places that show aircraft ID to show both Tail Number (existing) and Aircraft Serial Number (MSN). Show realistic tail numbers and serial numbers for aviation industry.
+Ensure Serial Number is persisted and never changes, even if Tail Number changes
+
+🔹 2. High-Level Communication Notes (Audit Logged)
+Add new feature: “Operational Notes”
+Locations:
+Global (Aircraft level)
+Work Package level
+Add input field:
+Text area: “Operational Notes” which can only be edited by the MRO view. Customer view should show it.
+Examples:
+Aircraft level → "Next Monday we will not work because of National Holiday"
+WP level → “Aircraft may be delivered 1 day early”
+Behavior:
+Each note must store:
+Author (User)
+Timestamp (UTC)
+Scope (Aircraft / WP)
+Display:
+Show as chronological feed
+Do NOT allow editing/deleting (audit integrity)
+
+🔹 3. Operational Alerts (Dashboard – MRO + Customer)
+Add Created Date
+Add a small "Share with Customer" button on each alert only in MRO view. Only Shared risks should be visible in Customer view. Keep few default records in the customer view. In MRO view, show the button for few records and only when the MRO click the button, it should appear in the customer view.
+
+🔹 4.🔹 9. Customer Material Responsibility
+Add "Required Date" new field after the QTY field. Add a realistic date compared to the ETA. 

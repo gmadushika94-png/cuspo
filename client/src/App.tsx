@@ -17,12 +17,17 @@ import Inventory from "@/pages/Inventory";
 import CustomerMaterialResponsibility from "@/pages/CustomerMaterialResponsibility";
 import Help from "@/pages/Help";
 import Login from "@/pages/Login";
+import { DEFAULT_SHARED_ALERT_IDS, INITIAL_OPERATIONAL_NOTES, OperationalNote } from "@/lib/mockData";
 
 export const AppContext = createContext<{
   userRole: string;
   username: string;
   activeCustomer: string;
+  sharedAlertIds: string[];
+  operationalNotes: OperationalNote[];
   setActiveCustomer: (c: string) => void;
+  shareAlertWithCustomer: (alertId: string) => void;
+  addOperationalNote: (note: Omit<OperationalNote, 'id' | 'timestamp'>) => void;
   logout: () => void;
 } | null>(null);
 
@@ -30,6 +35,14 @@ function Router() {
   const [userRole, setUserRole] = useState(localStorage.getItem('userRole'));
   const [username, setUsername] = useState(localStorage.getItem('username') || 'admin@aerobasemro.com');
   const [activeCustomer, setActiveCustomer] = useState(localStorage.getItem('activeCustomer') || 'ana');
+  const [sharedAlertIds, setSharedAlertIds] = useState<string[]>(() => {
+    const stored = localStorage.getItem('sharedAlertIds');
+    return stored ? JSON.parse(stored) : DEFAULT_SHARED_ALERT_IDS;
+  });
+  const [operationalNotes, setOperationalNotes] = useState<OperationalNote[]>(() => {
+    const stored = localStorage.getItem('operationalNotes');
+    return stored ? JSON.parse(stored) : INITIAL_OPERATIONAL_NOTES;
+  });
   const [, setLocation] = useLocation();
 
   const login = (role: string, email: string, customer?: string) => {
@@ -52,6 +65,21 @@ function Router() {
     }
   };
 
+  const shareAlertWithCustomer = (alertId: string) => {
+    setSharedAlertIds(prev => prev.includes(alertId) ? prev : [...prev, alertId]);
+  };
+
+  const addOperationalNote = (note: Omit<OperationalNote, 'id' | 'timestamp'>) => {
+    setOperationalNotes(prev => [
+      ...prev,
+      {
+        ...note,
+        id: `NOTE-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        timestamp: new Date().toISOString(),
+      },
+    ]);
+  };
+
   const logout = () => {
     localStorage.removeItem('userRole');
     localStorage.removeItem('username');
@@ -63,12 +91,20 @@ function Router() {
     localStorage.setItem('activeCustomer', activeCustomer);
   }, [activeCustomer]);
 
+  useEffect(() => {
+    localStorage.setItem('sharedAlertIds', JSON.stringify(sharedAlertIds));
+  }, [sharedAlertIds]);
+
+  useEffect(() => {
+    localStorage.setItem('operationalNotes', JSON.stringify(operationalNotes));
+  }, [operationalNotes]);
+
   if (!userRole) {
     return <Login onLogin={login} />;
   }
 
   return (
-    <AppContext.Provider value={{ userRole, username, activeCustomer, setActiveCustomer, logout }}>
+    <AppContext.Provider value={{ userRole, username, activeCustomer, sharedAlertIds, operationalNotes, setActiveCustomer, shareAlertWithCustomer, addOperationalNote, logout }}>
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/customers" component={CustomersOverview} />

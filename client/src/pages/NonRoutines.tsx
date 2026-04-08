@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { MOCK_DATA } from "@/lib/mockData";
+import { MOCK_DATA, getAircraftDisplay } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, CheckSquare, Search, Filter, ArrowUpDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
@@ -163,7 +163,7 @@ export default function NonRoutines() {
       result = result.filter(nr => {
         return (
           (filters.id === "" || nr.id.toLowerCase().includes(filters.id.toLowerCase())) &&
-          (filters.aircraftId === "" || nr.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
+          (filters.aircraftId === "" || getAircraftDisplay(nr.aircraftId).searchableText.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
           (filters.workPackageId === "" || nr.workPackageId.toLowerCase().includes(filters.workPackageId.toLowerCase())) &&
           (filters.foundDuring === "" || (nr.foundDuring && nr.foundDuring.toLowerCase().includes(filters.foundDuring.toLowerCase()))) &&
           (filters.description === "" || nr.description.toLowerCase().includes(filters.description.toLowerCase())) &&
@@ -426,7 +426,7 @@ export default function NonRoutines() {
                   processedNrs.map(nr => (
                     <tr key={nr.id} className="border-b border-border/50 hover:bg-muted/10 transition-colors">
                       <td className="px-4 py-4 font-mono font-bold text-primary">{nr.id}</td>
-                      <td className="px-4 py-4 font-mono text-xs">{nr.aircraftId}</td>
+                      <td className="px-4 py-4 font-mono text-xs">{getAircraftDisplay(nr.aircraftId).fullLabel}</td>
                       <td className="px-4 py-4 font-mono text-xs">{nr.workPackageId}</td>
                       <td className="px-4 py-4 font-mono text-xs text-muted-foreground">{nr.foundDuring || '-'}</td>
                       <td className="px-4 py-4 max-w-[200px] truncate font-medium" title={nr.description}>{nr.description}</td>

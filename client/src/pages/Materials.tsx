@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MOCK_DATA } from "@/lib/mockData";
+import { MOCK_DATA, getAircraftDisplay } from "@/lib/mockData";
 import { useMemo, useState } from "react";
 import { AlertTriangle, Boxes, Wrench, Users, Timer, Truck, Hammer, PackageCheck, PackageX, ArrowUpRight, Plane } from "lucide-react";
 import { Link } from "wouter";
@@ -156,7 +156,7 @@ export default function Materials() {
                 <SelectItem value="all">All work packages</SelectItem>
                 {wps.map((wp) => (
                   <SelectItem key={wp.id} value={wp.id}>
-                    {wp.id} — {wp.aircraft.registration}
+                    {wp.id} — {getAircraftDisplay(wp.aircraft.registration).fullLabel}
                   </SelectItem>
                 ))}
               </SelectContent>

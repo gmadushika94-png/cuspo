@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ALL_CUSTOMERS, MOCK_DATA } from "@/lib/mockData";
+import { ALL_CUSTOMERS, MOCK_DATA, getAircraftDisplay } from "@/lib/mockData";
 import { Plane, Users, DollarSign, Activity, AlertTriangle, ArrowRight } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import React from "react";
@@ -195,7 +195,8 @@ export default function CustomersOverview() {
                     <div key={idx} className="p-4 hover:bg-muted/5 flex flex-col gap-2">
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
-                          <span className="font-heading font-bold text-lg">{wp.aircraft.registration}</span>
+                          <span className="font-heading font-bold text-lg">{getAircraftDisplay(wp.aircraft.registration).tailNumber}</span>
+                          <span className="text-xs font-mono text-muted-foreground">MSN {getAircraftDisplay(wp.aircraft.registration).msn}</span>
                           <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded">{wp.aircraft.type}</span>
                         </div>
                         <Badge className={`${getStatusBadgeColor(getStatusLabel(wp.status))} ${wp.aog ? 'aog-pulse' : ''} ${wp.status === 'DELAYED' ? 'animate-pulse' : ''} shadow-none`}>

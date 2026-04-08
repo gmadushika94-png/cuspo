@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MOCK_DATA, Invoice } from "@/lib/mockData";
+import { MOCK_DATA, Invoice, getAircraftDisplay } from "@/lib/mockData";
 import { DollarSign, CheckCircle2, Download, ExternalLink, XCircle, Clock, AlertCircle } from "lucide-react";
 import { useContext, useState, useMemo } from "react";
 import { AppContext } from "@/App";
@@ -64,7 +64,7 @@ export default function Invoices() {
       result = result.filter(inv => 
         (filters.id === "" || inv.id.toLowerCase().includes(filters.id.toLowerCase())) &&
         (filters.status === "" || inv.status.toLowerCase().includes(filters.status.toLowerCase())) &&
-        (filters.aircraftId === "" || inv.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
+        (filters.aircraftId === "" || getAircraftDisplay(inv.aircraftId).searchableText.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
         (filters.dueDate === "" || inv.dueDate.toLowerCase().includes(filters.dueDate.toLowerCase())) &&
         (filters.amount === "" || inv.amount.toString().includes(filters.amount))
       );
@@ -232,7 +232,7 @@ export default function Invoices() {
                         </Badge>
                       )}
                     </div>
-                    <div className="text-sm font-medium">{inv.aircraftId} • {inv.title}</div>
+                    <div className="text-sm font-medium">{getAircraftDisplay(inv.aircraftId).fullLabel} • {inv.title}</div>
                   </div>
                   <div className="text-left md:text-right">
                     <div className="text-2xl font-mono font-bold">¥{(inv.amount).toLocaleString()}</div>

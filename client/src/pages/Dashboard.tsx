@@ -4,13 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { MOCK_DATA, WPStatus, Invoice } from "@/lib/mockData";
-import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle, Package, Settings } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { MOCK_DATA, WPStatus, getAircraftDisplay, formatOperationalTimestamp } from "@/lib/mockData";
+import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle, Package, Settings, MessageSquareText } from "lucide-react";
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import { AppContext } from "@/App";
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 
 export default function Dashboard() {
   const ctx = useContext(AppContext);
@@ -20,7 +21,7 @@ export default function Dashboard() {
       if (ctx?.activeCustomer === 'ana') return wp.aircraft.operator === 'Global Airways';
       if (ctx?.activeCustomer === 'peach') return wp.aircraft.operator === 'Nova Airlines';
       if (ctx?.activeCustomer === 'skymark') return wp.aircraft.operator === 'Horizon Air';
-      if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'Global Cargo';
+      if (ctx?.activeCustomer === 'global_cargo') return wp.aircraft.operator === 'AeroBase Cargo';
       return false;
     }
     return wp.aircraft.operator === 'Global Airways'; // Default for Customer role
@@ -28,14 +29,18 @@ export default function Dashboard() {
 
   const activeWPIds = activeWPs.map(wp => wp.id);
   
+  const [aircraftNoteDrafts, setAircraftNoteDrafts] = useState<Record<string, string>>({});
+
   const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => 
     nr.approvalStatus === 'Pending Approval' && activeWPIds.includes(nr.workPackageId.replace('GC-', ''))
   );
   const criticalAlerts = MOCK_DATA.alerts.filter(alert => {
-    if (alert.workPackageId) {
-      return activeWPIds.includes(alert.workPackageId.replace('GC-', ''));
+    if (!alert.workPackageId) return false;
+    if (!activeWPIds.includes(alert.workPackageId.replace('GC-', ''))) return false;
+    if (ctx?.userRole === 'Customer') {
+      return ctx.sharedAlertIds.includes(alert.id);
     }
-    return false;
+    return true;
   });
   const contracts = MOCK_DATA.contracts.filter(c => {
     if (ctx?.userRole === 'MRO Admin') {
@@ -232,7 +237,12 @@ export default function Dashboard() {
               .map(([aircraftId, wps]) => {
               const aircraft = wps[0].aircraft;
               const statusInfo = getAircraftStatus(wps);
-              
+              const aircraftDisplay = getAircraftDisplay(aircraftId);
+              const aircraftNotes = (ctx?.operationalNotes || [])
+                .filter(note => note.scope === 'Aircraft' && note.aircraftId === aircraftId)
+                .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+              const noteDraft = aircraftNoteDrafts[aircraftId] || "";
+
               return (
               <Card key={aircraftId} className="card-technical hover:border-primary/40 transition-all duration-300 group overflow-hidden">
                 {/* Aircraft Header (Expandable Trigger Area) */}
@@ -246,8 +256,9 @@ export default function Dashboard() {
                          </div>
                          
                          <div className="space-y-1.5 flex-1">
-                           <div className="flex items-center gap-2">
-                             <span className="font-heading font-bold text-xl">{aircraftId}</span>
+                           <div className="flex items-center gap-2 flex-wrap">
+                             <span className="font-heading font-bold text-xl">{aircraftDisplay.tailNumber}</span>
+                             <span className="text-sm font-medium text-muted-foreground">MSN {aircraftDisplay.msn}</span>
                              <span className="text-sm font-medium text-muted-foreground">({aircraft.operator} - {aircraft.type})</span>
                              <Badge className={`ml-2 shadow-none font-bold border ${statusInfo.status === 'DELAYED' ? 'bg-destructive text-white border-destructive animate-pulse' : 'bg-success/10 text-success border-success/20'}`}>
                                {statusInfo.status}
@@ -312,6 +323,57 @@ export default function Dashboard() {
                               ))}
                             </tbody>
                           </table>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
+                          <MessageSquareText className="w-4 h-4 text-primary" /> Operational Notes
+                        </h4>
+                        <div className="rounded-md border border-border/50 bg-background p-4 space-y-4">
+                          {ctx?.userRole === 'MRO Admin' && (
+                            <div className="space-y-3 border-b border-border/50 pb-4">
+                              <Textarea
+                                value={noteDraft}
+                                onChange={(e) => setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: e.target.value }))}
+                                placeholder="Add an operational note for this aircraft"
+                                className="min-h-[88px]"
+                                data-testid={`textarea-operational-note-aircraft-${aircraftId}`}
+                              />
+                              <div className="flex justify-end">
+                                <Button
+                                  size="sm"
+                                  disabled={!noteDraft.trim()}
+                                  onClick={() => {
+                                    if (!ctx || !noteDraft.trim()) return;
+                                    ctx.addOperationalNote({
+                                      scope: 'Aircraft',
+                                      aircraftId,
+                                      note: noteDraft.trim(),
+                                      author: ctx.username,
+                                    });
+                                    setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: '' }));
+                                  }}
+                                  data-testid={`button-add-operational-note-aircraft-${aircraftId}`}
+                                >
+                                  Add Note
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                          <div className="space-y-3">
+                            {aircraftNotes.length > 0 ? aircraftNotes.map(note => (
+                              <div key={note.id} className="rounded-md border border-border/50 bg-muted/10 p-3" data-testid={`feed-operational-note-${note.id}`}>
+                                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1 text-xs text-muted-foreground mb-2">
+                                  <span className="font-semibold text-foreground">{note.author}</span>
+                                  <span className="font-mono">{formatOperationalTimestamp(note.timestamp)}</span>
+                                </div>
+                                <p className="text-sm leading-relaxed">{note.note}</p>
+                              </div>
+                            )) : (
+                              <div className="text-sm text-muted-foreground">No operational notes logged for this aircraft.</div>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -549,7 +611,7 @@ export default function Dashboard() {
                                   <Badge variant="outline" className="text-[10px] uppercase bg-destructive text-destructive-foreground">Overdue</Badge>
                                 )}
                               </div>
-                              <div className="text-sm font-medium">{inv.aircraftId} • {inv.title}</div>
+                              <div className="text-sm font-medium">{getAircraftDisplay(inv.aircraftId).fullLabel} • {inv.title}</div>
                             </div>
                             <div className="text-right">
                               <div className="text-xl font-mono font-bold">¥{(inv.amount / 1000000).toFixed(1)}M</div>
@@ -591,12 +653,26 @@ export default function Dashboard() {
                    alert.severity === 'Critical' ? 'bg-destructive/10 border-destructive/20 text-destructive-foreground' : 
                    alert.severity === 'Warning' ? 'bg-warning/10 border-warning/20' : 'bg-muted/30 border-border'
                  }`}>
-                   <div className="flex items-center gap-2 mb-1">
-                     <Badge variant="outline" className={`text-[10px] uppercase h-5 px-1.5 ${
-                       alert.severity === 'Critical' ? 'border-destructive/30 text-destructive' : 
-                       alert.severity === 'Warning' ? 'border-warning/30 text-warning-foreground' : ''
-                     }`}>{alert.type}</Badge>
-                     <span className="text-[10px] font-mono opacity-70">{alert.aircraftId}</span>
+                   <div className="flex items-start justify-between gap-3 mb-1">
+                     <div className="flex items-center gap-2 flex-wrap">
+                       <Badge variant="outline" className={`text-[10px] uppercase h-5 px-1.5 ${
+                         alert.severity === 'Critical' ? 'border-destructive/30 text-destructive' : 
+                         alert.severity === 'Warning' ? 'border-warning/30 text-warning-foreground' : ''
+                       }`}>{alert.type}</Badge>
+                       <span className="text-[10px] font-mono opacity-70">{getAircraftDisplay(alert.aircraftId).fullLabel}</span>
+                       <span className="text-[10px] font-mono opacity-70">Created: {alert.createdDate}</span>
+                     </div>
+                     {ctx?.userRole === 'MRO Admin' && !ctx.sharedAlertIds.includes(alert.id) && (
+                       <Button
+                         size="sm"
+                         variant="outline"
+                         className="h-7 px-2 text-[11px]"
+                         onClick={() => ctx.shareAlertWithCustomer(alert.id)}
+                         data-testid={`button-share-alert-${alert.id}`}
+                       >
+                         Share with Customer
+                       </Button>
+                     )}
                    </div>
                    <p className="text-sm leading-snug font-medium">{alert.message}</p>
                  </div>

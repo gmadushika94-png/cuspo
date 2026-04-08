@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { MOCK_DATA } from "@/lib/mockData";
+import { MOCK_DATA, getAircraftDisplay } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package, Paperclip, Wrench, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
@@ -54,6 +54,7 @@ export default function NonRoutineDetail() {
   }
 
   const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === nr.workPackageId);
+  const aircraftDisplay = getAircraftDisplay(nr.aircraftId);
 
   // Find the contract rule applied
   let appliedContract = null;
@@ -163,7 +164,7 @@ export default function NonRoutineDetail() {
             <div className="flex items-center gap-3 text-muted-foreground">
               <span className="font-mono text-sm bg-muted px-2 py-1 rounded">WP: {nr.workPackageId}</span>
               <span className="text-sm">Raised: {nr.raisedDate}</span>
-              <span className="text-sm">• AC: {nr.aircraftId}</span>
+              <span className="text-sm">• Tail: {aircraftDisplay.tailNumber} • MSN: {aircraftDisplay.msn}</span>
             </div>
           </div>
           <div className="flex flex-col items-end gap-2">

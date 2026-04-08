@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MOCK_DATA } from "@/lib/mockData";
+import { MOCK_DATA, getAircraftDisplay } from "@/lib/mockData";
 import { Link } from "wouter";
 import { AppContext } from "@/App";
 import { useContext, useState, useMemo } from "react";
@@ -119,7 +119,8 @@ export default function ActionItems() {
             const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
             return validAircraftIds.includes(item.aircraftId) || item.relatedItemId === 'INV-1099';
         }
-        return item.aircraftId.includes('ANA') || item.relatedItemId === 'INV-1099'; // Default for Customer role
+        const customerAircraftIds = MOCK_DATA.activeWorkPackages.filter(wp => wp.aircraft.operator === 'Global Airways').map(wp => wp.aircraft.id);
+        return customerAircraftIds.includes(item.aircraftId) || item.relatedItemId === 'INV-1099';
      }).filter(item => !doneItems.includes(item.id));
      
      return [...nonInvoiceItems, ...roleFilteredDynamicInvoices];
@@ -161,7 +162,7 @@ export default function ActionItems() {
       result = result.filter((item: any) => 
         (filters.type === "" || item.type.toLowerCase().includes(filters.type.toLowerCase())) &&
         (filters.priority === "" || item.priority.toLowerCase().includes(filters.priority.toLowerCase())) &&
-        (filters.aircraftId === "" || item.aircraftId.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
+        (filters.aircraftId === "" || getAircraftDisplay(item.aircraftId).searchableText.toLowerCase().includes(filters.aircraftId.toLowerCase())) &&
         (filters.dueDate === "" || item.dueDate.toLowerCase().includes(filters.dueDate.toLowerCase()))
       );
     }
@@ -269,7 +270,7 @@ export default function ActionItems() {
                           {item.priority}
                         </Badge>
                       </td>
-                      <td className="px-4 py-4 text-muted-foreground font-mono text-xs">{item.aircraftId}</td>
+                      <td className="px-4 py-4 text-muted-foreground font-mono text-xs">{getAircraftDisplay(item.aircraftId).fullLabel}</td>
                       <td className="px-4 py-4 font-mono text-xs">
                         {item.dueDate} 14:00
                       </td>
