@@ -592,18 +592,22 @@ export const MOCK_DATA = {
     const isThird = idx % 3 === 0;
 
     const getETA = (status: CustomerMaterial['status'], offset: number) => {
-      const baseDate = new Date('2026-03-30T00:00:00Z');
+      const baseDate = new Date('2026-04-08T00:00:00Z');
       if (status === 'Received') {
-        baseDate.setUTCDate(baseDate.getUTCDate() - (5 + offset));
+        baseDate.setUTCDate(baseDate.getUTCDate() - (2 + (offset % 5)));
       } else {
-        baseDate.setUTCDate(baseDate.getUTCDate() + (3 + offset));
+        baseDate.setUTCDate(baseDate.getUTCDate() + (1 + (offset % 6)));
       }
       return baseDate.toISOString().split('T')[0];
     };
 
-    const getRequiredDate = (eta: string, offset: number) => {
+    const getRequiredDate = (eta: string, offset: number, status: CustomerMaterial['status']) => {
       const requiredDate = new Date(`${eta}T00:00:00Z`);
-      requiredDate.setUTCDate(requiredDate.getUTCDate() - (2 + (offset % 2)));
+      if (status === 'Awaiting') {
+        requiredDate.setUTCDate(requiredDate.getUTCDate() + (2 + (offset % 3)));
+      } else {
+        requiredDate.setUTCDate(requiredDate.getUTCDate() + (1 + (offset % 2)));
+      }
       return requiredDate.toISOString().split('T')[0];
     };
 
@@ -619,7 +623,7 @@ export const MOCK_DATA = {
         part: part1.name,
         partNumber: `${part1.prefix}-${idx + 1}A`,
         qty: isEven ? 1 : 2,
-        requiredDate: getRequiredDate(eta1, idx),
+        requiredDate: getRequiredDate(eta1, idx, status1),
         status: status1,
         fulfillmentMethod: isEven ? 'Drop Ship' : 'On Aircraft',
         eta: eta1,
@@ -630,7 +634,7 @@ export const MOCK_DATA = {
         part: part2.name,
         partNumber: `${part2.prefix}-${idx + 1}B`,
         qty: isEven ? 4 : 1,
-        requiredDate: getRequiredDate(eta2, idx + 1),
+        requiredDate: getRequiredDate(eta2, idx + 1, status2),
         status: status2,
         fulfillmentMethod: isThird ? 'Send from Customer' : 'Drop Ship',
         eta: eta2,
