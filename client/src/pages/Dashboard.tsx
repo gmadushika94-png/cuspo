@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { MOCK_DATA, WPStatus, getAircraftDisplay, formatOperationalTimestamp } from "@/lib/mockData";
+import { MOCK_DATA, WPStatus, Invoice, getAircraftDisplay, formatOperationalTimestamp, getDisplayUserName } from "@/lib/mockData";
 import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle, Package, Settings, MessageSquareText } from "lucide-react";
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
@@ -114,6 +114,14 @@ export default function Dashboard() {
       sourceWpId: null
     };
   };
+
+  const sortedAircraftEntries = Object.entries(uniqueAircraftWPs).sort(([idA, wpsA], [idB, wpsB]) => {
+    const statusA = getAircraftStatus(wpsA).status;
+    const statusB = getAircraftStatus(wpsB).status;
+    if (statusA === 'DELAYED' && statusB !== 'DELAYED') return -1;
+    if (statusB === 'DELAYED' && statusA !== 'DELAYED') return 1;
+    return idA.localeCompare(idB);
+  });
 
   const getStatusColor = (status: WPStatus) => {
     const formattedStatus = status.replace(/\s+/g, '_').toUpperCase();
@@ -226,22 +234,10 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-4">
-            {Object.entries(uniqueAircraftWPs)
-              .sort(([idA, wpsA], [idB, wpsB]) => {
-                const statusA = getAircraftStatus(wpsA).status;
-                const statusB = getAircraftStatus(wpsB).status;
-                if (statusA === 'DELAYED' && statusB !== 'DELAYED') return -1;
-                if (statusB === 'DELAYED' && statusA !== 'DELAYED') return 1;
-                return idA.localeCompare(idB);
-              })
-              .map(([aircraftId, wps]) => {
+            {sortedAircraftEntries.map(([aircraftId, wps]) => {
               const aircraft = wps[0].aircraft;
               const statusInfo = getAircraftStatus(wps);
               const aircraftDisplay = getAircraftDisplay(aircraftId);
-              const aircraftNotes = (ctx?.operationalNotes || [])
-                .filter(note => note.scope === 'Aircraft' && note.aircraftId === aircraftId)
-                .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-              const noteDraft = aircraftNoteDrafts[aircraftId] || "";
 
               return (
               <Card key={aircraftId} className="card-technical hover:border-primary/40 transition-all duration-300 group overflow-hidden">
@@ -323,57 +319,6 @@ export default function Dashboard() {
                               ))}
                             </tbody>
                           </table>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
-                          <MessageSquareText className="w-4 h-4 text-primary" /> Operational Notes
-                        </h4>
-                        <div className="rounded-md border border-border/50 bg-background p-4 space-y-4">
-                          {ctx?.userRole === 'MRO Admin' && (
-                            <div className="space-y-3 border-b border-border/50 pb-4">
-                              <Textarea
-                                value={noteDraft}
-                                onChange={(e) => setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: e.target.value }))}
-                                placeholder="Add an operational note for this aircraft"
-                                className="min-h-[88px]"
-                                data-testid={`textarea-operational-note-aircraft-${aircraftId}`}
-                              />
-                              <div className="flex justify-end">
-                                <Button
-                                  size="sm"
-                                  disabled={!noteDraft.trim()}
-                                  onClick={() => {
-                                    if (!ctx || !noteDraft.trim()) return;
-                                    ctx.addOperationalNote({
-                                      scope: 'Aircraft',
-                                      aircraftId,
-                                      note: noteDraft.trim(),
-                                      author: ctx.username,
-                                    });
-                                    setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: '' }));
-                                  }}
-                                  data-testid={`button-add-operational-note-aircraft-${aircraftId}`}
-                                >
-                                  Add Note
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-                          <div className="space-y-3">
-                            {aircraftNotes.length > 0 ? aircraftNotes.map(note => (
-                              <div key={note.id} className="rounded-md border border-border/50 bg-muted/10 p-3" data-testid={`feed-operational-note-${note.id}`}>
-                                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1 text-xs text-muted-foreground mb-2">
-                                  <span className="font-semibold text-foreground">{note.author}</span>
-                                  <span className="font-mono">{formatOperationalTimestamp(note.timestamp)}</span>
-                                </div>
-                                <p className="text-sm leading-relaxed">{note.note}</p>
-                              </div>
-                            )) : (
-                              <div className="text-sm text-muted-foreground">No operational notes logged for this aircraft.</div>
-                            )}
-                          </div>
                         </div>
                       </div>
 
@@ -654,29 +599,108 @@ export default function Dashboard() {
                    alert.severity === 'Warning' ? 'bg-warning/10 border-warning/20' : 'bg-muted/30 border-border'
                  }`}>
                    <div className="flex items-start justify-between gap-3 mb-1">
-                     <div className="flex items-center gap-2 flex-wrap">
-                       <Badge variant="outline" className={`text-[10px] uppercase h-5 px-1.5 ${
-                         alert.severity === 'Critical' ? 'border-destructive/30 text-destructive' : 
-                         alert.severity === 'Warning' ? 'border-warning/30 text-warning-foreground' : ''
-                       }`}>{alert.type}</Badge>
-                       <span className="text-[10px] font-mono opacity-70">{getAircraftDisplay(alert.aircraftId).fullLabel}</span>
-                       <span className="text-[10px] font-mono opacity-70">Created: {alert.createdDate}</span>
-                     </div>
-                     {ctx?.userRole === 'MRO Admin' && !ctx.sharedAlertIds.includes(alert.id) && (
-                       <Button
-                         size="sm"
-                         variant="outline"
-                         className="h-7 px-2 text-[11px]"
-                         onClick={() => ctx.shareAlertWithCustomer(alert.id)}
-                         data-testid={`button-share-alert-${alert.id}`}
-                       >
-                         Share with Customer
-                       </Button>
-                     )}
-                   </div>
-                   <p className="text-sm leading-snug font-medium">{alert.message}</p>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant="outline" className={`text-[10px] uppercase h-5 px-1.5 ${
+                          alert.severity === 'Critical' ? 'border-destructive/30 text-destructive' : 
+                          alert.severity === 'Warning' ? 'border-warning/30 text-warning-foreground' : ''
+                        }`}>{alert.type}</Badge>
+                        <span className="text-[10px] font-mono opacity-70">{getAircraftDisplay(alert.aircraftId).fullLabel}</span>
+                      </div>
+                      <div className="mt-1 text-[10px] font-mono opacity-70">Created: {alert.createdDate}</div>
+                    </div>
+                    {ctx?.userRole === 'MRO Admin' && !ctx.sharedAlertIds.includes(alert.id) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 min-w-[142px] shrink-0 px-3 text-[11px] whitespace-nowrap"
+                        onClick={() => ctx.shareAlertWithCustomer(alert.id)}
+                        data-testid={`button-share-alert-${alert.id}`}
+                      >
+                        Share with Customer
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-sm leading-snug font-medium">{alert.message}</p>
                  </div>
                ))}
+            </CardContent>
+          </Card>
+
+          <Card className="card-technical">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-heading flex items-center gap-2">
+                <MessageSquareText className="w-4 h-4" /> Operational Notes
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {sortedAircraftEntries.map(([aircraftId, wps]) => {
+                const aircraftDisplay = getAircraftDisplay(aircraftId);
+                const aircraftNotes = (ctx?.operationalNotes || [])
+                  .filter(note => note.scope === 'Aircraft' && note.aircraftId === aircraftId)
+                  .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+                const noteDraft = aircraftNoteDrafts[aircraftId] || "";
+
+                return (
+                  <div key={`aircraft-note-${aircraftId}`} className="rounded-md border border-border/50 bg-background p-4 space-y-4">
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      <div>
+                        <div className="font-heading font-semibold text-sm">{aircraftDisplay.tailNumber}</div>
+                        <div className="text-xs font-mono text-muted-foreground">MSN {aircraftDisplay.msn} • {wps[0].aircraft.operator}</div>
+                      </div>
+                      <Badge variant="outline" className="text-[10px]">{aircraftNotes.length} Notes</Badge>
+                    </div>
+
+                    {ctx?.userRole === 'MRO Admin' && (
+                      <div className="space-y-3 border-b border-border/50 pb-4">
+                        <Textarea
+                          value={noteDraft}
+                          onChange={(e) => setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: e.target.value }))}
+                          placeholder="Add an operational note for this aircraft"
+                          className="min-h-[88px]"
+                          data-testid={`textarea-operational-note-aircraft-${aircraftId}`}
+                        />
+                        <div className="flex justify-end">
+                          <Button
+                            size="sm"
+                            disabled={!noteDraft.trim()}
+                            onClick={() => {
+                              if (!ctx || !noteDraft.trim()) return;
+                              ctx.addOperationalNote({
+                                scope: 'Aircraft',
+                                aircraftId,
+                                note: noteDraft.trim(),
+                                author: getDisplayUserName(
+                                  ctx.username,
+                                  ctx.userRole === 'Customer' ? 'Customer' : 'MRO Admin'
+                                ),
+                              });
+                              setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: "" }));
+                            }}
+                            data-testid={`button-add-operational-note-aircraft-${aircraftId}`}
+                          >
+                            Add Note
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-3">
+                      {aircraftNotes.length > 0 ? aircraftNotes.map(note => (
+                        <div key={note.id} className="rounded-md border border-border/50 bg-muted/10 p-3" data-testid={`feed-operational-note-${note.id}`}>
+                          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1 text-xs text-muted-foreground mb-2">
+                            <span className="font-semibold text-foreground">{getDisplayUserName(note.author)}</span>
+                            <span className="font-mono">{formatOperationalTimestamp(note.timestamp)}</span>
+                          </div>
+                          <p className="text-sm leading-relaxed">{note.note}</p>
+                        </div>
+                      )) : (
+                        <div className="text-sm text-muted-foreground">No operational notes logged for this aircraft.</div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </CardContent>
           </Card>
 

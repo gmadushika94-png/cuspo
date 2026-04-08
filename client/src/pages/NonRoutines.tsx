@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { MOCK_DATA, getAircraftDisplay } from "@/lib/mockData";
+import { MOCK_DATA, getAircraftDisplay, getDisplayUserName } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, CheckSquare, Search, Filter, ArrowUpDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
@@ -243,7 +243,10 @@ export default function NonRoutines() {
     const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
     const isMRO = ctx?.userRole === 'MRO Admin';
     const decisionTimestamp = getDecisionTimestamp();
-    const decisionUser = ctx?.username || (isMRO ? 'admin@aerobasemro.com' : 'customer@airline.com');
+    const decisionUser = getDisplayUserName(
+      ctx?.username,
+      isMRO ? 'MRO Admin' : 'Customer'
+    );
     
     setNrs(prev => prev.map(nr => {
       if (nr.id === selectedNrId) {

@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { MOCK_DATA, getAircraftDisplay } from "@/lib/mockData";
+import { MOCK_DATA, getAircraftDisplay, getDisplayUserName } from "@/lib/mockData";
 import { CheckCircle2, XCircle, Clock, ArrowLeft, Activity, DollarSign, Target, Calendar, Search, Package, Paperclip, Wrench, CheckSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRoute, Link } from "wouter";
@@ -55,6 +55,32 @@ export default function NonRoutineDetail() {
 
   const wp = MOCK_DATA.activeWorkPackages.find(w => w.id === nr.workPackageId);
   const aircraftDisplay = getAircraftDisplay(nr.aircraftId);
+  const isAutoApproved = (nr.quantityCapExceedance || 0) === 0 && (nr.priceCapExceedance || 0) === 0;
+
+  const getDecisionDisplay = (role: 'MRO Admin' | 'Customer') => {
+    if (isAutoApproved) {
+      return { by: '', date: '' };
+    }
+
+    const status = role === 'MRO Admin' ? nr.mroApprovalStatus : nr.customerApprovalStatus;
+    const rawUser = role === 'MRO Admin' ? nr.mroApprovedRejectedBy : nr.customerApprovedRejectedBy;
+    const rawDate = role === 'MRO Admin' ? nr.mroApprovedRejectedDate : nr.customerApprovedRejectedDate;
+
+    if (status !== 'Approved' && status !== 'Rejected') {
+      return {
+        by: rawUser ? getDisplayUserName(rawUser, role) : '',
+        date: rawDate || '',
+      };
+    }
+
+    return {
+      by: getDisplayUserName(rawUser, role),
+      date: rawDate || `${nr.raisedDate} ${role === 'MRO Admin' ? '09:30' : '14:15'} UTC`,
+    };
+  };
+
+  const mroDecision = getDecisionDisplay('MRO Admin');
+  const customerDecision = getDecisionDisplay('Customer');
 
   // Find the contract rule applied
   let appliedContract = null;
@@ -93,7 +119,10 @@ export default function NonRoutineDetail() {
     const newStatus = modalAction === 'Approve' ? 'Approved' : 'Rejected';
     const isMRO = ctx?.userRole === 'MRO Admin';
     const decisionTimestamp = getDecisionTimestamp();
-    const decisionUser = ctx?.username || (isMRO ? 'admin@aerobasemro.com' : 'customer@airline.com');
+    const decisionUser = getDisplayUserName(
+      ctx?.username,
+      isMRO ? 'MRO Admin' : 'Customer'
+    );
     
     if(!nr) return;
     let updatedNr = { ...nr };
@@ -261,11 +290,11 @@ export default function NonRoutineDetail() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                       <div>
                         <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">MRO Approved/Rejected By</p>
-                        <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.mroApprovedRejectedBy || '-'}</p>
+                        <p className="font-mono bg-background border border-border/50 rounded px-3 py-2 min-h-10">{mroDecision.by}</p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">MRO Approved/Rejected Date</p>
-                        <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.mroApprovedRejectedDate || '-'}</p>
+                        <p className="font-mono bg-background border border-border/50 rounded px-3 py-2 min-h-10">{mroDecision.date}</p>
                       </div>
                     </div>
                   </div>
@@ -281,11 +310,11 @@ export default function NonRoutineDetail() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     <div>
                       <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Customer Approved/Rejected By</p>
-                      <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.customerApprovedRejectedBy || '-'}</p>
+                      <p className="font-mono bg-background border border-border/50 rounded px-3 py-2 min-h-10">{customerDecision.by}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">Customer Approved/Rejected Date</p>
-                      <p className="font-mono bg-background border border-border/50 rounded px-3 py-2">{nr.customerApprovedRejectedDate || '-'}</p>
+                      <p className="font-mono bg-background border border-border/50 rounded px-3 py-2 min-h-10">{customerDecision.date}</p>
                     </div>
                   </div>
                 </div>

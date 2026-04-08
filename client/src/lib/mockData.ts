@@ -225,6 +225,36 @@ export const formatOperationalTimestamp = (timestamp: string) => {
   return `${date.toISOString().replace('T', ' ').slice(0, 16)} UTC`;
 };
 
+const DISPLAY_NAME_LOOKUP: Record<string, string> = {
+  'admin@aerobasemro.com': 'Alain Prost',
+  'customer@airline.com': 'Ayrton Senna',
+  'ops.control@aerobasemro.com': 'Alain Prost',
+  'planning@aerobasemro.com': 'Niki Lauda',
+  'production.lead@aerobasemro.com': 'Nigel Mansell',
+  'base.maintenance@aerobasemro.com': 'Riccardo Patrese',
+};
+
+export const getDisplayUserName = (username?: string, fallbackRole?: 'MRO Admin' | 'Customer') => {
+  if (!username?.trim()) {
+    if (fallbackRole === 'MRO Admin') return 'Alain Prost';
+    if (fallbackRole === 'Customer') return 'Ayrton Senna';
+    return '';
+  }
+
+  if (DISPLAY_NAME_LOOKUP[username]) {
+    return DISPLAY_NAME_LOOKUP[username];
+  }
+
+  if (!username.includes('@')) {
+    return username;
+  }
+
+  return username
+    .split('@')[0]
+    .replace(/[._-]+/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
 export const DEFAULT_SHARED_ALERT_IDS = ['ALR-001', 'ALR-002', 'ALR-004'];
 
 export const ALL_CUSTOMERS = [
