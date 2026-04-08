@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MOCK_DATA, WPStatus, Invoice, getAircraftDisplay, formatOperationalTimestamp, getDisplayUserName } from "@/lib/mockData";
-import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle, Package, Settings, MessageSquareText } from "lucide-react";
+import { Plane, AlertTriangle, CheckCircle2, Clock, ArrowRight, Activity, Wrench, FileText, ClipboardList, Zap, ShieldAlert, BarChart, ClipboardCheck, DollarSign, Download, ExternalLink, XCircle, Package, Settings, MessageSquareText, SquarePen } from "lucide-react";
 import { Link } from "wouter";
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
@@ -30,6 +31,7 @@ export default function Dashboard() {
   const activeWPIds = activeWPs.map(wp => wp.id);
   
   const [generalNoteDraft, setGeneralNoteDraft] = useState('');
+  const [isNoteEditorOpen, setIsNoteEditorOpen] = useState(false);
 
   const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => 
     nr.approvalStatus === 'Pending Approval' && activeWPIds.includes(nr.workPackageId.replace('GC-', ''))
@@ -222,73 +224,6 @@ export default function Dashboard() {
           </Card>
         </Link>
       </div>
-
-      <Card className="card-technical mb-6">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-heading flex items-center gap-2">
-            <MessageSquareText className="w-4 h-4" /> Operational Notes
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {ctx?.userRole === 'MRO Admin' && (
-            <div className="space-y-3">
-              <Textarea
-                value={generalNoteDraft}
-                onChange={(e) => setGeneralNoteDraft(e.target.value)}
-                placeholder="Add a general operational note"
-                className="min-h-[96px]"
-                data-testid="textarea-operational-note-general"
-              />
-              <div className="flex justify-end">
-                <Button
-                  size="sm"
-                  disabled={!generalNoteDraft.trim()}
-                  onClick={() => {
-                    if (!ctx || !generalNoteDraft.trim()) return;
-                    ctx.addOperationalNote({
-                      scope: 'General',
-                      note: generalNoteDraft.trim(),
-                      author: getDisplayUserName(
-                        ctx.username,
-                        ctx.userRole === 'Customer' ? 'Customer' : 'MRO Admin'
-                      ),
-                    });
-                    setGeneralNoteDraft('');
-                  }}
-                  data-testid="button-add-operational-note-general"
-                >
-                  Add Note
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <div className="rounded-md border border-border/50 bg-background overflow-hidden">
-            <table className="w-full text-sm text-left">
-              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Author</th>
-                  <th className="px-4 py-3 font-medium">Note</th>
-                  <th className="px-4 py-3 font-medium">Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {generalOperationalNotes.length > 0 ? generalOperationalNotes.map(note => (
-                  <tr key={note.id} className="border-b border-border/50 last:border-0 align-top" data-testid={`row-operational-note-${note.id}`}>
-                    <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{getDisplayUserName(note.author)}</td>
-                    <td className="px-4 py-3 leading-relaxed">{note.note}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{formatOperationalTimestamp(note.timestamp)}</td>
-                  </tr>
-                )) : (
-                  <tr>
-                    <td colSpan={3} className="px-4 py-4 text-center text-muted-foreground">No operational notes available.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
@@ -703,6 +638,97 @@ export default function Dashboard() {
 
         </div>
       </div>
+
+      <Card className="card-technical mt-6">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-heading flex items-center gap-2">
+            <MessageSquareText className="w-4 h-4" /> Operational Notes
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {ctx?.userRole === 'MRO Admin' && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Input
+                  value={generalNoteDraft}
+                  onChange={(e) => setGeneralNoteDraft(e.target.value)}
+                  placeholder="Add a general operational note"
+                  className="h-10"
+                  data-testid="input-operational-note-general"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0"
+                  onClick={() => setIsNoteEditorOpen((open) => !open)}
+                  data-testid="button-toggle-operational-note-editor"
+                >
+                  <SquarePen className="w-4 h-4" />
+                </Button>
+              </div>
+              {isNoteEditorOpen && (
+                <div className="space-y-3">
+                  <Textarea
+                    value={generalNoteDraft}
+                    onChange={(e) => setGeneralNoteDraft(e.target.value)}
+                    placeholder="Add a general operational note"
+                    className="min-h-[120px]"
+                    data-testid="textarea-operational-note-general"
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      size="sm"
+                      disabled={!generalNoteDraft.trim()}
+                      onClick={() => {
+                        if (!ctx || !generalNoteDraft.trim()) return;
+                        ctx.addOperationalNote({
+                          scope: 'General',
+                          note: generalNoteDraft.trim(),
+                          author: getDisplayUserName(
+                            ctx.username,
+                            ctx.userRole === 'Customer' ? 'Customer' : 'MRO Admin'
+                          ),
+                        });
+                        setGeneralNoteDraft('');
+                        setIsNoteEditorOpen(false);
+                      }}
+                      data-testid="button-add-operational-note-general"
+                    >
+                      Add Note
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="rounded-md border border-border/50 bg-background overflow-hidden">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Author</th>
+                  <th className="px-4 py-3 font-medium">Note</th>
+                  <th className="px-4 py-3 font-medium">Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {generalOperationalNotes.length > 0 ? generalOperationalNotes.map(note => (
+                  <tr key={note.id} className="border-b border-border/50 last:border-0 align-top" data-testid={`row-operational-note-${note.id}`}>
+                    <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{getDisplayUserName(note.author)}</td>
+                    <td className="px-4 py-3 leading-relaxed">{note.note}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{formatOperationalTimestamp(note.timestamp)}</td>
+                  </tr>
+                )) : (
+                  <tr>
+                    <td colSpan={3} className="px-4 py-4 text-center text-muted-foreground">No operational notes available.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
     </AppShell>
   );
 }
