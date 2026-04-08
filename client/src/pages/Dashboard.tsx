@@ -62,15 +62,15 @@ export default function Dashboard() {
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, 2);
 
-  const uniqueActionItems = (MOCK_DATA.actionItems || []).reduce((acc, item) => {
-    const key = item.relatedItemId || item.id;
+  const baseActionItems = Array.from((MOCK_DATA.actionItems || []).reduce((acc, item) => {
+    const key = item.type.includes('Invoice') ? item.id : (item.relatedItemId || item.id);
     if (!acc.has(key)) {
       acc.set(key, item);
     }
     return acc;
-  }, new Map());
+  }, new Map()).values());
 
-  const pendingActionItems = Array.from(uniqueActionItems.values()).filter((item: any) => {
+  const roleFilteredActionItems = baseActionItems.filter((item: any) => {
     if (item.type.includes('NR Approval') && item.relatedItemId) {
       const nr = MOCK_DATA.nonRoutines.find(n => n.id === item.relatedItemId);
       if (nr) {
@@ -78,8 +78,65 @@ export default function Dashboard() {
         if (ctx?.userRole === 'Customer' && nr.customerApprovalStatus === 'Approved') return false;
       }
     }
-    return activeWPIds.includes(item.workPackageId) && item.status === 'Pending';
+
+    if (item.type.includes('Invoice') && item.relatedItemId) {
+      const inv = MOCK_DATA.invoices.find(i => i.id === item.relatedItemId);
+      if (item.type === 'Invoice Pending Approval' && inv?.status !== 'Pending Approval') return false;
+      if (item.type === 'Overdue Invoice Payment' && !inv?.isOverdue) return false;
+    }
+
+    if (ctx?.userRole === 'MRO Admin') {
+      const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
+      return validAircraftIds.includes(item.aircraftId);
+    }
+
+    const customerAircraftIds = MOCK_DATA.activeWorkPackages
+      .filter(wp => wp.aircraft.operator === 'Global Airways')
+      .map(wp => wp.aircraft.id);
+    return customerAircraftIds.includes(item.aircraftId);
   });
+
+  const dynamicInvoiceItems = [
+    ...MOCK_DATA.invoices
+      .filter(inv => inv.status === 'Pending Approval')
+      .map(inv => ({
+        id: `act-inv-pend-${inv.id}`,
+        type: 'Invoice Pending Approval',
+        workPackageId: 'Multiple',
+        aircraftId: inv.aircraftId,
+        priority: 'High',
+        dueDate: inv.dueDate,
+        status: 'Pending',
+        relatedItemId: inv.id
+      })),
+    ...MOCK_DATA.invoices
+      .filter(inv => inv.isOverdue)
+      .map(inv => ({
+        id: `act-inv-over-${inv.id}`,
+        type: 'Overdue Invoice Payment',
+        workPackageId: 'Multiple',
+        aircraftId: inv.aircraftId,
+        priority: 'Critical',
+        dueDate: inv.dueDate,
+        status: 'Pending',
+        relatedItemId: inv.id
+      }))
+  ].filter(item => {
+    if (ctx?.userRole === 'MRO Admin') {
+      const validAircraftIds = activeWPs.map(wp => wp.aircraft.id);
+      return validAircraftIds.includes(item.aircraftId) || item.relatedItemId === 'INV-1099';
+    }
+
+    const customerAircraftIds = MOCK_DATA.activeWorkPackages
+      .filter(wp => wp.aircraft.operator === 'Global Airways')
+      .map(wp => wp.aircraft.id);
+    return customerAircraftIds.includes(item.aircraftId) || item.relatedItemId === 'INV-1099';
+  });
+
+  const pendingActionItems = [
+    ...roleFilteredActionItems.filter((item: any) => !item.type.includes('Invoice') && item.status === 'Pending'),
+    ...dynamicInvoiceItems
+  ];
   
   // Calculate dynamic snapshot based on filtered data
   const snapshot = {
