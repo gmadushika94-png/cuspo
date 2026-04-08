@@ -259,6 +259,8 @@ export const DEFAULT_SHARED_ALERT_IDS = ['ALR-001', 'ALR-002', 'ALR-004'];
 
 const NON_ROUTINES_PER_WORK_PACKAGE = 128;
 const MAX_PENDING_APPROVAL_NON_ROUTINES = 20;
+const MAX_CUSTOMER_PENDING_NON_ROUTINES = 10;
+const MAX_MRO_PENDING_NON_ROUTINES = 10;
 
 export const ALL_CUSTOMERS = [
   {
@@ -415,6 +417,8 @@ const getInitialApprovalStatuses = (
 };
 
 let pendingApprovalCounter = 0;
+let customerPendingCounter = 0;
+let mroPendingCounter = 0;
 
 const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
   const baseDescriptions = [
@@ -447,8 +451,23 @@ const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
     let approvalStatuses = statuses;
 
     if (statuses.approvalStatus === 'Pending Approval') {
-      pendingApprovalCounter += 1;
-      if (pendingApprovalCounter > MAX_PENDING_APPROVAL_NON_ROUTINES) {
+      const requiresCustomerDecision = statuses.mroApprovalStatus === 'Approved' && statuses.customerApprovalStatus === 'Pending Approval';
+      const requiresMroDecision = statuses.mroApprovalStatus === 'Pending Approval';
+
+      const canKeepCustomerPending = requiresCustomerDecision
+        && customerPendingCounter < MAX_CUSTOMER_PENDING_NON_ROUTINES
+        && pendingApprovalCounter < MAX_PENDING_APPROVAL_NON_ROUTINES;
+      const canKeepMroPending = requiresMroDecision
+        && mroPendingCounter < MAX_MRO_PENDING_NON_ROUTINES
+        && pendingApprovalCounter < MAX_PENDING_APPROVAL_NON_ROUTINES;
+
+      if (canKeepCustomerPending) {
+        customerPendingCounter += 1;
+        pendingApprovalCounter += 1;
+      } else if (canKeepMroPending) {
+        mroPendingCounter += 1;
+        pendingApprovalCounter += 1;
+      } else {
         approvalStatuses = {
           mroApprovalStatus: 'Approved',
           customerApprovalStatus: 'Approved',
