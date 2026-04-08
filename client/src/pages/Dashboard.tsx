@@ -223,6 +223,73 @@ export default function Dashboard() {
         </Link>
       </div>
 
+      <Card className="card-technical mb-6">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-heading flex items-center gap-2">
+            <MessageSquareText className="w-4 h-4" /> Operational Notes
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {ctx?.userRole === 'MRO Admin' && (
+            <div className="space-y-3">
+              <Textarea
+                value={generalNoteDraft}
+                onChange={(e) => setGeneralNoteDraft(e.target.value)}
+                placeholder="Add a general operational note"
+                className="min-h-[96px]"
+                data-testid="textarea-operational-note-general"
+              />
+              <div className="flex justify-end">
+                <Button
+                  size="sm"
+                  disabled={!generalNoteDraft.trim()}
+                  onClick={() => {
+                    if (!ctx || !generalNoteDraft.trim()) return;
+                    ctx.addOperationalNote({
+                      scope: 'General',
+                      note: generalNoteDraft.trim(),
+                      author: getDisplayUserName(
+                        ctx.username,
+                        ctx.userRole === 'Customer' ? 'Customer' : 'MRO Admin'
+                      ),
+                    });
+                    setGeneralNoteDraft('');
+                  }}
+                  data-testid="button-add-operational-note-general"
+                >
+                  Add Note
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-md border border-border/50 bg-background overflow-hidden">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Author</th>
+                  <th className="px-4 py-3 font-medium">Note</th>
+                  <th className="px-4 py-3 font-medium">Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {generalOperationalNotes.length > 0 ? generalOperationalNotes.map(note => (
+                  <tr key={note.id} className="border-b border-border/50 last:border-0 align-top" data-testid={`row-operational-note-${note.id}`}>
+                    <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{getDisplayUserName(note.author)}</td>
+                    <td className="px-4 py-3 leading-relaxed">{note.note}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{formatOperationalTimestamp(note.timestamp)}</td>
+                  </tr>
+                )) : (
+                  <tr>
+                    <td colSpan={3} className="px-4 py-4 text-center text-muted-foreground">No operational notes available.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Main Feed: Aircraft in Maintenance & Customer Materials */}
@@ -517,14 +584,14 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-2xl font-mono font-bold text-white">
+                <span className="text-2xl font-mono font-bold text-destructive">¥{(overdueInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M</span>
+                <span className="text-sm text-muted-foreground">Overdue</span>
+              </div>
+              <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
+                <span className="text-xl font-mono font-bold text-white">
                   ¥{(pendingReviewInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
                 </span>
                 <span className="text-sm font-medium text-muted-foreground">Pending Review</span>
-              </div>
-              <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-xl font-mono font-bold text-destructive">¥{(overdueInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M</span>
-                <span className="text-sm text-muted-foreground">Overdue</span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">
@@ -633,72 +700,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="card-technical">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-heading flex items-center gap-2">
-                <MessageSquareText className="w-4 h-4" /> Operational Notes
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {ctx?.userRole === 'MRO Admin' && (
-                <div className="space-y-3">
-                  <Textarea
-                    value={generalNoteDraft}
-                    onChange={(e) => setGeneralNoteDraft(e.target.value)}
-                    placeholder="Add a general operational note"
-                    className="min-h-[96px]"
-                    data-testid="textarea-operational-note-general"
-                  />
-                  <div className="flex justify-end">
-                    <Button
-                      size="sm"
-                      disabled={!generalNoteDraft.trim()}
-                      onClick={() => {
-                        if (!ctx || !generalNoteDraft.trim()) return;
-                        ctx.addOperationalNote({
-                          scope: 'General',
-                          note: generalNoteDraft.trim(),
-                          author: getDisplayUserName(
-                            ctx.username,
-                            ctx.userRole === 'Customer' ? 'Customer' : 'MRO Admin'
-                          ),
-                        });
-                        setGeneralNoteDraft('');
-                      }}
-                      data-testid="button-add-operational-note-general"
-                    >
-                      Add Note
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              <div className="rounded-md border border-border/50 bg-background overflow-hidden">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">Author</th>
-                      <th className="px-4 py-3 font-medium">Note</th>
-                      <th className="px-4 py-3 font-medium">Updated</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {generalOperationalNotes.length > 0 ? generalOperationalNotes.map(note => (
-                      <tr key={note.id} className="border-b border-border/50 last:border-0 align-top" data-testid={`row-operational-note-${note.id}`}>
-                        <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{getDisplayUserName(note.author)}</td>
-                        <td className="px-4 py-3 leading-relaxed">{note.note}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{formatOperationalTimestamp(note.timestamp)}</td>
-                      </tr>
-                    )) : (
-                      <tr>
-                        <td colSpan={3} className="px-4 py-4 text-center text-muted-foreground">No operational notes available.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
 
         </div>
       </div>
