@@ -19,6 +19,8 @@ import Help from "@/pages/Help";
 import Login from "@/pages/Login";
 import { DEFAULT_SHARED_ALERT_IDS, INITIAL_OPERATIONAL_NOTES, OperationalNote } from "@/lib/mockData";
 
+const normalizeOperationalNotes = (notes: OperationalNote[]) => notes.map(note => note.scope === 'Aircraft' ? { ...note, scope: 'General' as const } : note);
+
 export const AppContext = createContext<{
   userRole: string;
   username: string;
@@ -41,7 +43,7 @@ function Router() {
   });
   const [operationalNotes, setOperationalNotes] = useState<OperationalNote[]>(() => {
     const stored = localStorage.getItem('operationalNotes');
-    return stored ? JSON.parse(stored) : INITIAL_OPERATIONAL_NOTES;
+    return stored ? normalizeOperationalNotes(JSON.parse(stored)) : INITIAL_OPERATIONAL_NOTES;
   });
   const [, setLocation] = useLocation();
 

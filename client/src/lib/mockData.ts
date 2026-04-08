@@ -168,8 +168,8 @@ export interface CustomerMaterial {
 
 export interface OperationalNote {
   id: string;
-  scope: 'Aircraft' | 'Work Package';
-  aircraftId: string;
+  scope: 'General' | 'Aircraft' | 'Work Package';
+  aircraftId?: string;
   workPackageId?: string;
   note: string;
   author: string;
@@ -257,6 +257,8 @@ export const getDisplayUserName = (username?: string, fallbackRole?: 'MRO Admin'
 
 export const DEFAULT_SHARED_ALERT_IDS = ['ALR-001', 'ALR-002', 'ALR-004'];
 
+const NON_ROUTINES_PER_WORK_PACKAGE = 128;
+
 export const ALL_CUSTOMERS = [
   {
     id: 'ana', name: 'Global Airways',
@@ -317,8 +319,8 @@ const generateWP = (id: string, operator: string, legacyAircraftId: string, type
     delayCause: status === 'DELAYED' ? delayCause : undefined,
     daysRemaining,
     contractReference: `${operator === 'Global Airways' ? 'ANA-Q1-2026' : operator === 'Nova Airlines' ? 'Peach-DCheck' : operator === 'Horizon Air' ? 'Skymark-AChk' : 'GlobalCargo-Q1-2026'} (${title})`,
-    tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: 20 + (progress % 10) },
-    nrStats: { total: 20 + (progress % 10), completed: Math.floor((20 + (progress % 10)) * (progress / 100)) }
+    tasks: { total: 1000 + Math.floor(progress * 10), completed: Math.floor(progress * 10), open: 1000, nr: NON_ROUTINES_PER_WORK_PACKAGE },
+    nrStats: { total: NON_ROUTINES_PER_WORK_PACKAGE, completed: Math.floor(NON_ROUTINES_PER_WORK_PACKAGE * (progress / 100)) }
   };
 };
 
@@ -351,18 +353,16 @@ const generatedWPs = [
 
 export const INITIAL_OPERATIONAL_NOTES: OperationalNote[] = [
   {
-    id: 'NOTE-AC-001',
-    scope: 'Aircraft',
-    aircraftId: generatedWPs.find(wp => wp.id === 'WP-045')?.aircraft.id || resolveAircraftIdentity('GA-804').tail,
-    note: 'Next Monday we will not work because of National Holiday.',
+    id: 'NOTE-GEN-001',
+    scope: 'General',
+    note: 'Next Monday the base will run on reduced staffing during the national holiday, so handovers must be closed out by end of second shift.',
     author: 'ops.control@aerobasemro.com',
     timestamp: '2026-03-28T09:00:00Z',
   },
   {
-    id: 'NOTE-AC-002',
-    scope: 'Aircraft',
-    aircraftId: generatedWPs.find(wp => wp.id === 'WP-046')?.aircraft.id || resolveAircraftIdentity('NA-304').tail,
-    note: 'Inbound engine borescope team will arrive on second shift for the remaining inspections.',
+    id: 'NOTE-GEN-002',
+    scope: 'General',
+    note: 'Inbound borescope specialists are confirmed for second shift tomorrow and will support the remaining engine inspection backlog.',
     author: 'planning@aerobasemro.com',
     timestamp: '2026-03-29T14:20:00Z',
   },
@@ -413,12 +413,80 @@ const getInitialApprovalStatuses = (
   };
 };
 
+const generatedNonRoutines = generatedWPs.flatMap((wp, i) => {
+  const baseDescriptions = [
+    { desc: 'Skin Corrosion', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-001', type: 'Quantity Cap Exceeded', laborImpact: 2, quantityCapExceedance: 2, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Approved', exec: 'In Work' },
+    { desc: 'Wiring Damage', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-002', type: 'Material Cap Exceedance', laborImpact: 3, quantityCapExceedance: 0, priceCapExceedance: 12000, mroStatus: 'Pending Approval', custStatus: 'Pending Approval', exec: 'Open' },
+    { desc: 'Hydraulic Leak', contractLineId: 'Line 3', contractRuleId: 'CR-003', type: 'Quantity Cap Exceeded', laborImpact: 5, quantityCapExceedance: 3, priceCapExceedance: 0, mroStatus: 'Rejected', custStatus: 'Rejected', exec: 'Closed' },
+    { desc: 'Engine Fan Blade Wear', contractLineId: 'Line 3', contractRuleId: 'CR-004', type: 'Material Cap Exceedance', laborImpact: 4, quantityCapExceedance: 0, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Approved', exec: 'In Work' },
+    { desc: 'Landing Gear Wear', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-001', type: 'Quantity Cap Exceeded', laborImpact: 8, quantityCapExceedance: 4, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Pending Approval', exec: 'Open' },
+    { desc: 'Avionics Fault', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-002', type: 'Material Cap Exceedance', laborImpact: 4, quantityCapExceedance: 0, priceCapExceedance: 18000, mroStatus: 'Pending Approval', custStatus: 'Pending Approval', exec: 'Open' },
+    { desc: 'Fuel System Check', contractLineId: 'Line 3', contractRuleId: 'CR-003', type: 'Quantity Cap Exceeded', laborImpact: 3, quantityCapExceedance: 0, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Approved', exec: 'In Work' },
+    { desc: 'Cargo Door Alignment', contractLineId: 'Line 3', contractRuleId: 'CR-004', type: 'Material Cap Exceedance', laborImpact: 6, quantityCapExceedance: 0, priceCapExceedance: 24000, mroStatus: 'Pending Approval', custStatus: 'Pending Approval', exec: 'In Work' }
+  ];
+
+  return Array.from({ length: NON_ROUTINES_PER_WORK_PACKAGE }, (_, nrIndex) => {
+    const template = baseDescriptions[(i * 5 + nrIndex) % baseDescriptions.length];
+    const statuses = getInitialApprovalStatuses(
+      template.quantityCapExceedance,
+      template.priceCapExceedance,
+      template.mroStatus as NonRoutine['mroApprovalStatus'],
+      template.custStatus as NonRoutine['customerApprovalStatus']
+    );
+    const taskNumber = String((nrIndex % 24) + 1).padStart(2, '0');
+    const sectionBlock = `${i + 1}${String.fromCharCode(65 + (nrIndex % 26))}${Math.floor(nrIndex / 26) + 1}`;
+    const raisedDay = String((nrIndex % 28) + 1).padStart(2, '0');
+    const capExceededAmount = template.priceCapExceedance === 0 ? 0 : template.priceCapExceedance + (nrIndex % 4) * 1000;
+
+    return {
+      id: `NR-${wp.id}-${nrIndex + 1}`,
+      workPackageId: wp.id,
+      foundDuring: `TSK-${taskNumber}`,
+      description: `${template.desc} at Section ${sectionBlock}`,
+      contractLineId: template.contractLineId,
+      contractRuleId: template.contractRuleId,
+      estimatedCost: 50000 + ((nrIndex % 8) + 1) * 25000,
+      scheduleImpactDays: nrIndex % 7 === 0 ? 1 : 0,
+      scheduledEndDate: `2026-03-${raisedDay}`,
+      executionStatus: template.exec as NonRoutine['executionStatus'],
+      approvalStatus: statuses.approvalStatus,
+      mroApprovalStatus: statuses.mroApprovalStatus,
+      customerApprovalStatus: statuses.customerApprovalStatus,
+      approvalType: template.type as NonRoutine['approvalType'],
+      raisedDate: `2026-03-${raisedDay}`,
+      aircraftId: wp.aircraft.id,
+      estimatedLaborImpact: template.laborImpact + (nrIndex % 3),
+      quantityCapExceedance: template.quantityCapExceedance,
+      priceCapExceedance: capExceededAmount,
+      capExceededAmount,
+      partsDetails: [
+        {
+          name: nrIndex % 2 === 0 ? 'Aluminium Repair Kit' : 'Wiring Harness Segment',
+          number: nrIndex % 2 === 0 ? `ARK-${i + 1}${nrIndex + 1}` : `WHS-${i + 1}${nrIndex + 1}`,
+          qty: (nrIndex % 3) + 1,
+          cost: 18000 + (nrIndex % 5) * 6000
+        }
+      ],
+      laborDetails: [
+        { skill: 'Mechanic', hours: template.laborImpact + (nrIndex % 2), rate: 8500 },
+        { skill: nrIndex % 2 === 0 ? 'Structures' : 'Avionics', hours: 1 + (nrIndex % 3), rate: nrIndex % 2 === 0 ? 9800 : 11000 }
+      ],
+      customerPartsDetails: [
+        {
+          name: nrIndex % 2 === 0 ? 'Bonded Sealant Pack' : 'Connector Pin Set',
+          number: nrIndex % 2 === 0 ? `BSP-${i + 1}${nrIndex + 1}` : `CPS-${i + 1}${nrIndex + 1}`
+        }
+      ]
+    };
+  });
+}) as NonRoutine[];
+
 export const MOCK_DATA = {
   healthSnapshot: {
     wpsInMaintenance: generatedWPs.length,
     wpsDelayed: generatedWPs.filter(wp => wp.status === 'DELAYED').length,
-    openNRs: generatedWPs.length * 2,
-    pendingApprovals: generatedWPs.length
+    openNRs: generatedNonRoutines.filter(nr => nr.executionStatus !== 'Closed').length,
+    pendingApprovals: generatedNonRoutines.filter(nr => nr.approvalStatus === 'Pending Approval').length
   },
   activeWorkPackages: generatedWPs,
   contracts: [
@@ -466,52 +534,7 @@ export const MOCK_DATA = {
       ]
     }
   ] as Contract[],
-  nonRoutines: generatedWPs.flatMap((wp, i) => {
-    const baseDescriptions = [
-      { desc: 'Skin Corrosion', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-001', type: 'Quantity Cap Exceeded', laborImpact: 2, quantityCapExceedance: 2, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Approved', exec: 'In Work' },
-      { desc: 'Wiring Damage', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-002', type: 'Material Cap Exceedance', laborImpact: 3, quantityCapExceedance: 0, priceCapExceedance: 12000, mroStatus: 'Pending Approval', custStatus: 'Pending Approval', exec: 'Open' },
-      { desc: 'Hydraulic Leak', contractLineId: 'Line 3', contractRuleId: 'CR-003', type: 'Quantity Cap Exceeded', laborImpact: 5, quantityCapExceedance: 3, priceCapExceedance: 0, mroStatus: 'Rejected', custStatus: 'Rejected', exec: 'Closed' },
-      { desc: 'Engine Fan Blade Wear', contractLineId: 'Line 3', contractRuleId: 'CR-004', type: 'Material Cap Exceedance', laborImpact: 4, quantityCapExceedance: 0, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Approved', exec: 'Closed' },
-      { desc: 'Landing Gear Wear', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-001', type: 'Quantity Cap Exceeded', laborImpact: 8, quantityCapExceedance: 4, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Pending Approval', exec: 'Open' },
-      { desc: 'Avionics Fault', contractLineId: 'CL-AIRFRAME', contractRuleId: 'CR-002', type: 'Material Cap Exceedance', laborImpact: 4, quantityCapExceedance: 0, priceCapExceedance: 18000, mroStatus: 'Pending Approval', custStatus: 'Pending Approval', exec: 'Open' },
-      { desc: 'Fuel System Check', contractLineId: 'Line 3', contractRuleId: 'CR-003', type: 'Quantity Cap Exceeded', laborImpact: 3, quantityCapExceedance: 0, priceCapExceedance: 0, mroStatus: 'Approved', custStatus: 'Approved', exec: 'Closed' },
-      { desc: 'Cargo Door Alignment', contractLineId: 'Line 3', contractRuleId: 'CR-004', type: 'Material Cap Exceedance', laborImpact: 6, quantityCapExceedance: 0, priceCapExceedance: 24000, mroStatus: 'Pending Approval', custStatus: 'Pending Approval', exec: 'In Work' }
-    ];
-
-    const desc1 = baseDescriptions[(i * 2) % baseDescriptions.length];
-    const desc2 = baseDescriptions[(i * 2 + 1) % baseDescriptions.length];
-    const desc1Statuses = getInitialApprovalStatuses(desc1.quantityCapExceedance, desc1.priceCapExceedance, desc1.mroStatus as NonRoutine['mroApprovalStatus'], desc1.custStatus as NonRoutine['customerApprovalStatus']);
-    const desc2Statuses = getInitialApprovalStatuses(desc2.quantityCapExceedance, desc2.priceCapExceedance, desc2.mroStatus as NonRoutine['mroApprovalStatus'], desc2.custStatus as NonRoutine['customerApprovalStatus']);
-
-    return [
-      {
-        id: `NR-${wp.id}-1`, workPackageId: wp.id, foundDuring: 'TSK-01', description: `${desc1.desc} at Section ${i + 1}A`, contractLineId: desc1.contractLineId, contractRuleId: desc1.contractRuleId, estimatedCost: 150000, scheduleImpactDays: 0, scheduledEndDate: '2026-03-30', executionStatus: desc1.exec as NonRoutine['executionStatus'], approvalStatus: desc1Statuses.approvalStatus, mroApprovalStatus: desc1Statuses.mroApprovalStatus, customerApprovalStatus: desc1Statuses.customerApprovalStatus, approvalType: desc1.type as NonRoutine['approvalType'], raisedDate: '2026-03-01', aircraftId: wp.aircraft.id, estimatedLaborImpact: desc1.laborImpact, quantityCapExceedance: desc1.quantityCapExceedance, priceCapExceedance: desc1.priceCapExceedance, capExceededAmount: desc1.priceCapExceedance,
-        partsDetails: [
-          { name: 'Aluminium Sheet 2mm', number: 'AL-2MM-SHT', qty: 2, cost: 45000 }
-        ],
-        laborDetails: [
-          { skill: 'Mechanic', hours: 4, rate: 8500 },
-          { skill: 'Avionics', hours: 1, rate: 11000 }
-        ],
-        customerPartsDetails: [
-          { name: 'Specialized Primer', number: 'PRM-SP-01' }
-        ]
-      },
-      {
-        id: `NR-${wp.id}-2`, workPackageId: wp.id, foundDuring: 'TSK-02', description: `${desc2.desc} at Section ${i + 1}B`, contractLineId: desc2.contractLineId, contractRuleId: desc2.contractRuleId, estimatedCost: 50000, scheduleImpactDays: 0, scheduledEndDate: '2026-03-30', executionStatus: desc2.exec as NonRoutine['executionStatus'], approvalStatus: desc2Statuses.approvalStatus, mroApprovalStatus: desc2Statuses.mroApprovalStatus, customerApprovalStatus: desc2Statuses.customerApprovalStatus, approvalType: desc2.type as NonRoutine['approvalType'], raisedDate: '2026-03-05', aircraftId: wp.aircraft.id, estimatedLaborImpact: desc2.laborImpact, quantityCapExceedance: desc2.quantityCapExceedance, priceCapExceedance: desc2.priceCapExceedance, capExceededAmount: desc2.priceCapExceedance,
-        partsDetails: [
-          { name: 'Wiring Harness Segment', number: 'WH-SEG-44', qty: 1, cost: 25000 }
-        ],
-        laborDetails: [
-          { skill: 'Mechanic', hours: 2, rate: 8500 },
-          { skill: 'Avionics', hours: 3, rate: 9500 }
-        ],
-        customerPartsDetails: [
-          { name: 'Connector Pin Set', number: 'CONN-PIN-20' }
-        ]
-      }
-    ];
-  }) as NonRoutine[],
+  nonRoutines: generatedNonRoutines,
   actionItems: generatedWPs.flatMap((wp, idx) => {
     const items: ActionItem[] = [
       { id: `ACT-${wp.id}-1`, type: 'NR Approval', aircraftId: wp.aircraft.id, workPackageId: wp.id, dueDate: '2026-03-10', priority: 'High', status: 'Pending', relatedItemId: `NR-${wp.id}-2` },

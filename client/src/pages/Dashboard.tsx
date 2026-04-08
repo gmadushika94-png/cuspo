@@ -29,7 +29,7 @@ export default function Dashboard() {
 
   const activeWPIds = activeWPs.map(wp => wp.id);
   
-  const [aircraftNoteDrafts, setAircraftNoteDrafts] = useState<Record<string, string>>({});
+  const [generalNoteDraft, setGeneralNoteDraft] = useState('');
 
   const pendingNRs = MOCK_DATA.nonRoutines.filter(nr => 
     nr.approvalStatus === 'Pending Approval' && activeWPIds.includes(nr.workPackageId.replace('GC-', ''))
@@ -53,6 +53,12 @@ export default function Dashboard() {
     return c.customer === 'Global Airways';
   });
   const activityFeed = MOCK_DATA.activityFeed;
+  const pendingReviewInvoices = MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'Pending Approval');
+  const overdueInvoices = MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.isOverdue);
+  const generalOperationalNotes = (ctx?.operationalNotes || [])
+    .filter(note => note.scope === 'General')
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, 2);
 
   const uniqueActionItems = (MOCK_DATA.actionItems || []).reduce((acc, item) => {
     const key = item.relatedItemId || item.id;
@@ -504,25 +510,25 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2 text-white">
                   <DollarSign className="w-5 h-5" /> Invoicing Overview
                 </div>
-                {(MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && (i.status === 'Pending Approval' || i.isOverdue)).length > 0) && (
+                {((pendingReviewInvoices.length + overdueInvoices.length) > 0) && (
                   <Badge variant="destructive" className="font-mono text-xs">Action Required</Badge>
                 )}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-2xl font-mono font-bold text-destructive">
-                  ¥{(MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'Pending Approval').reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
+                <span className="text-2xl font-mono font-bold text-white">
+                  ¥{(pendingReviewInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M
                 </span>
-                <span className="text-sm font-medium text-muted-foreground">Pending</span>
+                <span className="text-sm font-medium text-muted-foreground">Pending Review</span>
               </div>
               <div className="flex flex-col gap-1 border-b border-border/50 pb-3">
-                <span className="text-xl font-mono font-bold">¥42M</span>
-                <span className="text-sm text-muted-foreground">Due This Week</span>
+                <span className="text-xl font-mono font-bold text-destructive">¥{(overdueInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 1000000).toFixed(0)}M</span>
+                <span className="text-sm text-muted-foreground">Overdue</span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">
-                  {MOCK_DATA.invoices.filter(i => activeWPs.some(wp => wp.aircraft.id === i.aircraftId) && i.status === 'Pending Approval').length} Open
+                  {pendingReviewInvoices.length} Open
                 </span>
                 <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> 8 Paid</span>
               </div>
@@ -634,73 +640,63 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {sortedAircraftEntries.map(([aircraftId, wps]) => {
-                const aircraftDisplay = getAircraftDisplay(aircraftId);
-                const aircraftNotes = (ctx?.operationalNotes || [])
-                  .filter(note => note.scope === 'Aircraft' && note.aircraftId === aircraftId)
-                  .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-                const noteDraft = aircraftNoteDrafts[aircraftId] || "";
-
-                return (
-                  <div key={`aircraft-note-${aircraftId}`} className="rounded-md border border-border/50 bg-background p-4 space-y-4">
-                    <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <div>
-                        <div className="font-heading font-semibold text-sm">{aircraftDisplay.tailNumber}</div>
-                        <div className="text-xs font-mono text-muted-foreground">MSN {aircraftDisplay.msn} • {wps[0].aircraft.operator}</div>
-                      </div>
-                      <Badge variant="outline" className="text-[10px]">{aircraftNotes.length} Notes</Badge>
-                    </div>
-
-                    {ctx?.userRole === 'MRO Admin' && (
-                      <div className="space-y-3 border-b border-border/50 pb-4">
-                        <Textarea
-                          value={noteDraft}
-                          onChange={(e) => setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: e.target.value }))}
-                          placeholder="Add an operational note for this aircraft"
-                          className="min-h-[88px]"
-                          data-testid={`textarea-operational-note-aircraft-${aircraftId}`}
-                        />
-                        <div className="flex justify-end">
-                          <Button
-                            size="sm"
-                            disabled={!noteDraft.trim()}
-                            onClick={() => {
-                              if (!ctx || !noteDraft.trim()) return;
-                              ctx.addOperationalNote({
-                                scope: 'Aircraft',
-                                aircraftId,
-                                note: noteDraft.trim(),
-                                author: getDisplayUserName(
-                                  ctx.username,
-                                  ctx.userRole === 'Customer' ? 'Customer' : 'MRO Admin'
-                                ),
-                              });
-                              setAircraftNoteDrafts(prev => ({ ...prev, [aircraftId]: "" }));
-                            }}
-                            data-testid={`button-add-operational-note-aircraft-${aircraftId}`}
-                          >
-                            Add Note
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="space-y-3">
-                      {aircraftNotes.length > 0 ? aircraftNotes.map(note => (
-                        <div key={note.id} className="rounded-md border border-border/50 bg-muted/10 p-3" data-testid={`feed-operational-note-${note.id}`}>
-                          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1 text-xs text-muted-foreground mb-2">
-                            <span className="font-semibold text-foreground">{getDisplayUserName(note.author)}</span>
-                            <span className="font-mono">{formatOperationalTimestamp(note.timestamp)}</span>
-                          </div>
-                          <p className="text-sm leading-relaxed">{note.note}</p>
-                        </div>
-                      )) : (
-                        <div className="text-sm text-muted-foreground">No operational notes logged for this aircraft.</div>
-                      )}
-                    </div>
+              {ctx?.userRole === 'MRO Admin' && (
+                <div className="space-y-3">
+                  <Textarea
+                    value={generalNoteDraft}
+                    onChange={(e) => setGeneralNoteDraft(e.target.value)}
+                    placeholder="Add a general operational note"
+                    className="min-h-[96px]"
+                    data-testid="textarea-operational-note-general"
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      size="sm"
+                      disabled={!generalNoteDraft.trim()}
+                      onClick={() => {
+                        if (!ctx || !generalNoteDraft.trim()) return;
+                        ctx.addOperationalNote({
+                          scope: 'General',
+                          note: generalNoteDraft.trim(),
+                          author: getDisplayUserName(
+                            ctx.username,
+                            ctx.userRole === 'Customer' ? 'Customer' : 'MRO Admin'
+                          ),
+                        });
+                        setGeneralNoteDraft('');
+                      }}
+                      data-testid="button-add-operational-note-general"
+                    >
+                      Add Note
+                    </Button>
                   </div>
-                );
-              })}
+                </div>
+              )}
+
+              <div className="rounded-md border border-border/50 bg-background overflow-hidden">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border/50">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">Author</th>
+                      <th className="px-4 py-3 font-medium">Note</th>
+                      <th className="px-4 py-3 font-medium">Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {generalOperationalNotes.length > 0 ? generalOperationalNotes.map(note => (
+                      <tr key={note.id} className="border-b border-border/50 last:border-0 align-top" data-testid={`row-operational-note-${note.id}`}>
+                        <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{getDisplayUserName(note.author)}</td>
+                        <td className="px-4 py-3 leading-relaxed">{note.note}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{formatOperationalTimestamp(note.timestamp)}</td>
+                      </tr>
+                    )) : (
+                      <tr>
+                        <td colSpan={3} className="px-4 py-4 text-center text-muted-foreground">No operational notes available.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </CardContent>
           </Card>
 
